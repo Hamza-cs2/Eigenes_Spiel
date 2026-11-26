@@ -43,6 +43,7 @@ var _atk_id := 0
 
 func _ready() -> void:
 	super()
+	heavy_staggers = false # bosses can't be stunlocked with heavy attacks
 	melee_hitbox.source = self
 	body_hitbox.source = self
 	slash.visible = false
@@ -112,6 +113,7 @@ func _windup(time: float, color: Color) -> void:
 	var tw := create_tween()
 	tw.tween_property(sprite, "modulate", color, time)
 	await get_tree().create_timer(time, false).timeout
+	tw.kill() # otherwise the tween's last step can set the glow color again after the reset
 	sprite.modulate = Color.WHITE
 
 
@@ -192,7 +194,7 @@ func _attack_slam() -> void:
 	if shockwave_scene:
 		for dir in [-1, 1]:
 			var wave: Projectile = shockwave_scene.instantiate()
-			wave.global_position = global_position + Vector2(dir * 12, -6)
+			wave.position = get_parent().to_local(global_position + Vector2(dir * 12, -6)) # set before add_child -> must be local
 			wave.launch(Vector2(dir, 0), 190.0, roundi(attack_damage * 0.7), self)
 			wave.rotation = 0.0
 			wave.scale.x = dir
@@ -220,7 +222,7 @@ func _attack_volley() -> void:
 	for i in count:
 		var angle := (i - (count - 1) / 2.0) * 0.22
 		var arrow: Projectile = projectile_scene.instantiate()
-		arrow.global_position = muzzle.global_position
+		arrow.position = get_parent().to_local(muzzle.global_position)
 		arrow.launch(base_dir.rotated(angle), 230.0, roundi(attack_damage * 0.6), self)
 		get_parent().add_child(arrow)
 	await get_tree().create_timer(0.45 * _speed(), false).timeout

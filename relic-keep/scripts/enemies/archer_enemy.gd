@@ -1,6 +1,7 @@
 class_name ArcherEnemy
 extends Enemy
 ## Keeps its distance and shoots arrows at the target.
+## Normal hits don't cancel the shot windup (only a heavy attack does).
 
 @export var projectile_scene: PackedScene
 @export var preferred_distance := 120.0
@@ -9,6 +10,7 @@ extends Enemy
 
 var shooting := false
 var _shot_id := 0
+var _glow: Tween
 
 @onready var muzzle: Marker2D = $Muzzle
 
@@ -42,22 +44,32 @@ func _shoot() -> void:
 	attack_timer = attack_cooldown
 	_shot_id += 1
 	var my_id := _shot_id
-	var tw := create_tween()
-	tw.tween_property(sprite, "self_modulate", Color(2.0, 1.6, 0.6), shot_windup)
+	_glow = create_tween()
+	_glow.tween_property(sprite, "self_modulate", Color(2.0, 1.6, 0.6), shot_windup)
 	await get_tree().create_timer(shot_windup, false).timeout
-	sprite.self_modulate = Color.WHITE
+	_stop_glow()
 	shooting = false
 	if dead or my_id != _shot_id or target == null or not is_instance_valid(target):
 		return
 	muzzle.position.x = absf(muzzle.position.x) * facing
 	var arrow: Projectile = projectile_scene.instantiate()
-	arrow.global_position = muzzle.global_position
+	arrow.position = get_parent().to_local(muzzle.global_position) # set before add_child -> must be local
 	var dir: Vector2 = (target_center() - muzzle.global_position).normalized()
 	arrow.launch(dir, projectile_speed, attack_damage, self)
 	get_parent().add_child(arrow)
 
 
+func _can_interrupt(hb: Hitbox) -> bool:
+	return not shooting or hb.heavy
+
+
 func _interrupt() -> void:
 	_shot_id += 1
 	shooting = false
+	_stop_glow()
+
+
+func _stop_glow() -> void:
+	if _glow:
+		_glow.kill()
 	sprite.self_modulate = Color.WHITE

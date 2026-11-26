@@ -222,8 +222,17 @@ func _play_test() -> void:
 	var right := 1 if lvl.rooms[0].get_exits()[0].dir == RoomExit.Dir.RIGHT else -1
 	Input.action_press("move_right" if right == 1 else "move_left")
 	await wait(0.5)
+	var dust_on := player.run_dust.emitting
+	Input.action_press("dash")
+	await wait(0.05)
+	var trail_on := player.dash_trail.emitting
+	Input.action_release("dash")
 	Input.action_release("move_right" if right == 1 else "move_left")
 	check(absf(player.global_position.x - x0) > 30, "player moves")
+	check(dust_on, "running kicks up dust particles")
+	check(trail_on, "dashing leaves a particle trail")
+	await wait(0.4)
+	check(not player.dash_trail.emitting, "dash trail stops after the dash")
 
 	# Enemies patrol while the player is far away
 	var all_enemies: Array = get_tree().get_nodes_in_group("enemies")
@@ -425,12 +434,136 @@ func _play_test() -> void:
 		mid_bat._die()
 	await wait(0.5)
 
+	# ---------------- archer: normal hits don't cancel its shot
+	print("--- archer")
+	player.global_position = spawn
+	player.velocity = Vector2.ZERO
+	await wait(0.3)
+	var archer: ArcherEnemy = start_room.spawn_enemy("archer", start_room.to_local(spawn + Vector2(100, -1)))
+	archer.max_hp = 500
+	archer.hp = 500
+	await wait(0.4)
+	archer.aggroed = true
+	archer.attack_timer = 0.0
+	await wait(0.1)
+	check(archer.shooting, "archer starts a shot when you're in range")
+	var light := Hitbox.new()
+	light.damage = 1
+	light.source = player
+	archer._on_hurt(light)
+	check(archer.shooting, "a normal hit doesn't cancel the archer's shot")
+	var arrows_seen := [false]
+	for i in 40:
+		await get_tree().physics_frame
+		if start_room.find_children("*", "Projectile", true, false).size() > 0:
+			arrows_seen[0] = true
+	check(arrows_seen[0], "archer fires the arrow")
+	archer.attack_timer = 0.0
+	await wait(0.1)
+	light.heavy = true
+	archer._on_hurt(light)
+	check(not archer.shooting, "a heavy hit cancels the archer's shot")
+	light.free()
+	archer._die()
+	GameState.heal_player(999)
+	await wait(0.5)
+	# Arrows must also hit in rooms that aren't at the world origin (they used to spawn offset).
+	var far_room: RoomTemplate = null
+	var far_spot := Vector2.ZERO
+	var space := player.get_world_2d().direct_space_state
+	for r in lvl.rooms:
+		if r.position == Vector2.ZERO or r.room_type != RoomTemplate.RoomType.NORMAL or r.name == "Connector":
+			continue
+		for m in r.get_markers("EnemySpawns"):
+			if m is EnemySpawn and m.kind == EnemySpawn.Kind.GROUND:
+				var g := r.to_global(m.position)
+				var ok := true
+				for dx in [0.0, 70.0]:
+					var q := PhysicsRayQueryParameters2D.create(g + Vector2(dx, -8), g + Vector2(dx, 24), 1 | 64 | 128)
+					if space.intersect_ray(q).is_empty():
+						ok = false
+				var los := PhysicsRayQueryParameters2D.create(g + Vector2(0, -12), g + Vector2(70, -12), 1)
+				if ok and space.intersect_ray(los).is_empty():
+					far_room = r
+					far_spot = g
+					break
+		if far_room:
+			break
+	check(far_room != null, "found a spot for the archer away from the world origin")
+	if far_room:
+		for e in far_room.enemies_root.get_children():
+			e.queue_free()
+		player.global_position = far_spot + Vector2(70, -2)
+		player.velocity = Vector2.ZERO
+		await wait(0.3)
+		var far_archer: ArcherEnemy = far_room.spawn_enemy("archer", far_room.to_local(far_spot + Vector2(0, -2)))
+		await wait(0.3)
+		far_archer.aggroed = true
+		far_archer.attack_timer = 0.0
+		player.invincible_timer.stop()
+		var hp_before := GameState.hp
+		await wait(2.0)
+		check(GameState.hp < hp_before, "archer arrows hit you in any room (%d -> %d, room at %s)" % [hp_before, GameState.hp, far_room.position])
+		check(far_archer.sprite.self_modulate == Color.WHITE or far_archer.shooting, "archer glow resets after a shot")
+		far_archer._die()
+		GameState.heal_player(999)
+		player.global_position = spawn
+		player.velocity = Vector2.ZERO
+		await wait(0.5)
+
+	# ---------------- heavy attack (RMB) + hit particles
+	print("--- heavy attack + particles")
+	player.global_position = spawn
+	player.velocity = Vector2.ZERO
+	player.facing = 1
+	GameState.heal_player(999)
+	await wait(0.4)
+	var brute: Enemy = start_room.spawn_enemy("brute", start_room.to_local(spawn + Vector2(26, -1)))
+	brute.max_hp = 500
+	brute.hp = 500
+	brute.attack_timer = 99.0
+	await wait(0.4)
+	check(not brute.interruptible, "brute normally can't be interrupted")
+	var brute_hp := brute.hp
+	Input.action_press("heavy_attack")
+	await wait(0.05)
+	Input.action_release("heavy_attack")
+	check(player.heavy_attacking and player.heavy_charge.emitting, "right mouse starts a heavy attack (charge particles)")
+	await wait(0.4)
+	var heavy_dmg := brute_hp - brute.hp
+	var min_heavy := roundi(GameState.get_stat("damage") * Player.HEAVY_DAMAGE_MULT * GameState.get_stat("heavy_damage"))
+	check(heavy_dmg >= min_heavy, "heavy attack hits hard (%d dmg, light hit = %d)" % [heavy_dmg, roundi(GameState.get_stat("damage"))])
+	check(brute.stun_time > 0.0, "heavy attack staggers an uninterruptible brute")
+	var sparks := lvl.get_children().filter(func(n: Node) -> bool: return n is BurstEffect)
+	check(sparks.size() >= 1, "hit spawns particle effects (%d)" % sparks.size())
+	await wait(0.6)
+	check(not player.heavy_attacking, "heavy attack finishes")
+	brute._die()
+	await wait(0.05)
+	check(lvl.get_children().any(func(n: Node) -> bool: return n is BurstEffect and n.name.begins_with("EnemyDeathBurst")),
+			"enemy death spawns a burst")
+	await wait(1.0)
+	check(lvl.get_children().filter(func(n: Node) -> bool: return n is BurstEffect).is_empty(), "one-shot effects free themselves")
+	GameState.heal_player(999)
+
 	# ---------------- scroll of power -> choose 1 of 3 upgrades
 	print("--- upgrade scroll")
 	var scroll_count := 0
 	for r in lvl.rooms:
 		scroll_count += r.get_children().filter(func(n: Node) -> bool: return n is UpgradeScroll).size()
 	check(scroll_count >= 2, "level has scrolls of power (%d)" % scroll_count)
+	check(get_tree().get_nodes_in_group("upgrade_scrolls").size() == scroll_count, "scrolls are in group upgrade_scrolls (map shows them)")
+	var rarity_seen := [0, 0, 0]
+	var distinct_ok := true
+	for i in 300:
+		var opts3 := GameState.roll_upgrade_options(3)
+		if opts3.size() != 3 or opts3[0] == opts3[1] or opts3[1] == opts3[2] or opts3[0] == opts3[2]:
+			distinct_ok = false
+		for o in opts3:
+			rarity_seen[o.rarity] += 1
+	check(distinct_ok, "upgrade choice always offers 3 different upgrades")
+	check(rarity_seen[0] > rarity_seen[1] and rarity_seen[1] > rarity_seen[2] and rarity_seen[2] > 0,
+			"upgrade rarities are weighted (common %d, rare %d, legendary %d)" % rarity_seen)
 	for r in lvl.rooms:
 		for n in r.get_children():
 			if n is UpgradeScroll:
@@ -444,6 +577,7 @@ func _play_test() -> void:
 	await wait(0.2)
 	var menu: CanvasLayer = run.get_node("UpgradeChoice")
 	check(menu.visible and get_tree().paused, "touching a scroll pauses and opens the upgrade choice")
+	check(lvl.get_children().any(func(n: Node) -> bool: return n is BurstEffect and n.name.begins_with("ScrollBurst")), "scroll pickup bursts")
 	var opts: Array = menu.options_box.get_children()
 	check(opts.size() == 3, "3 upgrade options offered: %s" % ", ".join(opts.map(func(o: Button) -> String: return o.text)))
 	var hp_max_before := GameState.get_max_hp()
@@ -464,6 +598,87 @@ func _play_test() -> void:
 	var dropped := GameState.remove_item(-1)
 	check(dropped == GameState.ITEM_POOL[0] and GameState.backpack == null, "dropping the backpack relic works")
 	GameState.items.clear()
+	GameState.items_changed.emit()
+
+	print("--- inventory (I), take / hold-to-sell / swap")
+	var inv: CanvasLayer = run.get_node("InventoryScreen")
+	var inv_ev := InputEventAction.new()
+	inv_ev.action = "inventory"
+	inv_ev.pressed = true
+	Input.parse_input_event(inv_ev)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(inv.visible and get_tree().paused, "I opens the inventory and pauses")
+	Input.parse_input_event(inv_ev)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not inv.visible and not get_tree().paused, "I closes the inventory")
+	Input.parse_input_event(inv_ev)
+	await get_tree().process_frame
+	var esc := InputEventAction.new()
+	esc.action = "pause"
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not inv.visible and not get_tree().paused and not run.pause_menu.visible, "Esc closes the inventory (without opening the pause menu)")
+
+	player.global_position = spawn
+	player.velocity = Vector2.ZERO
+	await wait(0.3)
+	var pickup_scene: PackedScene = load("res://scenes/items/item_pickup.tscn")
+	# Tap E = take
+	var tap_pick: ItemPickup = pickup_scene.instantiate()
+	tap_pick.item = GameState.ITEM_POOL[0]
+	tap_pick.position = start_room.to_local(spawn)
+	start_room.add_child(tap_pick)
+	await wait(0.2)
+	Input.action_press("interact")
+	await wait(0.05)
+	Input.action_release("interact")
+	await wait(0.1)
+	check(GameState.items.size() == 1 and not is_instance_valid(tap_pick), "tapping E takes the relic")
+	# Hold E = sell
+	var sell_pick: ItemPickup = pickup_scene.instantiate()
+	sell_pick.item = GameState.ITEM_POOL[1]
+	sell_pick.position = start_room.to_local(spawn)
+	start_room.add_child(sell_pick)
+	await wait(0.2)
+	var value := GameState.sell_value(sell_pick.item)
+	var coins_before_sell := GameState.coins
+	Input.action_press("interact")
+	await wait(0.9)
+	Input.action_release("interact")
+	check(not is_instance_valid(sell_pick) and GameState.items.size() == 1, "holding E sells the relic instead of taking it")
+	check(lvl.get_children().any(func(n: Node) -> bool: return n is BurstEffect and n.name.begins_with("GoldBurst")), "selling bursts into gold")
+	await wait(2.0)
+	check(GameState.coins - coins_before_sell == value, "sold for %d coins (they fly to you)" % value)
+	# Full slots: tap E opens the swap chooser
+	for i in range(1, 3):
+		GameState.add_item(GameState.ITEM_POOL[i])
+	GameState.add_item(GameState.ITEM_POOL[3])
+	check(not GameState.can_take_item(), "relics + backpack full")
+	var swap_pick: ItemPickup = pickup_scene.instantiate()
+	var new_relic: ItemData = GameState.ITEM_POOL[4]
+	swap_pick.item = new_relic
+	swap_pick.position = start_room.to_local(spawn)
+	start_room.add_child(swap_pick)
+	await wait(0.2)
+	Input.action_press("interact")
+	await wait(0.05)
+	Input.action_release("interact")
+	await wait(0.1)
+	check(inv.visible and get_tree().paused and inv.panel.is_swapping(), "tapping E with full slots opens the swap chooser")
+	var replace_buttons: Array = inv.panel.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Replace")
+	check(replace_buttons.size() == 4, "every relic + backpack can be replaced (%d)" % replace_buttons.size())
+	var old_first: ItemData = GameState.items[0]
+	replace_buttons[0].pressed.emit()
+	await wait(0.1)
+	check(GameState.items[0] == new_relic and not inv.visible and not get_tree().paused, "swap equips the new relic and closes")
+	check(is_instance_valid(swap_pick) and swap_pick.item == old_first, "the replaced relic stays on the ground")
+	swap_pick.queue_free()
+	GameState.items.clear()
+	GameState.backpack = null
 	GameState.items_changed.emit()
 
 	# ---------------- coins, shop, locked rooms, mini boss (level 1)
@@ -646,6 +861,8 @@ func _play_test() -> void:
 			frames += 1
 		keeper._pause = 99.0
 		check(not keeper.busy and not keeper.dead, "boss attack '%s' runs and finishes (%.1fs)" % [atk, frames / 60.0])
+		if atk == "volley":
+			check(not keeper.heavy_staggers, "heavy attacks don't stagger bosses")
 		await wait(0.3)
 	keeper.hp = keeper.max_hp / 3
 	keeper._pause = 0.0

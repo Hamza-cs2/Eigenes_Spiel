@@ -25,11 +25,20 @@ texture = ExtResource("2_t")
 position = Vector2(0, -12)
 shape = SubResource("Shape")
 
+[node name="SellRing" type="Node2D" parent="."]
+editor_description = "Hold-E-to-sell progress ring (drawn by item_pickup.gd)."
+z_index = 10
+position = Vector2(0, -12)
+
 [node name="Prompt" type="Label" parent="."]
-offset_left = -80.0
-offset_top = -58.0
-offset_right = 80.0
-offset_bottom = -26.0
+z_index = 10
+offset_left = -90.0
+offset_top = -96.0
+offset_right = 90.0
+offset_bottom = -30.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_constants/line_spacing = -2
 theme_override_font_sizes/font_size = 8
 horizontal_alignment = 1
 vertical_alignment = 2

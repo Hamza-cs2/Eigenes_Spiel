@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="2_p"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -38,10 +39,9 @@ text = "Resume"
 unique_name_in_owner = true
 text = "Abandon Run (counts as death)"
 
-[node name="Inventory" type="VBoxContainer" parent="."]
+[node name="Inventory" parent="." instance=ExtResource("2_p")]
 unique_name_in_owner = true
 offset_left = 200.0
 offset_top = 20.0
 offset_right = 620.0
 offset_bottom = 340.0
-theme_override_constants/separation = 3

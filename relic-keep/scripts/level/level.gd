@@ -459,7 +459,6 @@ func _place_upgrade_scrolls() -> void:
 	var count := 0 if boss_stage else _rng.randi_range(2, 3)
 	for i in mini(count, spots.size()):
 		var scroll: UpgradeScroll = SCROLL_SCENE.instantiate()
-		scroll.upgrade = GameState.UPGRADE_TYPES[_rng.randi_range(0, GameState.UPGRADE_TYPES.size() - 1)]
 		scroll.position = spots[i][1] + Vector2(10, 0)
 		spots[i][0].add_child(scroll)
 

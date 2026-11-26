@@ -22,6 +22,21 @@ size = Vector2(20, 26)
 [sub_resource type="RectangleShape2D" id="HurtShape"]
 size = Vector2(10, 18)
 
+[sub_resource type="RectangleShape2D" id="HeavyShape"]
+size = Vector2(40, 30)
+
+[sub_resource type="Gradient" id="RunDustRamp"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.85, 0.8, 0.72, 0.8, 0.7, 0.66, 0.6, 0)
+
+[sub_resource type="Gradient" id="DashTrailRamp"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.6, 0.9, 1, 0.7, 0.3, 0.5, 1, 0)
+
+[sub_resource type="Gradient" id="HeavyChargeRamp"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 0.9, 0.5, 0, 1, 0.6, 0.2, 1)
+
 [node name="Player" type="CharacterBody2D" groups=["player"]]
 collision_layer = 2
 collision_mask = 193
@@ -47,6 +62,19 @@ shape = SubResource("AttackShape")
 
 [node name="Slash" type="Sprite2D" parent="AttackPivot"]
 position = Vector2(14, -10)
+texture = ExtResource("5_sl")
+
+[node name="HeavyHitbox" parent="AttackPivot" instance=ExtResource("3_hb")]
+collision_layer = 8
+
+[node name="CollisionShape2D" parent="AttackPivot/HeavyHitbox" index="0"]
+position = Vector2(20, -12)
+shape = SubResource("HeavyShape")
+
+[node name="HeavySlash" type="Sprite2D" parent="AttackPivot"]
+modulate = Color(1, 0.7, 0.35, 1)
+position = Vector2(20, -12)
+scale = Vector2(1.8, 1.6)
 texture = ExtResource("5_sl")
 
 [node name="SlamHitbox" parent="." instance=ExtResource("3_hb")]
@@ -79,6 +107,51 @@ initial_velocity_max = 150.0
 scale_amount_min = 1.0
 scale_amount_max = 2.5
 color = Color(0.8, 0.75, 0.65, 1)
+
+[node name="RunDust" type="CPUParticles2D" parent="."]
+editor_description = "Dust kicked up while running (turned on/off in player.gd)."
+emitting = false
+amount = 8
+lifetime = 0.35
+direction = Vector2(0, -1)
+spread = 60.0
+gravity = Vector2(0, -10)
+initial_velocity_min = 8.0
+initial_velocity_max = 25.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color_ramp = SubResource("RunDustRamp")
+
+[node name="DashTrail" type="CPUParticles2D" parent="."]
+editor_description = "Blue trail while dashing."
+position = Vector2(0, -10)
+emitting = false
+amount = 30
+lifetime = 0.22
+emission_shape = 3
+emission_rect_extents = Vector2(3, 8)
+gravity = Vector2(0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 5.0
+scale_amount_min = 2.0
+scale_amount_max = 3.0
+color_ramp = SubResource("DashTrailRamp")
+
+[node name="HeavyCharge" type="CPUParticles2D" parent="."]
+editor_description = "Sparks pulled toward the player while a heavy attack winds up."
+position = Vector2(0, -10)
+emitting = false
+amount = 14
+lifetime = 0.25
+local_coords = true
+emission_shape = 2
+emission_sphere_radius = 14.0
+gravity = Vector2(0, 0)
+radial_accel_min = -300.0
+radial_accel_max = -200.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color_ramp = SubResource("HeavyChargeRamp")
 
 [node name="Hurtbox" parent="." instance=ExtResource("4_hu")]
 collision_mask = 16
@@ -114,6 +187,7 @@ wait_time = 0.8
 one_shot = true
 
 [editable path="AttackPivot/Hitbox"]
+[editable path="AttackPivot/HeavyHitbox"]
 [editable path="Hurtbox"]
 [editable path="SlamHitbox"]
 [editable path="SlamFallHitbox"]

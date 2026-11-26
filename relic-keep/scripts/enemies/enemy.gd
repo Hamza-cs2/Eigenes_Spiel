@@ -36,6 +36,9 @@ const HEALTH_ORB := preload("res://scenes/items/health_orb.tscn")
 @export_range(0.0, 1.0) var knockback_resist := 0.0
 ## If false, getting hit does not cancel this enemy's attack (heavy enemies).
 @export var interruptible := true
+## If true, the player's HEAVY attack still interrupts this enemy, even when interruptible is false.
+## (Bosses turn this off in boss_enemy.gd.)
+@export var heavy_staggers := true
 @export var uses_gravity := true
 @export_range(0.0, 1.0) var health_orb_chance := 0.15
 @export var health_bar_offset := -26.0
@@ -188,6 +191,7 @@ func _on_hurt(hb: Hitbox) -> void:
 			hb.damage, Color(1, 0.85, 0.2) if hb.is_crit else Color.WHITE)
 	sprite.modulate = Color(4, 4, 4)
 	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.15)
+	Effects.hit(hurtbox.global_position + Vector2(0, -10 if uses_gravity else 0), hb.origin(), hb.heavy or hb.is_crit)
 	var dir := signf(global_position.x - hb.origin().x)
 	var push := 1.0 - knockback_resist
 	velocity.x = dir * hb.knockback * push
@@ -195,6 +199,9 @@ func _on_hurt(hb: Hitbox) -> void:
 		velocity.y = -60.0 * push
 	if interruptible:
 		stun_time = 0.25 * push
+		_interrupt()
+	elif hb.heavy and heavy_staggers:
+		stun_time = 0.35
 		_interrupt()
 	queue_redraw()
 	health_changed.emit(maxi(hp, 0), max_hp)
@@ -219,6 +226,7 @@ func _die() -> void:
 	if randf() < key_drop_chance:
 		LootPickup.spawn_key(get_parent(), position + Vector2(0, -12))
 	died.emit(self)
+	Effects.spawn(Effects.ENEMY_DEATH, global_position + Vector2(0, -10 if uses_gravity else 0))
 	var tw := create_tween()
 	tw.tween_property(self, "modulate", Color(1, 1, 1, 0), 0.25)
 	tw.tween_callback(queue_free)

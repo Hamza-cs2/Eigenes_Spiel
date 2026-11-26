@@ -5,6 +5,8 @@ extends CanvasLayer
 signal chosen(upgrade: Dictionary)
 
 const OPTIONS := 3
+const RARITY_NAMES := ["Common", "Rare", "Legendary"]
+const RARITY_COLORS := [Color(0.85, 0.85, 0.85), Color(0.4, 0.65, 1.0), Color(1.0, 0.65, 0.2)]
 
 @onready var options_box: HBoxContainer = %Options
 
@@ -14,19 +16,21 @@ func _ready() -> void:
 	visible = false
 
 
-## Shows OPTIONS different random upgrades and pauses the game.
+## Shows OPTIONS different random upgrades (weighted by rarity, GameState.roll_upgrade_options)
+## and pauses the game.
 func open() -> void:
 	for c in options_box.get_children():
 		c.queue_free()
-	var pool: Array = GameState.UPGRADE_TYPES.duplicate()
-	pool.shuffle()
 	var first: Button = null
-	for i in mini(OPTIONS, pool.size()):
-		var up: Dictionary = pool[i]
+	for up in GameState.roll_upgrade_options(OPTIONS):
 		var b := Button.new()
-		b.text = up.text
+		var rarity: int = up.get("rarity", 0)
+		b.text = "%s\n%s" % [RARITY_NAMES[rarity], up.text]
 		b.custom_minimum_size = Vector2(150, 70)
 		b.add_theme_font_size_override("font_size", 12)
+		b.add_theme_color_override("font_color", RARITY_COLORS[rarity])
+		b.add_theme_color_override("font_focus_color", RARITY_COLORS[rarity].lightened(0.4))
+		b.add_theme_color_override("font_hover_color", RARITY_COLORS[rarity].lightened(0.4))
 		b.pressed.connect(_pick.bind(up))
 		options_box.add_child(b)
 		if first == null:

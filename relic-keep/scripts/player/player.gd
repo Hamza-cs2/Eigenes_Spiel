@@ -7,6 +7,10 @@ extends CharacterBody2D
 ## hits enemies on the way down, falls through platforms but lands on
 ## ledges/ground, shockwave on impact), drop through platforms AND ledges (down + jump),
 ## knockback + i-frames when hit.
+## Heavy attack (right mouse / K / RB): slow windup, big hitbox, lots of damage + knockback, a
+## small lunge forward and it staggers enemies that normal hits don't interrupt (not bosses).
+## Particles: run dust, jump/land dust, dash trail, heavy-attack charge (nodes in player.tscn),
+## plus one-shot effects from res://scenes/effects/ via Effects.spawn().
 
 signal died
 ## Emitted when a ground slam hits the floor (useful for effects / sound).
@@ -32,6 +36,20 @@ const COMBO_KNOCKBACK := [70.0, 70.0, 180.0]
 const SWING_WINDUP := 0.05
 const SWING_ACTIVE := 0.1
 const SWING_RECOVER := 0.14
+
+## Heavy attack timings (seconds, divided by attack speed) and power.
+const HEAVY_WINDUP := 0.3
+const HEAVY_ACTIVE := 0.12
+const HEAVY_RECOVER := 0.3
+## Time after a heavy attack before the next one can start.
+const HEAVY_COOLDOWN := 0.35
+## Damage = damage stat * HEAVY_DAMAGE_MULT * heavy_damage stat (upgrades raise heavy_damage).
+const HEAVY_DAMAGE_MULT := 2.5
+const HEAVY_KNOCKBACK := 260.0
+## Forward push when the heavy hit comes out (only on the ground).
+const HEAVY_LUNGE := 150.0
+## Running slower than this (px/s) makes no run dust.
+const RUN_DUST_SPEED := 60.0
 ## Collision layer 7 "Platforms" (one-way, the slam falls through them) and
 ## layer 8 "Ledges" (one-way, between stacked rooms: the slam lands on them).
 ## Works with ANY tileset that puts its tiles on those layers.
@@ -78,12 +96,18 @@ const AIM_TURN_RANGE := 28.0
 @onready var slam_hitbox: Hitbox = $SlamHitbox
 @onready var slam_fall_hitbox: Hitbox = $SlamFallHitbox
 @onready var slam_dust: CPUParticles2D = $SlamDust
+@onready var heavy_hitbox: Hitbox = $AttackPivot/HeavyHitbox
+@onready var heavy_slash: Sprite2D = $AttackPivot/HeavySlash
+@onready var heavy_charge: CPUParticles2D = $HeavyCharge
+@onready var run_dust: CPUParticles2D = $RunDust
+@onready var dash_trail: CPUParticles2D = $DashTrail
 
 var facing := 1
 var is_dashing := false
 var is_slamming := false
 var air_jumps_left := 0
 var attacking := false
+var heavy_attacking := false
 var combo_index := 0
 var combo_queued := false
 var knockback_time := 0.0
@@ -95,6 +119,7 @@ var _shake := 0.0
 var _swing_id := 0
 var _time := 0.0
 var _drop_timer := 0.0
+var _heavy_cooldown := 0.0
 
 
 func _ready() -> void:
@@ -105,15 +130,20 @@ func _ready() -> void:
 	slam_hitbox.hit_landed.connect(_on_slam_hit_landed)
 	slam_fall_hitbox.source = self
 	slam_fall_hitbox.hit_landed.connect(_on_slam_fall_hit)
+	heavy_hitbox.source = self
+	heavy_hitbox.heavy = true
+	heavy_hitbox.hit_landed.connect(_on_heavy_hit_landed)
 	hurtbox.hurt.connect(_on_hurt)
 	dash_timer.timeout.connect(_end_dash)
 	slash.visible = false
+	heavy_slash.visible = false
 
 
 func _physics_process(delta: float) -> void:
 	if dead:
 		return
 	_time += delta
+	_heavy_cooldown = maxf(_heavy_cooldown - delta, 0.0)
 	if _drop_timer > 0.0:
 		_drop_timer -= delta
 		if _drop_timer <= 0.0:
@@ -144,6 +174,8 @@ func _physics_process(delta: float) -> void:
 			var speed := RUN_SPEED * GameState.get_stat("move_speed")
 			if attacking and on_floor:
 				speed *= 0.3
+			elif heavy_attacking and on_floor:
+				speed *= 0.15
 			var accel := GROUND_ACCEL if on_floor else AIR_ACCEL
 			if dir != 0.0:
 				velocity.x = move_toward(velocity.x, dir * speed, accel * delta)
@@ -157,8 +189,11 @@ func _physics_process(delta: float) -> void:
 		if not input_locked and Input.is_action_just_pressed("dash") and dash_cooldown_timer.is_stopped():
 			_start_dash(dir)
 
-	if not input_locked and not is_dashing and not is_slamming and Input.is_action_just_pressed("attack"):
-		_request_attack()
+	if not input_locked and not is_dashing and not is_slamming:
+		if Input.is_action_just_pressed("heavy_attack"):
+			_request_heavy()
+		elif Input.is_action_just_pressed("attack") and not heavy_attacking:
+			_request_attack()
 
 	move_and_slide()
 	if is_on_floor() and is_slamming:
@@ -183,11 +218,13 @@ func _handle_jump() -> void:
 		coyote_timer.stop()
 		jump_buffer_timer.stop()
 		_squash(Vector2(0.75, 1.25))
+		Effects.dust(global_position)
 	elif air_jumps_left > 0 and Input.is_action_just_pressed("jump"):
 		air_jumps_left -= 1
 		velocity.y = AIR_JUMP_VELOCITY
 		jump_buffer_timer.stop()
 		_squash(Vector2(0.8, 1.2))
+		Effects.dust(global_position, Color(0.8, 0.9, 1.2))
 
 
 func _standing_on_one_way() -> bool:
@@ -207,10 +244,12 @@ func _start_dash(dir: float) -> void:
 	dash_timer.start(DASH_TIME)
 	dash_cooldown_timer.start(BASE_DASH_COOLDOWN * GameState.get_stat("dash_cooldown"))
 	sprite.modulate = Color(0.6, 0.9, 1.5)
+	dash_trail.emitting = true
 
 
 func _end_dash() -> void:
 	is_dashing = false
+	dash_trail.emitting = false
 	velocity.x = facing * RUN_SPEED
 	sprite.modulate = Color.WHITE
 
@@ -251,6 +290,7 @@ func _start_slam() -> void:
 	combo_index = 0
 	hitbox.set_active(false)
 	slash.visible = false
+	_cancel_heavy()
 	_reset_aim()
 	sprite.modulate = Color(1.5, 1.2, 0.7)
 	_squash(Vector2(0.7, 1.3))
@@ -352,7 +392,9 @@ func _swing() -> void:
 ## Shifts (and tilts) the swing up or down toward the closest enemy in front of you, so enemies
 ## slightly above you (on a step, a platform, flying) still get hit. Only nudges: enemies far
 ## above/below are ignored.
-func _apply_aim_assist(dir: float) -> void:
+func _apply_aim_assist(dir: float, swing_sprite: Sprite2D = null) -> void:
+	if swing_sprite == null:
+		swing_sprite = slash
 	var chest := global_position + Vector2(0, -10)
 	var best: Enemy = null
 	var best_d := Vector2.ZERO
@@ -380,12 +422,89 @@ func _apply_aim_assist(dir: float) -> void:
 		facing = 1 if best_d.x > 0.0 else -1
 		attack_pivot.scale.x = facing
 	attack_pivot.position.y = clampf(best_d.y, -AIM_MAX_UP, AIM_MAX_DOWN)
-	slash.rotation = clampf(atan2(best_d.y, maxf(absf(best_d.x), 12.0)), -0.7, 0.4)
+	swing_sprite.rotation = clampf(atan2(best_d.y, maxf(absf(best_d.x), 12.0)), -0.7, 0.4)
 
 
 func _reset_aim() -> void:
 	attack_pivot.position.y = 0.0
 	slash.rotation = 0.0
+	heavy_slash.rotation = 0.0
+
+
+# ---------------------------------------------------------------- heavy attack
+
+func _request_heavy() -> void:
+	if heavy_attacking or _heavy_cooldown > 0.0:
+		return
+	_heavy_swing()
+
+
+func _heavy_swing() -> void:
+	# Cancels a running light combo.
+	_swing_id += 1
+	var my_id := _swing_id
+	attacking = false
+	combo_queued = false
+	combo_index = 0
+	hitbox.set_active(false)
+	slash.visible = false
+	_reset_aim()
+	heavy_attacking = true
+	var spd := GameState.get_stat("attack_speed")
+	var dir := Input.get_axis("move_left", "move_right")
+	if dir != 0.0 and not input_locked:
+		facing = 1 if dir > 0.0 else -1
+	attack_pivot.scale.x = facing
+	heavy_charge.emitting = true
+	sprite.modulate = Color(1.5, 1.15, 0.8)
+
+	await get_tree().create_timer(HEAVY_WINDUP / spd, false).timeout
+	heavy_charge.emitting = false
+	if dead or my_id != _swing_id:
+		return
+	sprite.modulate = Color.WHITE
+	_apply_aim_assist(dir, heavy_slash)
+	var dmg := GameState.get_stat("damage") * HEAVY_DAMAGE_MULT * GameState.get_stat("heavy_damage")
+	heavy_hitbox.is_crit = randf() < GameState.get_stat("crit_chance")
+	if heavy_hitbox.is_crit:
+		dmg *= 2.0
+	heavy_hitbox.damage = roundi(dmg)
+	heavy_hitbox.knockback = HEAVY_KNOCKBACK
+	heavy_hitbox.set_active(true)
+	heavy_slash.visible = true
+	if is_on_floor() and knockback_time <= 0.0:
+		velocity.x = facing * HEAVY_LUNGE
+	_squash(Vector2(1.3, 0.8))
+	shake(1.5)
+
+	await get_tree().create_timer(HEAVY_ACTIVE / spd, false).timeout
+	heavy_hitbox.set_active(false)
+	heavy_slash.visible = false
+	_reset_aim()
+	if dead or my_id != _swing_id:
+		return
+
+	await get_tree().create_timer(HEAVY_RECOVER / spd, false).timeout
+	if my_id != _swing_id:
+		return
+	heavy_attacking = false
+	_heavy_cooldown = HEAVY_COOLDOWN
+
+
+## Stops a heavy attack in any phase (slam, death, teleport).
+func _cancel_heavy() -> void:
+	if heavy_attacking and heavy_charge.emitting:
+		sprite.modulate = Color.WHITE
+	heavy_attacking = false
+	heavy_charge.emitting = false
+	heavy_hitbox.set_active(false)
+	heavy_slash.visible = false
+
+
+func _on_heavy_hit_landed(_hurtbox: Hurtbox) -> void:
+	GameState.on_player_dealt_damage(heavy_hitbox.damage)
+	shake(4.0 if not heavy_hitbox.is_crit else 6.0)
+	GameState.hitstop(0.07 if not heavy_hitbox.is_crit else 0.1)
 
 
 func _on_hit_landed(_hurtbox: Hurtbox) -> void:
@@ -403,6 +522,7 @@ func _on_hurt(hb: Hitbox) -> void:
 	var dmg := maxi(1, roundi(hb.damage * (1.0 - armor)))
 	GameState.damage_player(dmg)
 	GameState.spawn_damage_number(global_position + Vector2(0, -24), dmg, Color(1, 0.3, 0.3))
+	Effects.spawn(Effects.PLAYER_HURT, global_position + Vector2(0, -10))
 	var dir := signf(global_position.x - hb.origin().x)
 	if dir == 0.0:
 		dir = 1.0
@@ -419,6 +539,9 @@ func _die() -> void:
 	hitbox.set_active(false)
 	slam_fall_hitbox.set_active(false)
 	slash.visible = false
+	_cancel_heavy()
+	dash_trail.emitting = false
+	run_dust.emitting = false
 	hurtbox.invincible = true
 	velocity = Vector2.ZERO
 	var tw := create_tween()
@@ -435,6 +558,8 @@ func teleport(pos: Vector2, bounds: Rect2) -> void:
 	is_dashing = false
 	is_slamming = false
 	slam_fall_hitbox.set_active(false)
+	_cancel_heavy()
+	dash_trail.emitting = false
 	_drop_timer = 0.0
 	set_collision_mask_value(7, true)
 	set_collision_mask_value(8, true)
@@ -466,7 +591,9 @@ func _update_visuals(delta: float) -> void:
 	var on_floor := is_on_floor()
 	if on_floor and not _was_on_floor:
 		_squash(Vector2(1.25, 0.8))
+		Effects.dust(global_position)
 	_was_on_floor = on_floor
+	run_dust.emitting = on_floor and not is_dashing and absf(velocity.x) > RUN_DUST_SPEED
 	if _shake > 0.0:
 		camera.offset = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake))
 		_shake = move_toward(_shake, 0.0, 30.0 * delta)

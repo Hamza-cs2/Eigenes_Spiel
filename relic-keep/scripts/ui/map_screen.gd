@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Full-screen map (M / Tab), Dead-Cells style: shows the rooms you've explored,
-## where you are, the relic room and the level exits with the region they lead to.
+## where you are, the relic room, scrolls of power (purple diamonds) and the level exits with the
+## region they lead to.
 
 const MAP_AREA := Rect2(16, 40, 608, 290)
 const MAX_SCALE := 3.0
@@ -80,6 +81,16 @@ func _draw_map() -> void:
 		view.draw_rect(Rect2(p - Vector2(3, 6), Vector2(6, 6)), Color(1, 0.85, 0.2))
 		var label_x := clampf(p.x - 40.0, MAP_AREA.position.x, MAP_AREA.end.x - 80.0)
 		view.draw_string(font, Vector2(label_x, p.y - 9), ex.region, HORIZONTAL_ALIGNMENT_CENTER, 80, 8, Color(1, 0.9, 0.5))
+
+	# Scrolls of power you haven't picked up yet (only in rooms you've seen).
+	for scroll in get_tree().get_nodes_in_group("upgrade_scrolls"):
+		var sroom := _room_at(scroll.global_position)
+		if sroom == null or not sroom.visited:
+			continue
+		var sp: Vector2 = to_map.call(scroll.global_position + Vector2(0, -8))
+		var pulse := 2.5 + sin(_time * 5.0) * 0.6
+		view.draw_colored_polygon(PackedVector2Array([sp + Vector2(0, -pulse), sp + Vector2(pulse, 0),
+				sp + Vector2(0, pulse), sp + Vector2(-pulse, 0)]), Color(0.8, 0.5, 1))
 
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if player and fmod(_time, 0.6) < 0.4:

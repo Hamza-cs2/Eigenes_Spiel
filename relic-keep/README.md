@@ -16,11 +16,14 @@ Made for **Godot 4.7.2**. Open `project.godot` and press **F5** (Play Project).
 | Jump (hold = higher) | Space / W / Up | A |
 | Drop through a platform / ledge | S + Jump | Down + A |
 | Ground slam (when high enough above the ground) | tap S / Down | stick down |
-| Map | M / Tab | LB |
+| Map | M / Tab | Back |
+| Inventory | I | LB |
 | Dash (invincible) | Shift / L | B |
 | Attack (3-hit combo, each hit goes where you hold) | J / left mouse | X |
-| Interact (door, item, start a defense) | E | Y |
-| Pause | Esc | Back |
+| Heavy attack (slow, 2.5x damage, staggers) | K / right mouse | RB |
+| Interact (door, start a defense, buy) | E | Y |
+| Relic on the ground: take / sell for coins | tap E / hold E | tap Y / hold Y |
+| Pause (also shows the inventory) | Esc | Start |
 | Fullscreen on/off | F11 | – |
 
 ## Features
@@ -44,7 +47,7 @@ Made for **Godot 4.7.2**. Open `project.godot` and press **F5** (Play Project).
   - The exit stays sealed until it's dead. It drops a legendary item.
 - **More enemies:** about 5 per normal room, and Brutes from level 2.
 - **Harder maps:** smaller, winding rooms (zigzag, chimney, pillars, crossroads, gallery, cramped), fewer loops, about 30–38 rooms per level.
-- **Map (M / Tab):** shows explored rooms (they get revealed as you go), where you are, the exits and the relic room.
+- **Map (M / Tab):** shows explored rooms (they get revealed as you go), where you are, the exits, the relic room and scrolls of power you haven't picked up.
 - **Enemies (Dead-Cells style):**
   - They patrol around their spawn point, turn at walls and ledges, and stop now and then.
   - They only notice you when you're close, at roughly the same height, and in line of sight. If you get far away, they give up.
@@ -53,7 +56,24 @@ Made for **Godot 4.7.2**. Open `project.godot` and press **F5** (Play Project).
 - **4 enemies:** Walker (melee), Archer (keeps its distance, shoots), Flyer (weak, swoops in), Brute (heavy, can't be interrupted, level 3+). Every attack is telegraphed (the enemy glows before it hits).
 - **Relic Chambers:** from level 2, roughly every 2–3 levels. Pressing E at the relic seals the doors, then 3–6 waves come. Doors open again afterwards.
 - **Items:** 15 items (Common / Rare / Legendary). Item markers in rooms have a chance to drop one (side rooms always do). Enemies sometimes drop health orbs.
-- **Menus:** HUD, pause menu, main menu, game over with stats. Your best level is saved.
+- **Heavy attack (right mouse / K):** short windup (orange sparks pull in), then a big swing: 2.5x damage, strong knockback and a small lunge. It **staggers enemies that normal hits can't interrupt** (Brutes), but not bosses. Upgrades with "heavy attack damage" make it stronger. Tune it with the `HEAVY_*` constants in `player.gd`.
+- **Particles:** hit sparks (big orange ones for heavy hits and crits), enemy death bursts, red burst when you get hurt, run dust, jump / landing / air-jump dust, a dash trail, slam dust, gold burst when you sell a relic, purple burst + floating sparkles on scrolls.
+- **Menus:** HUD, pause menu, inventory screen (I), main menu, game over with stats. Your best level is saved.
+
+## Relics, backpack, upgrades
+
+- **Relics** (the items) give stats. You can equip **3**. Plus **1 backpack slot**: a spare relic that gives **no** stats.
+- **Picking up:** stand on a relic and
+  - **tap E** to take it (it goes into a free relic slot, otherwise into the backpack),
+  - **hold E** (~0.7 s, a gold ring fills up) to **sell** it: it turns into coins (40% of its shop price, more for rarer relics and later levels).
+  - All slots full? Tapping E opens the **swap menu**: pick which relic (or the backpack) gets replaced. The old one is left lying on the ground, so you can still sell it.
+- **Inventory (I, or in the Esc menu):** shows weapons (coming later), your 3 relics, the backpack and your upgrades. Relics can be **dropped**, moved **to the backpack**, **equipped** from it, or **sold**.
+- **Scrolls of Power:** 2-3 per level (not on boss stages), lying on the ground. Once you've seen their room they show up on the map as **purple diamonds**. Touching one pauses the game and offers **3 different upgrades**:
+  - **Common** (grey): small boosts like +15 max HP, +2 damage, +6% attack speed, -8% dash cooldown, +25% heavy damage
+  - **Rare** (blue): +5 damage, +35 max HP, +8% crit, +2% lifesteal, +60% heavy damage
+  - **Legendary** (orange): +1 air jump, +10% armor, +20% attack speed
+  - Rarer upgrades get a bit more likely on later levels. Upgrades last for the whole run (permadeath clears them).
+  - **Add your own:** one line in `UPGRADE_TYPES` in `scripts/autoload/game_state.gd` (`stat` = a key of `BASE_STATS`, `rarity` 0/1/2). Chances: `UPGRADE_WEIGHTS`.
 
 ## Collision layers
 
@@ -150,9 +170,9 @@ Your own tileset also works: solid tiles on collision layer 1, platforms on laye
 assets/           sprites/ (placeholder pixel art), tiles/ (tiles.png + tileset.tres)
 resources/        items/*.tres (ItemData), ui_theme.tres
 scenes/rooms/templates/   ← room templates (yours go here)
-scenes/           player/, enemies/, combat/, items/, rooms/, ui/, run/, main/
+scenes/           player/, enemies/, combat/, effects/ (particles), items/, rooms/, ui/, run/, main/
 scripts/level/    level.gd (generator), room_template.gd, room_exit.gd, enemy_spawn.gd, item_spawn.gd, room_library.gd
-scripts/          autoload/game_state.gd, player/, enemies/, combat/, items/, rooms/, ui/, run/
+scripts/          autoload/game_state.gd, player/, enemies/, combat/, effects/, items/, rooms/, ui/, run/
 tools/            test_runner.tscn, build_room_templates.tscn (+ room_layouts.json), build_tileset.gd
 ```
 
@@ -165,10 +185,15 @@ Player (CharacterBody2D, player.gd, group "player", Layer 2, Mask 1+7)
 ├─ Sprite (Sprite2D)  pos (0,-10)
 ├─ AttackPivot (Node2D)           ← scale.x follows the facing direction
 │  ├─ Hitbox (hitbox.tscn, Layer 4) → Rect 26x20 at (14,-10)
-│  └─ Slash (Sprite2D)
+│  ├─ Slash (Sprite2D)
+│  ├─ HeavyHitbox (hitbox.tscn, Layer 4) → Rect 40x30 at (20,-12)   ← heavy attack
+│  └─ HeavySlash (Sprite2D, slash.png, scale (1.8,1.6), orange modulate)
 ├─ SlamHitbox (hitbox.tscn, Layer 4) → Rect 64x22 at (0,-9)        ← landing shockwave
 ├─ SlamFallHitbox (hitbox.tscn, Layer 4) → Rect 20x26 at (0,-8)    ← active while slamming down
 ├─ SlamDust (CPUParticles2D, One Shot)
+├─ RunDust (CPUParticles2D, at the feet)         ← on while running
+├─ DashTrail (CPUParticles2D, pos (0,-10))       ← on while dashing
+├─ HeavyCharge (CPUParticles2D, Local Coords, Sphere Surface r14, negative Radial Accel) ← heavy windup
 ├─ Hurtbox (hurtbox.tscn, Mask 5) → Rect 10x18 at (0,-10)
 ├─ Camera2D (pos (0,-24), smoothing)
 └─ CoyoteTimer, JumpBufferTimer, DashTimer, DashCooldownTimer, InvincibleTimer (One Shot)
@@ -181,7 +206,18 @@ Player (CharacterBody2D, player.gd, group "player", Layer 2, Mask 1+7)
 - Detection, patrol and combat values are grouped in the Inspector: Aggro Range, Vertical Aggro, Lose Aggro Range, Patrol Radius, ...
 
 **Hitbox / Hurtbox** (`scenes/combat/`): reusable Area2D scenes. Instance them, turn on **Editable Children**, and give the CollisionShape2D a shape.
-**Run** `scenes/run/run.tscn`: Node2D → LevelHolder, Player, HUD, PauseMenu. The level is built by `level.gd`.
+**Run** `scenes/run/run.tscn`: Node2D → LevelHolder, Player, HUD, PauseMenu, MapScreen, UpgradeChoice, InventoryScreen. The level is built by `level.gd`.
+
+**Inventory** (`scenes/ui/`):
+- `inventory_panel.tscn`: VBoxContainer + `inventory_panel.gd` (class `InventoryPanel`). Builds the lists and buttons in code. Used in two places:
+- `inventory_screen.tscn`: CanvasLayer (layer 22, Process Mode Always, group "inventory_screen") → Dim (ColorRect), Title (Label), InventoryPanel, Hint. Opens with I, and in swap mode from `ItemPickup.take()`.
+- `pause_menu.tscn`: has an InventoryPanel instance named Inventory.
+
+**Relic pickup** `scenes/items/item_pickup.tscn`: Area2D (Layer 6, Mask 2) → Glow, Icon (Sprite2D), CollisionShape2D, SellRing (Node2D, z_index 10, the hold-to-sell ring), Prompt (Label). Constants `SELL_HOLD_TIME`, `TAP_TIME` in `item_pickup.gd`.
+
+**Scroll** `scenes/items/upgrade_scroll.tscn`: Area2D (Layer 6, Mask 2) → Sparkles (CPUParticles2D), Icon (Sprite2D, `scroll.png`), CollisionShape2D, Label.
+
+**Particle effects** `scenes/effects/`: hit_spark, heavy_hit_spark, enemy_death_burst, player_hurt_burst, dust_puff, gold_burst, scroll_burst, pickup_sparkle. Each one is a **CPUParticles2D** (One Shot, Explosiveness 1, Local Coords on, Color Ramp for the fade-out) with `scripts/effects/burst_effect.gd`, which plays it once and frees it. Spawn one from code with `Effects.spawn(Effects.GOLD_BURST, global_position)` (`scripts/effects/effects.gd`). To change how one looks, just edit its scene.
 
 **Tuning the aim assist / slam:** constants at the top of `scripts/player/player.gd`:
 `AIM_ASSIST_RANGE_X`, `AIM_ASSIST_UP`, `AIM_ASSIST_DOWN`, `AIM_MAX_UP`, `AIM_MAX_DOWN`, `AIM_TURN_RANGE`,

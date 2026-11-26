@@ -14,6 +14,8 @@ signal hit_landed(hurtbox: Hurtbox)
 
 var active := false
 var is_crit := false
+## Heavy attack: bigger hit effect, and staggers enemies that normally can't be interrupted.
+var heavy := false
 ## Who owns this hitbox. Used for knockback direction and so you can't hit yourself.
 var source: Node2D = null
 
