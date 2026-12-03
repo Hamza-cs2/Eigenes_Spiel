@@ -16,10 +16,10 @@ func _ready() -> void:
 	var main: Node = load("res://scenes/main/main.tscn").instantiate()
 	add_child(main)
 	await _wait(0.5)
-	_shot("00_menu")
+	await _shot("00_menu")
 	main.show_hub()
 	await _wait(0.8)
-	_shot("01_hub")
+	await _shot("01_hub")
 	var stuck_total := 0
 	for l in levels:
 		GameState.depth = 1 + l * 2
@@ -34,7 +34,7 @@ func _ready() -> void:
 				continue
 			player.global_position = room.global_position + Vector2(room.size_tiles * 16) * Vector2(0.5, 0.3)
 			await _wait(0.6)
-			_shot("L%d_%02d_%s" % [l, n, room.name])
+			await _shot("L%d_%02d_%s" % [l, n, room.name])
 			n += 1
 		await _wait(0.5)
 		var space := lvl.get_world_2d().direct_space_state

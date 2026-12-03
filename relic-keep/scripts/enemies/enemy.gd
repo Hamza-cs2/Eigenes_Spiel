@@ -193,7 +193,9 @@ func has_floor_ahead(distance := 10.0) -> bool:
 func _on_hurt(info: DamageInfo) -> void:
 	if dead:
 		return
-	aggroed = true
+	# Hazards (spike traps etc.) hurt enemies but must not make them hunt the player.
+	if not (info.source is Node and (info.source as Node).is_in_group("hazards")):
+		aggroed = true
 	hp -= info.amount
 	if status:
 		status.apply_all(info.statuses)

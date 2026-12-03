@@ -25,3 +25,6 @@ func is_two_handed() -> bool:
 
 ## Off-hand behaviour scene (root script extends OffHand); only used by OFF_HAND weapons.
 @export var offhand_scene: PackedScene
+
+## false = never rolled as loot/shop item (test or quest weapons).
+@export var lootable := true

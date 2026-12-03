@@ -20,6 +20,9 @@ var _t := 0.0
 func _ready() -> void:
 	player_hitbox.damage = damage
 	enemy_hitbox.damage = damage
+	add_to_group("hazards")
+	enemy_hitbox.source = self
+	player_hitbox.source = self
 	_set_state(State.HIDDEN)
 	_t = randf() * hidden_time
 

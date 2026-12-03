@@ -14,10 +14,10 @@ func run() -> void:
 	add_child(s)
 	s._collect()
 	check(GameState.run_shards == 4, "pickup adds shards")
-	GameState.in_hard_region = true
+	GameState.region_hard = true
 	GameState.add_shards(3)
 	check(GameState.run_shards == 10, "hard region x2")
-	GameState.in_hard_region = false
+	GameState.region_hard = false
 	GameState.run_shards = 100
 	GameState.end_run()
 	check(meta.shards == old_shards + 50, "death keeps 50%")

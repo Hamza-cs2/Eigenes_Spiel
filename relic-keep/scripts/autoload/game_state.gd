@@ -74,7 +74,9 @@ var keys := 0
 var coins_collected := 0
 ## M1: shards found this run (kept partly on death, fully on loop). Hard regions pay more.
 var run_shards := 0
-var in_hard_region := false
+## True while in a hard twist region (same as region_hard, kept for M1 code).
+var in_hard_region: bool:
+	get: return region_hard
 var rng := RandomNumberGenerator.new()
 var last_run := {}
 
@@ -103,11 +105,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 # ---------------------------------------------------------------- run lifecycle
-
-func start_new_run() -> void:
-	flask_disabled = false
-	refill_flask()
-
 
 func start_new_run(hard := false) -> void:
 	run_active = true
@@ -139,10 +136,11 @@ func start_new_run(hard := false) -> void:
 	keys = 0
 	coins_collected = 0
 	run_shards = 0
-	in_hard_region = false
 	_lifesteal_acc = 0.0
 	rng.randomize()
 	hp = get_max_hp()
+	flask_disabled = false
+	refill_flask()
 	items_changed.emit()
 	hp_changed.emit(hp, get_max_hp())
 	coins_changed.emit(coins)

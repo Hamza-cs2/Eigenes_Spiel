@@ -58,7 +58,7 @@ func weapon_by_id(id: String) -> WeaponData:
 
 ## Random weapon of that rarity (null if none exist).
 func random_weapon(rarity: ItemData.Rarity, rng: RandomNumberGenerator = null) -> WeaponData:
-	var options := weapons.filter(func(w: WeaponData) -> bool: return w.rarity == rarity)
+	var options := weapons.filter(func(w: WeaponData) -> bool: return w.lootable and w.rarity == rarity)
 	if options.is_empty():
 		return null
 	var i := rng.randi_range(0, options.size() - 1) if rng else randi_range(0, options.size() - 1)
