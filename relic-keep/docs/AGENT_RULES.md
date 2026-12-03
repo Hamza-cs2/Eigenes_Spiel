@@ -47,3 +47,4 @@ You are one of several agents working in parallel on Relic Keep (Godot **4.7.2**
 - Never scale physics bodies (CharacterBody2D/Area2D roots); scale the Sprite. Particles must hang on a Node2D (a plain Node has no position → they render at world 0,0).
 - HUD: don't edit hud.tscn/hud.gd. Put your HUD element in its own scene in `scenes/ui/hud_widgets/<nn>_<name>.tscn` (Control root, connects to GameState signals itself) – the HUD auto-loads all of them into `TopLeft/Widgets`.
 - Balance: tunables go into `scripts/data/balance.gd` + `data/balance.tres` (`Balance.get_default()`); append new fields at the END of the file in your own `@export_group`.
+- Never use `git stash` (the stash is shared between all worktrees/agents).
