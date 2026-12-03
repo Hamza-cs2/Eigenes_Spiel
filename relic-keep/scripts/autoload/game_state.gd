@@ -32,6 +32,8 @@ var depth := 0
 var act := 1
 var act_level := 0
 var loop := 0
+## B8: force every room's elite roll to succeed (hard regions).
+var force_elite := false
 var run_start_msec := 0
 var levels_since_defense := 0
 var kills := 0

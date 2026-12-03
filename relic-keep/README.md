@@ -329,3 +329,12 @@ Write a dialog: create `data/text/dialog/<id>.json`:
 {"lines":[{"speaker":"KEY_NAME","text":"KEY_TEXT"}], "choices":[{"id":"buy","text":"KEY_CHOICE"}]}
 ```
 `choices` is optional (empty = closes after last line; finished("") ). All strings are keys in `data/text/dialog.csv` (`keys,en,de`; re-run `godot --headless --import`). New NPC: inherit `npc.tscn`, set `dialog_id`, `npc_name`, `texture`; connect `dialog_finished`. Test: `tools/tests/test_m3.gd`.
+
+## B8 Elite enemies
+`EliteModifier` (scripts/enemies/elite_modifier.gd, Node child of the enemy, `EliteModifier.make_elite(enemy, affix)`):
+```
+Enemy
+└─ EliteModifier (Node)
+   └─ EliteAura (CPUParticles2D, scenes/effects/elite_aura.tscn, tinted per affix)
+```
+Elite: x2.5 HP, scale 1.25, 3x coins, 25% key. Affixes: `fast` (x1.4 speed), `shielded` (first 3 hits deal 0), `burning` (adds `burn` to enemy hitboxes), `splitting` (2 walkers on death). Chance `0.05 + 0.02*depth + 0.05*loop`, max 1 per room (rolled in `RoomTemplate._spawn_enemies`), never bosses. `GameState.force_elite = true` forces it. `_drop_shards()` is an empty TODO for M1. Test: tools/tests/test_b8.gd.
