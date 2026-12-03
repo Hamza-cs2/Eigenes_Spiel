@@ -20,7 +20,6 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 ItemDB="*res://scripts/autoload/item_db.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 MetaState="*res://scripts/autoload/meta_state.gd"
-
 Audio="*res://scripts/autoload/audio.gd"
 
 [display]
@@ -117,6 +116,10 @@ inventory={
 ]
 }
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://data/text/ui.en.translation", "res://data/text/ui.de.translation", "res://data/text/run.en.translation", "res://data/text/run.de.translation", "res://data/text/settings.en.translation", "res://data/text/settings.de.translation", "res://data/text/dialog.en.translation", "res://data/text/dialog.de.translation", "res://data/text/regions.en.translation", "res://data/text/regions.de.translation", "res://data/text/hub.en.translation", "res://data/text/hub.de.translation")
+
 [layer_names]
 
 2d_physics/layer_1="World"
@@ -133,13 +136,3 @@ inventory={
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-
-[audio]
-
-buses/default_bus_layout="res://default_bus_layout.tres"
-
-[internationalization]
-
-locale/fallback="en"
-locale/translations=PackedStringArray("res://data/text/ui.en.translation", "res://data/text/ui.de.translation", "res://data/text/run.en.translation", "res://data/text/run.de.translation", "res://data/text/settings.en.translation", "res://data/text/settings.de.translation", "res://data/text/dialog.en.translation", "res://data/text/dialog.de.translation", "res://data/text/regions.en.translation", "res://data/text/regions.de.translation", "res://data/text/hub.en.translation", "res://data/text/hub.de.translation")
-
