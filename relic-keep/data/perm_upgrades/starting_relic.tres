@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PermUpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/perm_upgrade_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+id = &"starting_relic"
+name_key = "PU_STARTING_RELIC"
+desc_key = "PU_STARTING_RELIC_DESC"
+max_level = 1
+costs = PackedInt32Array(120)
+effect_per_level = "PU_STARTING_RELIC_FX"
+amount_per_level = 1

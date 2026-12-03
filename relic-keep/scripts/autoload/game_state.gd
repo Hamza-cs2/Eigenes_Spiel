@@ -67,6 +67,8 @@ var main_hand: WeaponData = null
 var off_hand: WeaponData = null
 ## Permanent upgrades from scrolls this run: stat -> bonus.
 var upgrades := {}
+## Set at run start by perm upgrade shop_reroll (M4); the shop should consume it for one free reroll.
+var shop_free_reroll := false
 var upgrade_count := 0
 ## Lost when you die (permadeath).
 var coins := 0
@@ -138,7 +140,7 @@ func start_new_run(hard := false) -> void:
 	run_shards = 0
 	_lifesteal_acc = 0.0
 	rng.randomize()
-	hp = get_max_hp()
+	PermEffects.apply_run_start() # M4 perm upgrades (max_hp, coins, relic)
 	flask_disabled = false
 	refill_flask()
 	items_changed.emit()
