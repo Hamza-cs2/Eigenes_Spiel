@@ -269,3 +269,16 @@ Autoload `Audio` (`scripts/autoload/audio.gd`, no scene): pool of 12 `AudioStrea
 - Add a language: add a column (e.g. `fr`) to every CSV, re-import, then add `res://data/text/<name>.fr.translation` to `locale/translations` in `project.godot`. Switch with `TranslationServer.set_locale("de")`.
 - New feature CSV: create `data/text/<feature>.csv`, import, append its `.en/.de.translation` paths to `locale/translations`.
 - Not yet translated (other tasks' files): item/relic/upgrade names, run/level toasts, region names.
+
+## U3 – InputPrompt
+
+`scenes/ui/input_prompt.tscn` (`InputPrompt`, `scripts/ui/input_prompt.gd`). Exports: `action`, `text_before`, `text_after`, `glyphs` (Dictionary label -> pow2 Texture2D, future use; text fallback).
+```
+InputPrompt (HBoxContainer, input_prompt.gd)
+├─ InputDevice (Node, input_device.gd)   ← tracks last device (static InputDevice.gamepad), emits device_changed
+├─ Before (Label)
+├─ Glyph (TextureRect, hidden unless glyphs has an entry)
+├─ Key (Label, "[E]")
+└─ After (Label)
+```
+Labels: keyboard = OS key name, mouse = LMB/RMB/MMB, gamepad = A/B/X/Y/LB/RB/Back/Start/D-pad/LS/RS/LT/RT. `InputPrompt.label_for(action, gamepad)` is static. No autoload. Test: `tools/tests/test_u3.gd`.
