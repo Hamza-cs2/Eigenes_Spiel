@@ -115,6 +115,11 @@ func _interrupt() -> void:
 	pass
 
 
+## Override: may this hit interrupt the current attack? (archer: only heavy hits cancel its shot)
+func _can_interrupt(_hb: Hitbox) -> bool:
+	return true
+
+
 # ---------------------------------------------------------------- target & detection
 
 func _pick_target() -> void:
@@ -197,7 +202,7 @@ func _on_hurt(hb: Hitbox) -> void:
 	velocity.x = dir * hb.knockback * push
 	if uses_gravity:
 		velocity.y = -60.0 * push
-	if interruptible:
+	if interruptible and _can_interrupt(hb):
 		stun_time = 0.25 * push
 		_interrupt()
 	elif hb.heavy and heavy_staggers:
