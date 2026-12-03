@@ -45,3 +45,5 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `scenes/effects/flask_heal.tscn` placeholder green CPUParticles2D (no texture); HUD text widget `scenes/ui/hud_widgets/10_flask.tscn`
 
 - `assets/sprites/skills/test_pulse.png` 16x16 (skill icon placeholder), `assets/sprites/skills/pulse_ring.png` 64x64 (pulse ring effect)
+
+| `assets/sprites/items/shard.png` | 8x8 | placeholder, cyan, single frame |

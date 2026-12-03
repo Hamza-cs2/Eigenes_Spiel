@@ -4,11 +4,12 @@ extends RigidBody2D
 ## Physics: collision_layer 0, mask 1+7+8 (lands on ground, platforms, ledges).
 ## Child "PickupArea" (Area2D, mask 2) collects it on touch.
 
-enum Kind { COIN, KEY }
+enum Kind { COIN, KEY, SHARD }
 
 ## Loaded on first use (not preloaded: these scenes use this script themselves).
 const COIN_SCENE_PATH := "res://scenes/items/coin.tscn"
 const KEY_SCENE_PATH := "res://scenes/items/key_pickup.tscn"
+const SHARD_SCENE_PATH := "res://scenes/items/shard.tscn"
 const PICKUP_DELAY := 0.35
 
 @export var kind: Kind = Kind.COIN
@@ -41,6 +42,17 @@ static func spawn_coins(parent: Node, pos: Vector2, amount: int) -> void:
 		c.position = pos
 		c.linear_velocity = Vector2(randf_range(-90, 90), randf_range(-220, -120))
 		parent.add_child.call_deferred(c)
+
+
+## Spawns `amount` shard pickups (1 each, max 12 pieces; the rest is added to the first).
+static func spawn_shards(parent: Node, pos: Vector2, amount: int) -> void:
+	var n := mini(amount, 12)
+	for i in n:
+		var s: LootPickup = (load(SHARD_SCENE_PATH) as PackedScene).instantiate()
+		s.value = 1 + (amount - n if i == 0 else 0)
+		s.position = pos
+		s.linear_velocity = Vector2(randf_range(-90, 90), randf_range(-220, -120))
+		parent.add_child.call_deferred(s)
 
 
 static func spawn_key(parent: Node, pos: Vector2) -> LootPickup:
@@ -88,6 +100,9 @@ func _collect() -> void:
 	if kind == Kind.COIN:
 		GameState.add_coins(value)
 		GameState.spawn_damage_number(global_position + Vector2(0, -8), value, Color(1, 0.85, 0.3))
+	elif kind == Kind.SHARD:
+		GameState.add_shards(value)
+		GameState.spawn_damage_number(global_position + Vector2(0, -8), value, Color(0.4, 0.9, 1))
 	else:
 		GameState.add_key()
 		GameState.spawn_damage_number(global_position + Vector2(0, -8), 1, Color(0.8, 0.9, 1))

@@ -10,6 +10,7 @@ signal upgrades_changed
 signal keys_changed(keys: int)
 signal flask_changed(charges: int, max_charges: int)
 signal skills_changed
+signal shards_changed(run_shards: int)
 
 const SAVE_PATH := "user://save.cfg"
 const DAMAGE_NUMBER := preload("res://scenes/ui/damage_number.tscn")
@@ -65,6 +66,9 @@ var upgrade_count := 0
 var coins := 0
 var keys := 0
 var coins_collected := 0
+## M1: shards found this run (kept partly on death, fully on loop). Hard regions pay more.
+var run_shards := 0
+var in_hard_region := false
 var rng := RandomNumberGenerator.new()
 var last_run := {}
 
@@ -119,6 +123,8 @@ func start_new_run() -> void:
 	coins = 0
 	keys = 0
 	coins_collected = 0
+	run_shards = 0
+	in_hard_region = false
 	_lifesteal_acc = 0.0
 	rng.randomize()
 	hp = get_max_hp()
@@ -126,6 +132,7 @@ func start_new_run() -> void:
 	hp_changed.emit(hp, get_max_hp())
 	coins_changed.emit(coins)
 	keys_changed.emit(keys)
+	shards_changed.emit(run_shards)
 
 
 ## Moves to the next level: depth counts endlessly, act/act_level derive from it.
@@ -163,10 +170,26 @@ func equip_weapon(w: WeaponData) -> WeaponData:
 	return old
 
 
+## M1: adds shards found this run (x hard region multiplier if `scaled`).
+func add_shards(amount: int, scaled := true) -> void:
+	if scaled and in_hard_region:
+		amount = roundi(amount * Balance.get_default().hard_region_shard_mult)
+	run_shards += amount
+	shards_changed.emit(run_shards)
+
+
+## M1: share of run_shards kept on death.
+func shard_keep_pct() -> float:
+	var b := Balance.get_default()
+	return minf(b.shard_keep_base + b.shard_keep_per_level * MetaState.get_perm_level(&"shard_keep"), b.shard_keep_max)
+
+
 func end_run() -> void:
 	if not run_active:
 		return
 	run_active = false
+	var kept := int(floor(run_shards * shard_keep_pct()))
+	MetaState.add_shards(kept)
 	MetaState.record_run({"kills": kills, "coins": coins_collected, "level": depth, "loop": loop,
 		"time": (Time.get_ticks_msec() - run_start_msec) / 1000.0, "died": true})
 	runs_played += 1
@@ -180,6 +203,8 @@ func end_run() -> void:
 		"items": items.size(),
 		"coins": coins_collected,
 		"new_best": new_best,
+		"shards": run_shards,
+		"shards_kept": kept,
 	}
 	_save()
 

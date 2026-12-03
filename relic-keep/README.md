@@ -389,3 +389,10 @@ Player
    └─ <WeaponData.offhand_scene root> (extends OffHand, scripts/weapons/offhand.gd)
 ```
 Input `offhand` = F / gamepad LT. `OffHand` virtuals: `on_press/on_release/on_hold(player[, delta])`, `modify_incoming_damage(info)`, `is_busy()`. `OffHandUser` swaps the node when `GameState.off_hand` changes; `Player._on_hurt` passes DamageInfo through it. Equipping a 2H just unequips the off-hand (no weapon pickup scene exists yet; W7 may drop it). Test off-hand: `data/weapons/test_buckler.tres` (halves frontal damage while held). Test: tools/tests/test_w2.gd.
+
+## M1 – Shards
+- `scenes/items/shard.tscn`: same tree as coin (RigidBody2D + LootPickup, `kind = SHARD`, Sprite 8x8 `assets/sprites/items/shard.png`, PickupArea). `LootPickup.spawn_shards(parent, pos, amount)`.
+- `GameState.run_shards` (reset on new run, kept on loop), `add_shards()` (x`hard_region_shard_mult` if `in_hard_region`), `shards_changed`.
+- Drops: elites (`EliteModifier._drop_shards`), mini-boss/boss (`BossArena._on_boss_died`); amounts in Balance "Shards".
+- On death `GameState.end_run()`: `MetaState.add_shards(floor(run_shards * shard_keep_pct()))`; game over shows collected/kept (`data/text/shards.csv`).
+- HUD widget `scenes/ui/hud_widgets/20_shards.tscn`.

@@ -1,0 +1,3 @@
+keys,en,de
+GO_SHARDS,"Shards: %d collected, %d kept","Splitter: %d gesammelt, %d behalten"
+HUD_SHARDS,Shards %d,Splitter %d

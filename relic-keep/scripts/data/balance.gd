@@ -91,3 +91,8 @@ static func get_default() -> Balance:
 @export_group("Flask M7")
 @export var flask_drink_time := 0.8
 @export var flask_drink_speed := 0.4
+@export_group("Shards")
+@export var shards_elite := 3
+@export var shards_miniboss := 10
+@export var shards_boss := 25
+@export var hard_region_shard_mult := 2.0
