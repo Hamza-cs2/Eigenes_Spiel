@@ -5,6 +5,7 @@ extends Node
 
 const AURA := preload("res://scenes/effects/elite_aura.tscn")
 const WALKER := preload("res://scenes/enemies/walker.tscn")
+const FLYER := preload("res://scenes/enemies/flyer.tscn")
 const ELITE_CHANCE := 0.05
 const CHANCE_PER_DEPTH := 0.02
 const CHANCE_PER_LOOP := 0.05
@@ -55,7 +56,11 @@ static func make_elite(e: Enemy, p_affix: StringName) -> EliteModifier:
 	var aura := AURA.instantiate() as CPUParticles2D
 	aura.color = AFFIX_COLORS.get(p_affix, Color.WHITE)
 	e.add_child(m)
-	m.add_child(aura)
+	# The modifier is a plain Node (no transform) -> the aura must hang on the enemy itself,
+	# otherwise every aura is drawn at world (0, 0).
+	aura.name = "EliteAura"
+	aura.position = spr.position if spr else Vector2(0, -12)
+	e.add_child(aura)
 	m._apply()
 	return m
 
@@ -89,10 +94,29 @@ func _on_hurt_first(info: DamageInfo) -> void:
 
 func _on_died(_e: Enemy) -> void:
 	var parent := enemy.get_parent()
+	var space := enemy.get_world_2d().direct_space_state
+	# Flyers split into flyers, ground enemies into walkers. Never spawn inside a wall/floor:
+	# fall back to the dead enemy's own spot if the side offset is blocked.
+	var scene := FLYER if not enemy.uses_gravity else WALKER
 	for i in SPLIT_COUNT:
-		var w := WALKER.instantiate() as Enemy
-		w.position = enemy.position + Vector2((i * 2 - 1) * 10, -4)
+		var w := scene.instantiate() as Enemy
+		var pos := enemy.position + Vector2((i * 2 - 1) * 10, -4)
+		if _blocked(space, parent, pos):
+			pos = enemy.position + Vector2(0, -4)
+		w.position = pos
 		parent.call_deferred("add_child", w)
+
+
+## True if a small box (body-sized) at local_pos overlaps world tiles.
+func _blocked(space: PhysicsDirectSpaceState2D, parent: Node, local_pos: Vector2) -> bool:
+	var q := PhysicsShapeQueryParameters2D.new()
+	var box := RectangleShape2D.new()
+	box.size = Vector2(10, 14)
+	q.shape = box
+	var world_pos: Vector2 = parent.to_global(local_pos) if parent is Node2D else local_pos
+	q.transform = Transform2D(0, world_pos + Vector2(0, -9))
+	q.collision_mask = 1
+	return not space.intersect_shape(q, 1).is_empty()
 
 
 ## TODO: Shards (M1) – drop shards once they exist.

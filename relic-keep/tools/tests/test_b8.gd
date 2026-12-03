@@ -48,3 +48,4 @@ func run() -> void:
 	check(EliteModifier.roll(b, RandomNumberGenerator.new()) == null, "bosses never roll even forced")
 	GameState.force_elite = false
 	b.free()
+
