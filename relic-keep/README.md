@@ -368,3 +368,11 @@ Elite: x2.5 HP, scale 1.25, 3x coins, 25% key. Affixes: `fast` (x1.4 speed), `sh
 Holds enemy scaling (depth/loop/hard region), prices, sell share, vault cost/chance, enemies per room, elites, drop chances, upgrade weight growth, defense room durability/waves, and placeholders for flask and shard keep %.
 
 **How to balance:** open `data/balance.tres` in the Godot inspector and edit the grouped values; no code changes needed. New tunables: add an `@export` (with a comment) to `Balance` and read it via `Balance.get_default().x`.
+
+## K1 – Skill framework
+- `SkillData` (`scripts/skills/skill_data.gd`: id, skill_name, description, icon, rarity, cooldown, scene, price) in `data/skills/*.tres`; `ItemDB.skills`, `skill_by_id(id)`, `random_skill(rarity, rng)`.
+- **Add a skill:** scene whose root extends `Skill` (`scripts/skills/skill.gd`, Node2D; override `activate(player)`, emit `finished` when done; base frees itself) + `.tres`. See `scenes/skills/skill_base.tscn` and `test_pulse.tscn` (Skill > Hitbox[CollisionShape2D circle r36], Ring Sprite2D; `pulse_skill.gd`).
+- `GameState.skills` (2 slots, null = empty), `equip_skill(slot, data)` (returns old), `skill_cd[slot]`, `skill_ready`, `start_skill_cooldown`; signal `skills_changed`. Reset on new run, kept on loop. Stat `skill_cooldown` (multiplier, default 1.0, min 0.2).
+- Player child `SkillCaster` (`scripts/player/skill_caster.gd`): inputs `skill_1` (Q / gamepad RT axis), `skill_2` (R / D-pad up); `cast(slot)`.
+- HUD widget `scenes/ui/hud_widgets/30_skills.tscn` (Control > Row[Slot1, Slot2: Icon, Initial, Cooldown overlay, Key]).
+- Assets: `assets/sprites/skills/test_pulse.png` 16x16, `pulse_ring.png` 64x64.

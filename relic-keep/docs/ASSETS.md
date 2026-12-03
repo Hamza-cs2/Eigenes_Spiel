@@ -42,3 +42,4 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 | `assets/sprites/warden.png` | 32x64 | padded from 28x34 |
 | `assets/tiles/tiles.png` | 64x16 | ok |
 - `assets/sprites/weapons/rusty_sword.png` 16x16, single frame, placeholder
+- `assets/sprites/skills/test_pulse.png` 16x16 (skill icon placeholder), `assets/sprites/skills/pulse_ring.png` 64x64 (pulse ring effect)

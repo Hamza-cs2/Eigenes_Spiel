@@ -60,7 +60,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [ ] W10 **Status pack:** Ember Blade (burn), Venom Dagger off-hand (poison), Frost Spear (freeze), Serrated Bow (bleed).
 
 ## Wave 4 – Skills + flask (K1 first, then rest)
-- [ ] K1 **Skill framework:** `SkillData` + skill base scene, 2 slots (`skill_1`, `skill_2`), cooldowns (stat `skill_cooldown`), HUD skill widget with cooldown overlay.
+- [x] K1 **Skill framework:** `SkillData` + skill base scene, 2 slots (`skill_1`, `skill_2`), cooldowns (stat `skill_cooldown`), HUD skill widget with cooldown overlay.
 - [ ] K2 **Skill pack A:** Fire Bomb (burn AoE), Bear Trap (root 3 s + bleed), Frost Nova (freeze around player).
 - [ ] K3 **Skill pack B:** Crossbow Turret (8 s), Relic Barrier (absorbs 30 dmg), Shadow Step (teleport, next hit crits).
 - [ ] K4 **Skill loot integration:** `SkillPickup`, shop/drops, inventory section, swap menu.

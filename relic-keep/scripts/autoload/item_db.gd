@@ -5,10 +5,12 @@ extends Node
 const RELIC_DIR := "res://data/relics"
 const UPGRADE_DIR := "res://data/upgrades"
 const WEAPON_DIR := "res://data/weapons"
+const SKILL_DIR := "res://data/skills"
 
 var relics: Array[ItemData] = []
 var upgrades: Array[UpgradeData] = []
 var weapons: Array[WeaponData] = []
+var skills: Array[SkillData] = []
 
 
 func _ready() -> void:
@@ -19,6 +21,10 @@ func reload() -> void:
 	relics.clear()
 	upgrades.clear()
 	weapons.clear()
+	skills.clear()
+	for k in _load_folder(SKILL_DIR):
+		if k is SkillData:
+			skills.append(k)
 	for w in _load_folder(WEAPON_DIR):
 		if w is WeaponData:
 			weapons.append(w)
@@ -89,3 +95,19 @@ func roll_upgrades(count: int, level: int, rng: RandomNumberGenerator) -> Array[
 		out.append(pool[pick])
 		pool.remove_at(pick)
 	return out
+
+
+func skill_by_id(id: String) -> SkillData:
+	for k in skills:
+		if k.id == id:
+			return k
+	return null
+
+
+## Random skill of that rarity (null if none exist).
+func random_skill(rarity: ItemData.Rarity, rng: RandomNumberGenerator = null) -> SkillData:
+	var options := skills.filter(func(k: SkillData) -> bool: return k.rarity == rarity)
+	if options.is_empty():
+		return null
+	var i := rng.randi_range(0, options.size() - 1) if rng else randi_range(0, options.size() - 1)
+	return options[i]

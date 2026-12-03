@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/skill_widget.gd" id="1_s"]
+
+[node name="Skills" type="Control"]
+custom_minimum_size = Vector2(52, 24)
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_s")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 0
+theme_override_constants/separation = 4
+
+[node name="Slot1" type="Panel" parent="Row"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="Row/Slot1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+expand_mode = 1
+
+[node name="Initial" type="Label" parent="Row/Slot1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cooldown" type="ColorRect" parent="Row/Slot1"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Key" type="Label" parent="Row/Slot1"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 10.0
+text = "Q"
+theme_override_font_sizes/font_size = 8
+
+[node name="Slot2" type="Panel" parent="Row"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="Row/Slot2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+expand_mode = 1
+
+[node name="Initial" type="Label" parent="Row/Slot2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cooldown" type="ColorRect" parent="Row/Slot2"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Key" type="Label" parent="Row/Slot2"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 10.0
+text = "R"
+theme_override_font_sizes/font_size = 8
