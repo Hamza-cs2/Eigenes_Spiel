@@ -338,3 +338,17 @@ Write a dialog: create `data/text/dialog/<id>.json`:
 `scripts/level/region_data.gd` (`RegionData`, Resource): id, order, name_key, tint, clear_color, icon, tileset, background_scene, enemy_weights (kind -> weight), hazards, music_id, is_hard, twist_script. 9 files in `data/regions/*.tres` (6 normal + sunken_catacombs, collapsing_mine, cursed_cathedral = `is_hard`, not routed yet - task B1). Loaded by the static `RegionData.load_all()` / `normal_regions()` / `by_id()` (no autoload; adding a region = adding a .tres).
 `Level.regions()` = normal regions; `level.region` = `{name (translated), tint, bg, data}`. Level applies `tint` to room tiles and passes `enemy_weights` to rooms (`RoomTemplate.enemy_weights`; empty = old default mix; brute only from level 2, x3 from level 4). Names: keys `REGION_<ID>` in `data/text/regions.csv`; HUD/map/exit prompts show `tr(name_key)`.
 Room template marker `HazardSpawns` (Node2D of Marker2D, optional, unused): for region hazard tasks. Test: `tools/tests/test_r0.gd`.
+
+## M2 – Hub
+
+`scenes/hub/hub.tscn` (`Hub`, hub.gd), `scenes/hub/portal.tscn` (`Portal`, portal.gd). Flow: main menu Play / game over New run -> hub -> RunPortal (E) -> run.
+```
+Hub (Node2D, hub.gd)   signal run_requested(hard)
+├─ Tiles (TileMapLayer, shared tileset, 40x14)
+├─ PlayerSpawn (Marker2D)
+├─ Player (player.tscn)
+├─ RunPortal / HardPortal (portal.tscn; Area2D layer 6 / mask 2: Sprite, CollisionShape2D, Label, InputPrompt)
+├─ OldKeeper (old_keeper.tscn)
+└─ BlacksmithSpot, CollectorSpot (Marker2D, empty)
+```
+HardPortal is locked (grey + text) unless `MetaState.get_flag("hard_act1_unlocked")`. Text: `data/text/hub.csv`. Test: `tools/tests/test_m2.gd`.

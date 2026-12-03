@@ -3,6 +3,7 @@ extends Node
 
 const MAIN_MENU := preload("res://scenes/ui/main_menu.tscn")
 const RUN := preload("res://scenes/run/run.tscn")
+const HUB := preload("res://scenes/hub/hub.tscn")
 const GAME_OVER := preload("res://scenes/ui/game_over.tscn")
 
 var current: Node
@@ -15,8 +16,14 @@ func _ready() -> void:
 
 func show_menu() -> void:
 	var menu := MAIN_MENU.instantiate()
-	menu.start_pressed.connect(start_run)
+	menu.start_pressed.connect(show_hub)
 	_swap(menu)
+
+
+func show_hub() -> void:
+	var hub := HUB.instantiate()
+	hub.run_requested.connect(func(_hard: bool) -> void: start_run())
+	_swap(hub)
 
 
 func start_run() -> void:
@@ -28,7 +35,7 @@ func start_run() -> void:
 
 func show_game_over() -> void:
 	var screen := GAME_OVER.instantiate()
-	screen.new_run_pressed.connect(start_run)
+	screen.new_run_pressed.connect(show_hub)
 	screen.menu_pressed.connect(show_menu)
 	_swap(screen)
 
