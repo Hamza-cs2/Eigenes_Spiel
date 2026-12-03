@@ -368,3 +368,10 @@ Elite: x2.5 HP, scale 1.25, 3x coins, 25% key. Affixes: `fast` (x1.4 speed), `sh
 Holds enemy scaling (depth/loop/hard region), prices, sell share, vault cost/chance, enemies per room, elites, drop chances, upgrade weight growth, defense room durability/waves, and placeholders for flask and shard keep %.
 
 **How to balance:** open `data/balance.tres` in the Godot inspector and edit the grouped values; no code changes needed. New tunables: add an `@export` (with a comment) to `Balance` and read it via `Balance.get_default().x`.
+
+## M1 – Shards
+- `scenes/items/shard.tscn`: same tree as coin (RigidBody2D + LootPickup, `kind = SHARD`, Sprite 8x8 `assets/sprites/items/shard.png`, PickupArea). `LootPickup.spawn_shards(parent, pos, amount)`.
+- `GameState.run_shards` (reset on new run, kept on loop), `add_shards()` (x`hard_region_shard_mult` if `in_hard_region`), `shards_changed`.
+- Drops: elites (`EliteModifier._drop_shards`), mini-boss/boss (`BossArena._on_boss_died`); amounts in Balance "Shards".
+- On death `GameState.end_run()`: `MetaState.add_shards(floor(run_shards * shard_keep_pct()))`; game over shows collected/kept (`data/text/shards.csv`).
+- HUD widget `scenes/ui/hud_widgets/20_shards.tscn`.

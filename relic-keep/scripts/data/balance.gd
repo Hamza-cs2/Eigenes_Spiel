@@ -87,3 +87,9 @@ static func get_default() -> Balance:
 @export var shard_keep_base := 0.5
 @export var shard_keep_per_level := 0.1
 @export var shard_keep_max := 0.9
+
+@export_group("Shards")
+@export var shards_elite := 3
+@export var shards_miniboss := 10
+@export var shards_boss := 25
+@export var hard_region_shard_mult := 2.0

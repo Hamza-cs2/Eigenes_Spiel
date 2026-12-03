@@ -66,6 +66,7 @@ static func make_elite(e: Enemy, p_affix: StringName) -> EliteModifier:
 
 
 func _apply() -> void:
+	enemy.died.connect(func(_e: Enemy) -> void: _drop_shards())
 	match affix:
 		&"fast":
 			enemy.move_speed *= FAST_MULT
@@ -119,6 +120,5 @@ func _blocked(space: PhysicsDirectSpaceState2D, parent: Node, local_pos: Vector2
 	return not space.intersect_shape(q, 1).is_empty()
 
 
-## TODO: Shards (M1) – drop shards once they exist.
 func _drop_shards() -> void:
-	pass
+	LootPickup.spawn_shards(enemy.get_parent(), enemy.position + Vector2(0, -12), Balance.get_default().shards_elite)

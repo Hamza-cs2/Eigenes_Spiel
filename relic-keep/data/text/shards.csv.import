@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://co543oawtcncg"
+
+[deps]
+
+files=["res://data/text/shards.en.translation", "res://data/text/shards.de.translation"]
+
+source_file="res://data/text/shards.csv"
+dest_files=["res://data/text/shards.en.translation", "res://data/text/shards.de.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
