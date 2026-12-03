@@ -935,6 +935,9 @@ func _play_test() -> void:
 	await wait(2.5)
 	check(main.current.name == "GameOver", "game over screen shown")
 	check(not GameState.run_active and GameState.last_run.get("depth") == depth, "run ended at level %d" % depth)
+	main.show_hub()
+	await wait(0.2)
+	check(main.current is Hub, "new run from game over goes to the hub")
 	main.start_run()
 	await wait(0.5)
 	check(GameState.depth == 1 and GameState.items.is_empty() and GameState.hp == GameState.get_max_hp() and GameState.coins == 0 and GameState.keys == 0,

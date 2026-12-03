@@ -329,3 +329,17 @@ Write a dialog: create `data/text/dialog/<id>.json`:
 {"lines":[{"speaker":"KEY_NAME","text":"KEY_TEXT"}], "choices":[{"id":"buy","text":"KEY_CHOICE"}]}
 ```
 `choices` is optional (empty = closes after last line; finished("") ). All strings are keys in `data/text/dialog.csv` (`keys,en,de`; re-run `godot --headless --import`). New NPC: inherit `npc.tscn`, set `dialog_id`, `npc_name`, `texture`; connect `dialog_finished`. Test: `tools/tests/test_m3.gd`.
+
+## M2 – Hub
+
+`scenes/hub/hub.tscn` (`Hub`, hub.gd), `scenes/hub/portal.tscn` (`Portal`, portal.gd). Flow: main menu Play / game over New run -> hub -> RunPortal (E) -> run.
+```
+Hub (Node2D, hub.gd)   signal run_requested(hard)
+├─ Tiles (TileMapLayer, shared tileset, 40x14)
+├─ PlayerSpawn (Marker2D)
+├─ Player (player.tscn)
+├─ RunPortal / HardPortal (portal.tscn; Area2D layer 6 / mask 2: Sprite, CollisionShape2D, Label, InputPrompt)
+├─ OldKeeper (old_keeper.tscn)
+└─ BlacksmithSpot, CollectorSpot (Marker2D, empty)
+```
+HardPortal is locked (grey + text) unless `MetaState.get_flag("hard_act1_unlocked")`. Text: `data/text/hub.csv`. Test: `tools/tests/test_m2.gd`.
