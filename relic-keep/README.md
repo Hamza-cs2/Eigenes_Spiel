@@ -329,3 +329,6 @@ Write a dialog: create `data/text/dialog/<id>.json`:
 {"lines":[{"speaker":"KEY_NAME","text":"KEY_TEXT"}], "choices":[{"id":"buy","text":"KEY_CHOICE"}]}
 ```
 `choices` is optional (empty = closes after last line; finished("") ). All strings are keys in `data/text/dialog.csv` (`keys,en,de`; re-run `godot --headless --import`). New NPC: inherit `npc.tscn`, set `dialog_id`, `npc_name`, `texture`; connect `dialog_finished`. Test: `tools/tests/test_m3.gd`.
+
+## W1 – Player uses weapons
+`player.gd` reads `GameState.main_hand` (falls back to rusty_sword): light combo by `combo_index` from `light_combo`, heavy from `.heavy`. Per attack: windup/active/recovery (divided by attack_speed * weapon `attack_speed_mult`), `damage_mult`, `knockback`, `lunge`, hitbox size/offset (the `Hitbox`/`HeavyHitbox` CollisionShape2D shape is duplicated once in `_ready`, resized at attack start). Weapon + attack `statuses` ids resolve to `data/statuses/<id>.tres` and go into `Hitbox.statuses`. Old `COMBO_*`/`SWING_*`/`HEAVY_*` consts remain as legacy references for tests only. Test: `tools/tests/test_w1.gd`.

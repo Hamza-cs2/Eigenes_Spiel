@@ -31,23 +31,26 @@ const BASE_DASH_COOLDOWN := 0.6
 const HURT_INVINCIBILITY := 0.8
 const KNOCKBACK_TIME := 0.18
 
+## Legacy reference values of the Rusty Sword (tests compare data/weapons/rusty_sword.tres to them).
+## Attacks now read WeaponData; these are no longer used by the logic.
 const COMBO_DAMAGE := [1.0, 1.0, 1.6]
 const COMBO_KNOCKBACK := [70.0, 70.0, 180.0]
 const SWING_WINDUP := 0.05
 const SWING_ACTIVE := 0.1
 const SWING_RECOVER := 0.14
-
-## Heavy attack timings (seconds, divided by attack speed) and power.
 const HEAVY_WINDUP := 0.3
 const HEAVY_ACTIVE := 0.12
 const HEAVY_RECOVER := 0.3
+const HEAVY_DAMAGE_MULT := 2.5
+const HEAVY_KNOCKBACK := 260.0
+const HEAVY_LUNGE := 150.0
+
+
+## Heavy attack timings (seconds, divided by attack speed) and power.
 ## Time after a heavy attack before the next one can start.
 const HEAVY_COOLDOWN := 0.35
 ## Damage = damage stat * HEAVY_DAMAGE_MULT * heavy_damage stat (upgrades raise heavy_damage).
-const HEAVY_DAMAGE_MULT := 2.5
-const HEAVY_KNOCKBACK := 260.0
 ## Forward push when the heavy hit comes out (only on the ground).
-const HEAVY_LUNGE := 150.0
 ## Running slower than this (px/s) makes no run dust.
 const RUN_DUST_SPEED := 60.0
 ## Collision layer 7 "Platforms" (one-way, the slam falls through them) and
@@ -134,6 +137,8 @@ func _ready() -> void:
 	heavy_hitbox.source = self
 	heavy_hitbox.heavy = true
 	heavy_hitbox.hit_landed.connect(_on_heavy_hit_landed)
+	_own_attack_shape(hitbox)
+	_own_attack_shape(heavy_hitbox)
 	hurtbox.hurt.connect(_on_hurt)
 	dash_timer.timeout.connect(_end_dash)
 	slash.visible = false
@@ -339,6 +344,42 @@ func _on_slam_fall_hit(_hurtbox: Hurtbox) -> void:
 	GameState.hitstop(0.03)
 
 
+# ---------------------------------------------------------------- weapon data
+
+## Shapes come from the scene (shared sub-resources): duplicate once so resizing is local.
+func _own_attack_shape(hb: Hitbox) -> void:
+	var cs := hb.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if cs != null and cs.shape != null:
+		cs.shape = cs.shape.duplicate()
+
+
+func _weapon() -> WeaponData:
+	var w: WeaponData = GameState.main_hand
+	if w == null or w.light_combo.is_empty() or w.heavy == null:
+		w = ItemDB.weapon_by_id("rusty_sword")
+	return w
+
+
+func _combo_attack(i: int) -> AttackData:
+	var w := _weapon()
+	return w.light_combo[i % w.light_combo.size()]
+
+
+## Resizes/moves the hitbox shape and copies the weapon's statuses (ids -> data/statuses/<id>.tres).
+func _apply_attack_data(hb: Hitbox, a: AttackData, w: WeaponData) -> void:
+	var cs := hb.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if cs != null:
+		cs.position = a.hitbox_offset
+		if cs.shape is RectangleShape2D:
+			(cs.shape as RectangleShape2D).size = a.hitbox_size
+	var list: Array = []
+	for id in w.statuses + a.statuses:
+		var path := "res://data/statuses/%s.tres" % id
+		if ResourceLoader.exists(path):
+			list.append(load(path))
+	hb.statuses = list
+
+
 # ---------------------------------------------------------------- attacking
 
 func _request_attack() -> void:
@@ -354,39 +395,44 @@ func _swing() -> void:
 	combo_queued = false
 	_swing_id += 1
 	var my_id := _swing_id
-	var spd := GameState.get_stat("attack_speed")
+	var w := _weapon()
+	var atk := _combo_attack(combo_index)
+	var spd := GameState.get_stat("attack_speed") * w.attack_speed_mult
 	var dir := Input.get_axis("move_left", "move_right")
 	if dir != 0.0 and not input_locked:
 		facing = 1 if dir > 0.0 else -1
 	attack_pivot.scale.x = facing
 
-	await get_tree().create_timer(SWING_WINDUP / spd, false).timeout
+	await get_tree().create_timer(atk.windup / spd, false).timeout
 	if dead or my_id != _swing_id:
 		return
 	_apply_aim_assist(dir)
-	var dmg: float = GameState.get_stat("damage") * COMBO_DAMAGE[combo_index]
+	_apply_attack_data(hitbox, atk, w)
+	if atk.lunge != 0.0 and is_on_floor() and knockback_time <= 0.0:
+		velocity.x = facing * atk.lunge
+	var dmg: float = GameState.get_stat("damage") * atk.damage_mult
 	hitbox.is_crit = randf() < GameState.get_stat("crit_chance")
 	if hitbox.is_crit:
 		dmg *= 2.0
 	hitbox.damage = roundi(dmg)
-	hitbox.knockback = COMBO_KNOCKBACK[combo_index]
+	hitbox.knockback = atk.knockback
 	hitbox.set_active(true)
 	slash.visible = true
 	slash.flip_v = combo_index == 1
 	slash.scale = Vector2.ONE * (1.3 if combo_index == 2 else 1.0)
 
-	await get_tree().create_timer(SWING_ACTIVE / spd, false).timeout
+	await get_tree().create_timer(atk.active / spd, false).timeout
 	hitbox.set_active(false)
 	slash.visible = false
 	_reset_aim()
 	if dead or my_id != _swing_id:
 		return
 
-	await get_tree().create_timer(SWING_RECOVER / spd, false).timeout
+	await get_tree().create_timer(atk.recovery / spd, false).timeout
 	if dead or my_id != _swing_id:
 		return
 	if combo_queued:
-		combo_index = (combo_index + 1) % COMBO_DAMAGE.size()
+		combo_index = (combo_index + 1) % w.light_combo.size()
 		_swing()
 	else:
 		combo_index = 0
@@ -454,7 +500,9 @@ func _heavy_swing() -> void:
 	slash.visible = false
 	_reset_aim()
 	heavy_attacking = true
-	var spd := GameState.get_stat("attack_speed")
+	var w := _weapon()
+	var atk := w.heavy
+	var spd := GameState.get_stat("attack_speed") * w.attack_speed_mult
 	var dir := Input.get_axis("move_left", "move_right")
 	if dir != 0.0 and not input_locked:
 		facing = 1 if dir > 0.0 else -1
@@ -462,33 +510,34 @@ func _heavy_swing() -> void:
 	heavy_charge.emitting = true
 	sprite.modulate = Color(1.5, 1.15, 0.8)
 
-	await get_tree().create_timer(HEAVY_WINDUP / spd, false).timeout
+	await get_tree().create_timer(atk.windup / spd, false).timeout
 	heavy_charge.emitting = false
 	if dead or my_id != _swing_id:
 		return
 	sprite.modulate = Color.WHITE
 	_apply_aim_assist(dir, heavy_slash)
-	var dmg := GameState.get_stat("damage") * HEAVY_DAMAGE_MULT * GameState.get_stat("heavy_damage")
+	var dmg := GameState.get_stat("damage") * atk.damage_mult * GameState.get_stat("heavy_damage")
 	heavy_hitbox.is_crit = randf() < GameState.get_stat("crit_chance")
 	if heavy_hitbox.is_crit:
 		dmg *= 2.0
 	heavy_hitbox.damage = roundi(dmg)
-	heavy_hitbox.knockback = HEAVY_KNOCKBACK
+	heavy_hitbox.knockback = atk.knockback
+	_apply_attack_data(heavy_hitbox, atk, w)
 	heavy_hitbox.set_active(true)
 	heavy_slash.visible = true
 	if is_on_floor() and knockback_time <= 0.0:
-		velocity.x = facing * HEAVY_LUNGE
+		velocity.x = facing * atk.lunge
 	_squash(Vector2(1.3, 0.8))
 	shake(1.5)
 
-	await get_tree().create_timer(HEAVY_ACTIVE / spd, false).timeout
+	await get_tree().create_timer(atk.active / spd, false).timeout
 	heavy_hitbox.set_active(false)
 	heavy_slash.visible = false
 	_reset_aim()
 	if dead or my_id != _swing_id:
 		return
 
-	await get_tree().create_timer(HEAVY_RECOVER / spd, false).timeout
+	await get_tree().create_timer(atk.recovery / spd, false).timeout
 	if my_id != _swing_id:
 		return
 	heavy_attacking = false
