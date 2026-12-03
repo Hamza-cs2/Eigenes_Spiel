@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/test_buckler.tscn" id="2_s"]
+
+[resource]
+script = ExtResource("1_w")
+id = "test_buckler"
+weapon_name = "Test Buckler"
+type = 2
+price = 40
+offhand_scene = ExtResource("2_s")
+description = "Test off-hand: halves frontal damage while held."

@@ -381,3 +381,11 @@ Holds enemy scaling (depth/loop/hard region), prices, sell share, vault cost/cha
 - Player child `SkillCaster` (`scripts/player/skill_caster.gd`): inputs `skill_1` (Q / gamepad RT axis), `skill_2` (R / D-pad up); `cast(slot)`.
 - HUD widget `scenes/ui/hud_widgets/30_skills.tscn` (Control > Row[Slot1, Slot2: Icon, Initial, Cooldown overlay, Key]).
 - Assets: `assets/sprites/skills/test_pulse.png` 16x16, `pulse_ring.png` 64x64.
+
+## W2 – Off-hand framework
+```
+Player
+└─ OffHandUser (Node, scripts/player/offhand_user.gd)
+   └─ <WeaponData.offhand_scene root> (extends OffHand, scripts/weapons/offhand.gd)
+```
+Input `offhand` = F / gamepad LT. `OffHand` virtuals: `on_press/on_release/on_hold(player[, delta])`, `modify_incoming_damage(info)`, `is_busy()`. `OffHandUser` swaps the node when `GameState.off_hand` changes; `Player._on_hurt` passes DamageInfo through it. Equipping a 2H just unequips the off-hand (no weapon pickup scene exists yet; W7 may drop it). Test off-hand: `data/weapons/test_buckler.tres` (halves frontal damage while held). Test: tools/tests/test_w2.gd.
