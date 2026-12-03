@@ -9,6 +9,7 @@ id = "hunting_bow"
 weapon_name = "Hunting Bow"
 type = 3
 rarity = 0
+lootable = false
 icon = ExtResource("2_t")
 sprite = ExtResource("2_t")
 statuses = Array[String]([])

@@ -10,6 +10,9 @@ func _key(action: String, pressed: bool) -> void:
 
 
 func run() -> void:
+	Input.flush_buffered_events()
+	for a in ["jump", "move_down", "move_left", "move_right", "attack", "heavy_attack"]:
+		Input.action_release(a)
 	var old_m: WeaponData = GameState.main_hand
 	var old_o: WeaponData = GameState.off_hand
 	var bow: WeaponData = load("res://data/weapons/hunting_bow.tres")
@@ -34,6 +37,8 @@ func run() -> void:
 	e2.position = Vector2(110, 0)
 	root.add_child(e2)
 	await wait(0.2)
+	e.set_physics_process(false)
+	e2.set_physics_process(false)
 	GameState.equip_weapon(bow)
 	await wait(0.1)
 	check(p.bow.is_active(), "bow active when equipped")

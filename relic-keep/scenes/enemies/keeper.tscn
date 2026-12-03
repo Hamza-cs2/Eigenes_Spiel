@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/combat/hitbox.tscn" id="3_hb"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/slash.png" id="5_sl"]
-[ext_resource type="PackedScene" path="res://scenes/combat/arrow.tscn" id="6_ar"]
+[ext_resource type="PackedScene" path="res://scenes/combat/projectile.tscn" id="6_ar"]
 [ext_resource type="PackedScene" path="res://scenes/combat/shockwave.tscn" id="7_sw"]
 
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
