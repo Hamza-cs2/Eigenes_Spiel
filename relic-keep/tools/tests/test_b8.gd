@@ -14,7 +14,7 @@ func run() -> void:
 	var base := e.max_hp
 	EliteModifier.make_elite(e, &"fast")
 	check(e.max_hp == roundi(base * 2.5) and e.hp == e.max_hp, "elite hp x2.5")
-	check(is_equal_approx(e.scale.x, 1.25), "elite scale 1.25")
+	check(is_equal_approx(e.scale.x, 1.0) and is_equal_approx(e.get_node("Sprite").scale.x, 1.25), "elite: sprite x1.25, body not scaled")
 	e.queue_free()
 
 	var s := _walker()
