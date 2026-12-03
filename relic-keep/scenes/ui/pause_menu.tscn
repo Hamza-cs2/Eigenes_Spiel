@@ -28,16 +28,16 @@ theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="Box"]
 theme_override_font_sizes/font_size = 16
-text = "PAUSED"
+text = "PAUSE_TITLE"
 horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="Box"]
 unique_name_in_owner = true
-text = "Resume"
+text = "PAUSE_RESUME"
 
 [node name="AbandonButton" type="Button" parent="Box"]
 unique_name_in_owner = true
-text = "Abandon Run (counts as death)"
+text = "PAUSE_ABANDON"
 
 [node name="Inventory" parent="." instance=ExtResource("2_p")]
 unique_name_in_owner = true

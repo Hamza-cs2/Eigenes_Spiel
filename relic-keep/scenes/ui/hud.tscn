@@ -48,7 +48,7 @@ horizontal_alignment = 1
 [node name="DepthLabel" type="Label" parent="TopLeft"]
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 8
-text = "Depth 0"
+text = "HUD_DEPTH_INIT"
 
 [node name="Wallet" type="HBoxContainer" parent="TopLeft"]
 theme_override_constants/separation = 10
@@ -57,19 +57,19 @@ theme_override_constants/separation = 10
 unique_name_in_owner = true
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_font_sizes/font_size = 8
-text = "Coins: 0"
+text = "HUD_COINS_INIT"
 
 [node name="KeysLabel" type="Label" parent="TopLeft/Wallet"]
 unique_name_in_owner = true
 theme_override_colors/font_color = Color(0.8, 0.88, 1, 1)
 theme_override_font_sizes/font_size = 8
-text = "Keys: 0"
+text = "HUD_KEYS_INIT"
 
 [node name="ItemsLabel" type="Label" parent="TopLeft"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(250, 0)
 theme_override_font_sizes/font_size = 8
-text = "Items: none"
+text = "HUD_ITEMS_INIT"
 autowrap_mode = 3
 
 [node name="DefensePanel" type="VBoxContainer" parent="."]
@@ -86,7 +86,7 @@ theme_override_constants/separation = 2
 [node name="WaveLabel" type="Label" parent="DefensePanel"]
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 10
-text = "Wave 1 / 3"
+text = "HUD_WAVE_INIT"
 horizontal_alignment = 1
 
 [node name="RelicBar" type="ProgressBar" parent="DefensePanel"]
@@ -100,7 +100,7 @@ show_percentage = false
 [node name="RelicLabel" type="Label" parent="DefensePanel"]
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 8
-text = "Relic"
+text = "HUD_RELIC_INIT"
 horizontal_alignment = 1
 
 [node name="BossPanel" type="VBoxContainer" parent="."]
@@ -121,7 +121,7 @@ unique_name_in_owner = true
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 10
-text = "Boss"
+text = "HUD_BOSS_INIT"
 horizontal_alignment = 1
 
 [node name="BossBar" type="ProgressBar" parent="BossPanel"]

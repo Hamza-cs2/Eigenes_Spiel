@@ -10,5 +10,5 @@ signal start_pressed
 func _ready() -> void:
 	start_button.pressed.connect(start_pressed.emit)
 	quit_button.pressed.connect(get_tree().quit)
-	best_label.text = "Best level: %d    Runs: %d" % [GameState.best_depth, GameState.runs_played]
+	best_label.text = tr("MENU_BEST") % [GameState.best_depth, GameState.runs_played]
 	start_button.grab_focus()

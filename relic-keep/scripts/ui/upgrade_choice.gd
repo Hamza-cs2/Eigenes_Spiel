@@ -5,7 +5,7 @@ extends CanvasLayer
 signal chosen(upgrade: Dictionary)
 
 const OPTIONS := 3
-const RARITY_NAMES := ["Common", "Rare", "Legendary"]
+const RARITY_NAMES := ["UPG_COMMON", "UPG_RARE", "UPG_LEGENDARY"]
 const RARITY_COLORS := [Color(0.85, 0.85, 0.85), Color(0.4, 0.65, 1.0), Color(1.0, 0.65, 0.2)]
 
 @onready var options_box: HBoxContainer = %Options
@@ -25,7 +25,7 @@ func open() -> void:
 	for up in GameState.roll_upgrade_options(OPTIONS):
 		var b := Button.new()
 		var rarity: int = up.get("rarity", 0)
-		b.text = "%s\n%s" % [RARITY_NAMES[rarity], up.text]
+		b.text = "%s\n%s" % [tr(RARITY_NAMES[rarity]), up.text]
 		b.custom_minimum_size = Vector2(150, 70)
 		b.add_theme_font_size_override("font_size", 12)
 		b.add_theme_color_override("font_color", RARITY_COLORS[rarity])

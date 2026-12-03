@@ -39,41 +39,41 @@ func _build() -> void:
 		c.queue_free()
 	if is_swapping():
 		var new_item := _swap_pickup.item
-		_header("NEW RELIC - choose which one it replaces")
+		_header(tr("INV_NEW_RELIC"))
 		_item_row(new_item, [])
-	_header("WEAPONS")
-	_text("  (coming soon)", DIM)
-	_header("RELICS  %d / %d" % [GameState.items.size(), GameState.MAX_RELICS])
+	_header(tr("INV_WEAPONS"))
+	_text(tr("INV_COMING_SOON"), DIM)
+	_header(tr("INV_RELICS") % [GameState.items.size(), GameState.MAX_RELICS])
 	for i in GameState.MAX_RELICS:
 		if i < GameState.items.size():
 			var item: ItemData = GameState.items[i]
 			if is_swapping():
-				_item_row(item, [["Replace", _replace.bind(i)]])
+				_item_row(item, [[tr("INV_REPLACE"), _replace.bind(i)]])
 			else:
-				_item_row(item, [["Drop", _drop.bind(i)], ["To backpack", _swap.bind(i)],
-						["Sell +%d" % GameState.sell_value(item), _sell.bind(i)]])
+				_item_row(item, [[tr("INV_DROP"), _drop.bind(i)], [tr("INV_TO_BACKPACK"), _swap.bind(i)],
+						[tr("INV_SELL") % GameState.sell_value(item), _sell.bind(i)]])
 		else:
-			_text("  - empty -", DIM)
-	_header("BACKPACK")
+			_text(tr("INV_EMPTY"), DIM)
+	_header(tr("INV_BACKPACK"))
 	if GameState.backpack:
 		var actions := []
 		if is_swapping():
-			actions.append(["Replace", _replace.bind(-1)])
+			actions.append([tr("INV_REPLACE"), _replace.bind(-1)])
 		else:
-			actions.append(["Drop", _drop.bind(-1)])
+			actions.append([tr("INV_DROP"), _drop.bind(-1)])
 			if GameState.items.size() < GameState.MAX_RELICS:
-				actions.append(["Equip", _swap.bind(-1)])
-			actions.append(["Sell +%d" % GameState.sell_value(GameState.backpack), _sell.bind(-1)])
+				actions.append([tr("INV_EQUIP"), _swap.bind(-1)])
+			actions.append([tr("INV_SELL") % GameState.sell_value(GameState.backpack), _sell.bind(-1)])
 		_item_row(GameState.backpack, actions)
 	else:
-		_text("  - empty -", DIM)
+		_text(tr("INV_EMPTY"), DIM)
 	if is_swapping():
-		var cancel := _button("Cancel (keep everything)", _cancel_swap)
+		var cancel := _button(tr("INV_CANCEL"), _cancel_swap)
 		add_child(cancel)
 		return
-	_header("UPGRADES  (%d scrolls)" % GameState.upgrade_count)
+	_header(tr("INV_UPGRADES") % GameState.upgrade_count)
 	if GameState.upgrades.is_empty():
-		_text("  none yet - find scrolls in the levels", DIM)
+		_text(tr("INV_NO_UPGRADES"), DIM)
 	for stat in GameState.upgrades:
 		_text("  " + GameState.format_stat(stat, GameState.upgrades[stat]), Color(0.8, 0.65, 1))
 

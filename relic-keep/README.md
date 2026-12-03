@@ -237,3 +237,11 @@ Player (CharacterBody2D, player.gd, group "player", Layer 2, Mask 1+7)
   ```
   In the Inspector, pick the **Attacks** (`slash`, `charge`, `slam`, `volley`, `summon`), **Summon Kinds**, **Phase 2 Ratio**, **Attack Pause**, and the projectile/shockwave scenes.
 - **Rebuild the TileSet:** `godot --headless --path . -s res://tools/build_tileset.gd`
+
+## F5 – Text / translations
+- UI text lives in `data/text/<feature>.csv` (columns `keys,en,de`); Godot imports each CSV into `<name>.<lang>.translation` files, registered in `project.godot` `[internationalization]` (fallback `en`). UI is in `data/text/ui.csv`.
+- Edit text: change the cell in the CSV, run `godot --headless --import`.
+- Add a key: new CSV row; in `.tscn` set the Label/Button `text` to the key (auto-translated); in code use `tr("KEY")` (+ `%` / `format()` for numbers). `HUD.show_toast()` runs its text through `tr()`, so it accepts keys or plain strings.
+- Add a language: add a column (e.g. `fr`) to every CSV, re-import, then add `res://data/text/<name>.fr.translation` to `locale/translations` in `project.godot`. Switch with `TranslationServer.set_locale("de")`.
+- New feature CSV: create `data/text/<feature>.csv`, import, append its `.en/.de.translation` paths to `locale/translations`.
+- Not yet translated (other tasks' files): item/relic/upgrade names, run/level toasts, region names.
