@@ -41,10 +41,10 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] F5 **Text system:** translation CSVs in `data/text/` (columns `keys,en,de`), one CSV per feature; all hardcoded UI strings → `tr("KEY")`. (UI only; item/relic/upgrade names + run toasts still plain text)
 
 ## Wave 2 – Core systems (parallel; C3 runs last, alone)
-- [ ] C1 **Status effects:** `StatusData` resources (burn DoT, poison stacking DoT, bleed DoT while moving, freeze = slow → frozen at 3 stacks, stun); `StatusComponent` on player + enemies, applied from `DamageInfo.statuses`; tint + placeholder particle per status; immunities; boss resistances.
+- [x] C1 **Status effects:** `StatusData` resources (burn DoT, poison stacking DoT, bleed DoT while moving, freeze = slow → frozen at 3 stacks, stun); `StatusComponent` on player + enemies, applied from `DamageInfo.statuses`; tint + placeholder particle per status; immunities; boss resistances.
 - [x] C2 **MetaState + save v2:** autoload `MetaState` (shards, unlocked ids, perm-upgrade levels, lifetime stats, settings, flags) → `user://meta.json` with version + migration of best level from `save.cfg`. (not wired into game over/run yet)
-- [ ] C4 **Acts + loop:** `GameState.act`, `act_level`, `loop`; run = 3 acts ending in a boss (acts 2/3 temporarily reuse the Keeper); after the final boss → placeholder ending → Act 1 with loop+1, keeping the whole inventory/state; only loop scaling multipliers change. HUD shows "Act X – Region".
-- [ ] C5 **Weapon data framework:** `WeaponData` (id, type 1H/2H/OFFHAND/RANGED, icon, sprite, light combo `AttackData[]`, heavy `AttackData`, statuses, price, rarity) + `AttackData` (windup, active, recovery, damage_mult, hitbox rect, lunge, anim); GameState slots `main_hand`, `off_hand`; "Rusty Sword" .tres = current combo. No player changes yet.
+- [x] C4 **Acts + loop:** `GameState.act`, `act_level`, `loop`; run = 3 acts ending in a boss (acts 2/3 temporarily reuse the Keeper); after the final boss → placeholder ending → Act 1 with loop+1, keeping the whole inventory/state; only loop scaling multipliers change. HUD shows "Act X – Region". (ending screen placeholder; LOOP_*_MULT consts → C3)
+- [x] C5 **Weapon data framework:** `WeaponData` (id, type 1H/2H/OFFHAND/RANGED, icon, sprite, light combo `AttackData[]`, heavy `AttackData`, statuses, price, rarity) + `AttackData` (windup, active, recovery, damage_mult, hitbox rect, lunge, anim); GameState slots `main_hand`, `off_hand`; "Rusty Sword" .tres = current combo. No player changes yet.
 - [ ] C3 **Balance config:** `data/balance.tres` with all tunables (scaling per level + loop + hard region, prices, sell %, drop chances, boss HP, enemies per room, upgrade weights, flask, shard keep %); replace constants. After C1/C2/C4/C5.
 
 ## Wave 3 – Weapons (W1 first, then W2–W6, then W7–W10)
@@ -81,7 +81,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 ## Wave 6 – Meta & hub (M1–M3 parallel, then M4–M6)
 - [ ] M1 **Shards:** pickup scene, HUD counter, `GameState.run_shards`; on death `MetaState.shards += floor(run_shards × shard_keep_pct)`; ×2 in hard regions; game-over shows collected / kept.
 - [ ] M2 **Hub scene:** hand-built walkable camp, run portal + locked hard portal, return here after death/menu, tutorial portal on first visit.
-- [ ] M3 **NPC + dialog system:** `Npc` scene, `DialogBox` UI (typewriter, next, choices), dialogs in `data/text/dialog/*.json` referencing CSV keys.
+- [x] M3 **NPC + dialog system:** `Npc` scene, `DialogBox` UI (typewriter, next, choices), dialogs in `data/text/dialog/*.json` referencing CSV keys.
 - [ ] M4 **Blacksmith (perm upgrades):** `PermUpgradeData` .tres (levels, cost per level, effect); default set: +max HP, flask charges, flask heal %, shard keep % (+10%/level, max 90%), start coins, shop reroll, starting relic; hub UI; applied at run start.
 - [ ] M5 **Collector (blueprints):** rare blueprint drops; pay shards in hub to unlock; ItemDB filters pools by `MetaState.unlocked`; default-unlocked list in data.
 - [ ] M6 **Codex screen:** weapons/relics/skills (locked = silhouette), lore notes, lifetime stats, regions visited.
@@ -101,7 +101,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [ ] R11 **Cursed Cathedral (hard):** forces elites, disables health orbs + flask, Penitent enemy (explodes on death), 3 rooms.
 
 ## Wave 8 – UI, menus, tutorial (parallel; U7 after U3)
-- [ ] U1 **Settings menu:** bus volumes, fullscreen/windowed, vsync, screen shake %, damage numbers, language en/de; saved in MetaState; from main menu, pause, hub.
+- [x] U1 **Settings menu:** bus volumes, fullscreen/windowed, vsync, screen shake %, damage numbers, language en/de; saved in MetaState; from main menu, pause, hub. (hub button pending M2)
 - [ ] U2 **Keybind remapping** (keyboard + gamepad, reset), saved.
 - [x] U3 **InputPrompt** label scene showing the current key/button, auto-switches keyboard/gamepad.
 - [ ] U4 **HUD v2:** weapon/off-hand/skill/flask slots, status icons, shards, act + loop; each widget its own scene.
