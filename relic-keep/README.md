@@ -373,3 +373,11 @@ Holds enemy scaling (depth/loop/hard region), prices, sell share, vault cost/cha
 - Input `flask` (V / gamepad D-pad down). `GameState`: `flask_charges`, `flask_charges_max()` (Balance + perm level `flask_charges`), `flask_heal_pct()` (Balance + 0.1 x perm level `flask_heal` + run stat), `flask_disabled`, `refill_flask()` (run start + every `advance_level`, not on loop), signal `flask_changed`.
 - `Player/Flask` (`scenes/player/flask.tscn`, `scripts/player/flask.gd`): drink `Balance.flask_drink_time` (0.8 s), movement x `flask_drink_speed` (0.4), a hit cancels (charge lost), heals max HP x pct at the end + `scenes/effects/flask_heal.tscn`. Won't start at full HP.
 - HUD: `scenes/ui/hud_widgets/10_flask.tscn` ("Flask n/max", grey when empty/disabled). Text: `data/text/flask.csv`.
+
+## K1 – Skill framework
+- `SkillData` (`scripts/skills/skill_data.gd`: id, skill_name, description, icon, rarity, cooldown, scene, price) in `data/skills/*.tres`; `ItemDB.skills`, `skill_by_id(id)`, `random_skill(rarity, rng)`.
+- **Add a skill:** scene whose root extends `Skill` (`scripts/skills/skill.gd`, Node2D; override `activate(player)`, emit `finished` when done; base frees itself) + `.tres`. See `scenes/skills/skill_base.tscn` and `test_pulse.tscn` (Skill > Hitbox[CollisionShape2D circle r36], Ring Sprite2D; `pulse_skill.gd`).
+- `GameState.skills` (2 slots, null = empty), `equip_skill(slot, data)` (returns old), `skill_cd[slot]`, `skill_ready`, `start_skill_cooldown`; signal `skills_changed`. Reset on new run, kept on loop. Stat `skill_cooldown` (multiplier, default 1.0, min 0.2).
+- Player child `SkillCaster` (`scripts/player/skill_caster.gd`): inputs `skill_1` (Q / gamepad RT axis), `skill_2` (R / D-pad up); `cast(slot)`.
+- HUD widget `scenes/ui/hud_widgets/30_skills.tscn` (Control > Row[Slot1, Slot2: Icon, Initial, Cooldown overlay, Key]).
+- Assets: `assets/sprites/skills/test_pulse.png` 16x16, `pulse_ring.png` 64x64.

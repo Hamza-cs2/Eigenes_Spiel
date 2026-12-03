@@ -8,6 +8,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/player/flask.tscn" id="98_flask"]
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
+[ext_resource type="Script" path="res://scripts/player/skill_caster.gd" id="99_sc"]
+
 [sub_resource type="CapsuleShape2D" id="Body"]
 radius = 5.0
 height = 20.0
@@ -187,6 +189,9 @@ one_shot = true
 [node name="InvincibleTimer" type="Timer" parent="."]
 wait_time = 0.8
 one_shot = true
+
+[node name="SkillCaster" type="Node" parent="."]
+script = ExtResource("99_sc")
 
 [editable path="AttackPivot/Hitbox"]
 [editable path="AttackPivot/HeavyHitbox"]

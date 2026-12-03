@@ -9,6 +9,7 @@ signal coins_changed(coins: int)
 signal upgrades_changed
 signal keys_changed(keys: int)
 signal flask_changed(charges: int, max_charges: int)
+signal skills_changed
 
 const SAVE_PATH := "user://save.cfg"
 const DAMAGE_NUMBER := preload("res://scenes/ui/damage_number.tscn")
@@ -24,7 +25,14 @@ const BASE_STATS := {
 	"crit_chance": 0.05,
 	"armor": 0.0, # fraction of damage blocked (max 0.6)
 	"heavy_damage": 1.0, # multiplier for the heavy attack (right mouse)
+	"skill_cooldown": 1.0, # multiplier, lower = faster skills
 }
+
+## K1 skills: 2 slots (null = empty), remaining cooldown per slot in seconds. Kept on loop.
+const SKILL_SLOTS := 2
+var skills: Array = [null, null]
+var skill_cd: Array[float] = [0.0, 0.0]
+var _skill_cd_total: Array[float] = [0.0, 0.0]
 
 var run_active := false
 ## Current level (region) number, starts at 1.
@@ -101,6 +109,9 @@ func start_new_run() -> void:
 	defenses_lost = 0
 	items.clear()
 	backpack = null
+	skills = [null, null]
+	skill_cd = [0.0, 0.0]
+	skills_changed.emit()
 	main_hand = ItemDB.weapon_by_id(DEFAULT_WEAPON_ID)
 	off_hand = null
 	upgrades.clear()
@@ -207,6 +218,42 @@ func use_flask_charge() -> bool:
 	return true
 
 
+# ---------------------------------------------------------------- skills (K1)
+
+func _process(delta: float) -> void:
+	if get_tree().paused:
+		return
+	for i in SKILL_SLOTS:
+		if skill_cd[i] > 0.0:
+			skill_cd[i] = maxf(skill_cd[i] - delta, 0.0)
+
+
+## Puts a skill into slot 0/1 and returns the replaced one (null if empty). Resets that slot's cooldown.
+func equip_skill(slot: int, data: SkillData) -> SkillData:
+	var old := skills[slot] as SkillData
+	skills[slot] = data
+	skill_cd[slot] = 0.0
+	_skill_cd_total[slot] = 0.0
+	skills_changed.emit()
+	return old
+
+
+func skill_ready(slot: int) -> bool:
+	return skills[slot] != null and skill_cd[slot] <= 0.0
+
+
+func start_skill_cooldown(slot: int) -> void:
+	var d := skills[slot] as SkillData
+	if d == null:
+		return
+	_skill_cd_total[slot] = d.cooldown * get_stat("skill_cooldown")
+	skill_cd[slot] = _skill_cd_total[slot]
+
+
+func skill_cooldown_total(slot: int) -> float:
+	return _skill_cd_total[slot]
+
+
 # ---------------------------------------------------------------- stats & items
 
 func get_stat(stat: String) -> float:
@@ -223,6 +270,8 @@ func get_stat(stat: String) -> float:
 			value = clampf(value, 0.5, 2.0)
 		"dash_cooldown":
 			value = maxf(value, 0.3)
+		"skill_cooldown":
+			value = maxf(value, 0.2)
 		"armor":
 			value = clampf(value, 0.0, 0.6)
 		"crit_chance":
@@ -326,7 +375,7 @@ func roll_upgrade_options(count: int) -> Array[UpgradeData]:
 
 ## Readable text for an upgrade total, e.g. "Crit Chance +11%" or "Damage +7".
 static func format_stat(stat: String, value: float) -> String:
-	var percent := stat in ["attack_speed", "move_speed", "dash_cooldown", "lifesteal", "crit_chance", "armor", "heavy_damage"]
+	var percent := stat in ["attack_speed", "move_speed", "dash_cooldown", "skill_cooldown", "lifesteal", "crit_chance", "armor", "heavy_damage"]
 	var num := "%d%%" % roundi(value * 100.0) if percent else str(snappedf(value, 0.01))
 	return "%s %s%s" % [stat.capitalize(), "+" if value >= 0.0 else "", num]
 
