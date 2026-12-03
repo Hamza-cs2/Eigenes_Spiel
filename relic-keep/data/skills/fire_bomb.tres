@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_data.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://scenes/skills/fire_bomb.tscn" id="2_sc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/skills/fire_bomb.png" id="3_t"]
+
+[resource]
+script = ExtResource("1_s")
+id = "fire_bomb"
+skill_name = "Fire Bomb"
+description = "Throw a bomb. 20 damage in an area and burning."
+icon = ExtResource("3_t")
+rarity = 0
+cooldown = 8.0
+scene = ExtResource("2_sc")
+price = 40
+lootable = true

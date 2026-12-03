@@ -5,7 +5,7 @@ extends TestCase
 func run() -> void:
 	var d := ItemDB.skill_by_id("test_pulse")
 	check(d != null and ItemDB.skills.has(d), "ItemDB loads test_pulse")
-	check(ItemDB.random_skill(ItemData.Rarity.COMMON) == d, "random_skill")
+	check(ItemDB.random_skill(ItemData.Rarity.COMMON) != d, "random_skill skips non-lootable test_pulse")
 	GameState.start_new_run()
 	check(GameState.skills[0] == null and GameState.skills[1] == null, "slots empty on new run")
 	check(is_equal_approx(GameState.get_stat("skill_cooldown"), 1.0), "skill_cooldown default 1.0")

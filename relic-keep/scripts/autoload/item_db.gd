@@ -106,7 +106,7 @@ func skill_by_id(id: String) -> SkillData:
 
 ## Random skill of that rarity (null if none exist).
 func random_skill(rarity: ItemData.Rarity, rng: RandomNumberGenerator = null) -> SkillData:
-	var options := skills.filter(func(k: SkillData) -> bool: return k.rarity == rarity)
+	var options := skills.filter(func(k: SkillData) -> bool: return k.rarity == rarity and k.lootable)
 	if options.is_empty():
 		return null
 	var i := rng.randi_range(0, options.size() - 1) if rng else randi_range(0, options.size() - 1)

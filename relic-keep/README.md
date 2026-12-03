@@ -412,3 +412,13 @@ Input `offhand` = F / gamepad LT. `OffHand` virtuals: `on_press/on_release/on_ho
 - `PermUpgradeData` (`scripts/meta/perm_upgrade_data.gd`): id, name_key, desc_key, icon, max_level, costs (shards per level), effect_per_level, amount_per_level. Content = `data/perm_upgrades/*.tres` (auto-loaded by `load_all()`). Level in `MetaState.perm_upgrades`.
 - `PermEffects.apply_run_start()` (called from `GameState.start_new_run`): max_hp (via `upgrades`), start_coins, starting_relic (random common), sets `GameState.shop_free_reroll` (TODO: shop has no reroll yet). shard_keep / flask_charges / flask_heal are read by M1/M7.
 - `scenes/hub/blacksmith.tscn` (inherits Npc, script `Blacksmith`; instanced in hub at BlacksmithSpot) -> opens `scenes/ui/blacksmith_menu.tscn` (CanvasLayer, pauses; Root/Box/{Title, ShardsLabel, Scroll/List rows (label + buy Button), CloseButton}). Texts: `data/text/blacksmith.csv`. Placeholder sprite reuses old_keeper.png; perm upgrade icons unset.
+
+## K2 – Skill pack A
+- Skills (`data/skills/*.tres` + `scenes/skills/*.tscn` + `scripts/skills/*_skill.gd`), all numbers `@export` on the scene root:
+  - **Fire Bomb** (COMMON, cd 8): `Node2D[Hitbox r40, Sprite2D]`; arcs in facing direction (`throw_speed`, `gravity`), ray-checks World+Enemies, explodes on contact or after `fuse` 1.2 s: 20 dmg + burn.
+  - **Bear Trap** (COMMON, cd 10): `Node2D[Hitbox rect, Sprite2D]`; placed at feet, arms after 0.3 s, first hit: 15 dmg + `root` + `bleed`, one-shot; expires after 15 s.
+  - **Frost Nova** (RARE, cd 12): `Node2D[Hitbox r56, Ring Sprite2D]`; 10 dmg + 2 freeze stacks.
+- New status `data/statuses/root.tres` (3 s, `stuns = true`, no damage).
+- `SkillData.lootable` (default true); `test_pulse` = false; `ItemDB.random_skill` skips non-lootable.
+- Effects (one-shot `BurstEffect`): `scenes/effects/fire_bomb_explosion|bear_trap_snap|frost_nova_burst.tscn`.
+- Assets: `assets/sprites/skills/fire_bomb|bear_trap|frost_nova.png` 16x16 placeholders (pulse_ring.png reused for the nova ring).
