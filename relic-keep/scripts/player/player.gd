@@ -588,7 +588,7 @@ func teleport(pos: Vector2, bounds: Rect2) -> void:
 
 
 func shake(amount: float) -> void:
-	_shake = maxf(_shake, amount)
+	_shake = maxf(_shake, amount * SettingsMenu.shake_scale())
 
 
 func _squash(s: Vector2) -> void:

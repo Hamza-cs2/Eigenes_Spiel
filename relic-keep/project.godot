@@ -142,3 +142,5 @@ buses/default_bus_layout="res://default_bus_layout.tres"
 
 locale/fallback="en"
 locale/translations=PackedStringArray("res://data/text/ui.en.translation", "res://data/text/ui.de.translation", "res://data/text/run.en.translation", "res://data/text/run.de.translation")
+
+locale/translations=PackedStringArray("res://data/text/ui.en.translation", "res://data/text/ui.de.translation", "res://data/text/settings.en.translation", "res://data/text/settings.de.translation")

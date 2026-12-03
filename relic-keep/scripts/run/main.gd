@@ -9,6 +9,7 @@ var current: Node
 
 
 func _ready() -> void:
+	SettingsMenu.apply_saved()
 	show_menu()
 
 

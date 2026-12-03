@@ -78,6 +78,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
 		else:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		MetaState.set_setting("fullscreen", DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
 # ---------------------------------------------------------------- run lifecycle
@@ -402,7 +403,7 @@ func enemy_damage_mult() -> float:
 # ---------------------------------------------------------------- effects
 
 func spawn_damage_number(pos: Vector2, amount: int, color := Color.WHITE) -> void:
-	if not is_instance_valid(effects_root):
+	if not is_instance_valid(effects_root) or not SettingsMenu.damage_numbers_enabled():
 		return
 	var dn := DAMAGE_NUMBER.instantiate()
 	effects_root.add_child(dn)
