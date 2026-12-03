@@ -1,0 +1,52 @@
+keys,en,de
+HUD_DEPTH_INIT,Depth 0,Tiefe 0
+HUD_COINS_INIT,Coins: 0,Münzen: 0
+HUD_KEYS_INIT,Keys: 0,Schlüssel: 0
+HUD_ITEMS_INIT,Items: none,Items: keine
+HUD_WAVE_INIT,Wave 1 / 3,Welle 1 / 3
+HUD_RELIC_INIT,Relic,Relikt
+HUD_BOSS_INIT,Boss,Boss
+HUD_COINS,Coins: %d,Münzen: %d
+HUD_KEYS,Keys: %d,Schlüssel: %d
+HUD_ITEMS,Items: %s,Items: %s
+HUD_NONE,none,keine
+HUD_LEVEL,Level %d - %s,Level %d - %s
+HUD_RELIC,Relic: %s,Relikt: %s
+HUD_RELIC_BROKEN,Relic: BROKEN - no reward,Relikt: ZERSTÖRT - keine Belohnung
+HUD_WAVE,Wave %d / %d,Welle %d / %d
+INV_TITLE,INVENTORY,INVENTAR
+INV_TITLE_SWAP,RELICS FULL - SWAP,RELIKTE VOLL - TAUSCHEN
+INV_HINT,[I] or [Esc] close,[I] oder [Esc] schließen
+INV_NEW_RELIC,NEW RELIC - choose which one it replaces,NEUES RELIKT - wähle das zu ersetzende
+INV_WEAPONS,WEAPONS,WAFFEN
+INV_COMING_SOON,  (coming soon),  (bald verfügbar)
+INV_RELICS,RELICS  %d / %d,RELIKTE  %d / %d
+INV_EMPTY,  - empty -,  - leer -
+INV_BACKPACK,BACKPACK,RUCKSACK
+INV_REPLACE,Replace,Ersetzen
+INV_DROP,Drop,Ablegen
+INV_TO_BACKPACK,To backpack,In den Rucksack
+INV_EQUIP,Equip,Ausrüsten
+INV_SELL,Sell +%d,Verkaufen +%d
+INV_CANCEL,Cancel (keep everything),Abbrechen (alles behalten)
+INV_UPGRADES,UPGRADES  (%d scrolls),VERBESSERUNGEN  (%d Schriftrollen)
+INV_NO_UPGRADES,  none yet - find scrolls in the levels,  noch keine - finde Schriftrollen in den Levels
+MAP_TITLE,MAP,KARTE
+MAP_TITLE_LEVEL,%s  -  Level %d,%s  -  Level %d
+MAP_HINT,M / Tab: close    red dot: you    yellow: exits    purple: relic    purple diamond: scroll    green: shop    red: boss    gold: locked,M / Tab: schließen    roter Punkt: du    gelb: Ausgänge    lila: Relikt    lila Raute: Schriftrolle    grün: Händler    rot: Boss    gold: verschlossen
+UPG_TITLE,Scroll of Power - choose an upgrade,Schriftrolle der Macht - wähle eine Verbesserung
+UPG_COMMON,Common,Gewöhnlich
+UPG_RARE,Rare,Selten
+UPG_LEGENDARY,Legendary,Legendär
+GO_TITLE,YOU DIED,DU BIST GESTORBEN
+GO_STATS,Level reached: %d%s\nEnemies killed: %d\nRelics defended: %d   Relics lost: %d\nItems found: %d,Erreichtes Level: %d%s\nGetötete Gegner: %d\nRelikte verteidigt: %d   Relikte verloren: %d\nGefundene Items: %d
+GO_NEW_BEST,   NEW BEST!,   NEUER REKORD!
+GO_NEW_RUN,New Run,Neuer Durchlauf
+GO_MENU,Main Menu,Hauptmenü
+MENU_SUBTITLE,Dive deeper. Defend the relics. Die once - lose everything.,Tauche tiefer. Verteidige die Relikte. Stirb einmal - verliere alles.
+MENU_START,Start Run,Durchlauf starten
+MENU_QUIT,Quit,Beenden
+MENU_BEST,Best level: %d    Runs: %d,Bestes Level: %d    Durchläufe: %d
+PAUSE_TITLE,PAUSED,PAUSIERT
+PAUSE_RESUME,Resume,Fortsetzen
+PAUSE_ABANDON,Abandon Run (counts as death),Durchlauf aufgeben (zählt als Tod)

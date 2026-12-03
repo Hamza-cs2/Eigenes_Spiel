@@ -39,18 +39,18 @@ horizontal_alignment = 1
 [node name="Subtitle" type="Label" parent="Box"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
-text = "Dive deeper. Defend the relics. Die once - lose everything."
+text = "MENU_SUBTITLE"
 horizontal_alignment = 1
 
 [node name="StartButton" type="Button" parent="Box"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Start Run"
+text = "MENU_START"
 
 [node name="QuitButton" type="Button" parent="Box"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Quit"
+text = "MENU_QUIT"
 
 [node name="BestLabel" type="Label" parent="Box"]
 unique_name_in_owner = true

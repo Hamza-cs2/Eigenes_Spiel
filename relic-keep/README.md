@@ -261,3 +261,11 @@ Autoload `Audio` (`scripts/autoload/audio.gd`, no scene): pool of 12 `AudioStrea
 - Bank `data/audio/sound_bank.json`: `{"sfx": {id: {file, bus, volume_db, pitch_rand}}, "music": {id: {file, volume_db}}}`. Unknown id or missing file = one warning, silence. Add music by dropping a file in `assets/audio/music/` and adding an entry under `"music"`.
 - Placeholders: `python3 tools/gen_placeholder_sfx.py` regenerates the 15 wavs in `assets/audio/sfx/` and rewrites the bank's sfx part (it resets `music` to empty; edit it if you add music). Replace a sound by overwriting the file.
 - Not hooked into gameplay yet (task A1).
+
+## F5 – Text / translations
+- UI text lives in `data/text/<feature>.csv` (columns `keys,en,de`); Godot imports each CSV into `<name>.<lang>.translation` files, registered in `project.godot` `[internationalization]` (fallback `en`). UI is in `data/text/ui.csv`.
+- Edit text: change the cell in the CSV, run `godot --headless --import`.
+- Add a key: new CSV row; in `.tscn` set the Label/Button `text` to the key (auto-translated); in code use `tr("KEY")` (+ `%` / `format()` for numbers). `HUD.show_toast()` runs its text through `tr()`, so it accepts keys or plain strings.
+- Add a language: add a column (e.g. `fr`) to every CSV, re-import, then add `res://data/text/<name>.fr.translation` to `locale/translations` in `project.godot`. Switch with `TranslationServer.set_locale("de")`.
+- New feature CSV: create `data/text/<feature>.csv`, import, append its `.en/.de.translation` paths to `locale/translations`.
+- Not yet translated (other tasks' files): item/relic/upgrade names, run/level toasts, region names.
