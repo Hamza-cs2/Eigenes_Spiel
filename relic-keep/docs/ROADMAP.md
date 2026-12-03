@@ -1,0 +1,140 @@
+# Relic Keep – Roadmap & Agent Task List (v4, 2026-12-03)
+
+Every task below is sized for ONE Sonnet agent (medium effort) in a fresh context.
+Agents follow `docs/AGENT_RULES.md` (project copy: `claude/agent_rules.md`).
+Tasks in the same wave run in parallel; a wave starts when the previous one is merged + tested.
+Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
+
+## Design decisions (user, 2026-12-03)
+- **Run = 3 acts**, each ends with a boss: Act 1 → Keeper of Relics, Act 2 → Boss 2, Act 3 → final boss. Killing the final boss → ending text → back to the start as **Loop +1 (NG+)**: only difficulty goes up, **nothing is removed** (items, weapons, skills, upgrades, coins, keys all kept). Endless.
+- **No fixed route.** Inside an act you either take the **normal route** (2 levels, each exit offers 2 regions from the act pool) or the act's **hard twist region** (1 level, much harder, unique twist, better loot, then straight to the boss). Normal full run = 9 stages, all shortcuts = 6 stages.
+- **Healing flask:** yes, upgradable at the Blacksmith (charges + heal %).
+- **Meta:** walkable **hub**. **Shards** (meta currency) drop from elites, mini-bosses, bosses (×2 in hard regions) and are spent at the Blacksmith (permanent upgrades) and Collector (blueprint unlocks). **On death you keep a percentage** of the run's Shards (base 50%); the keep % is itself a permanent Blacksmith upgrade.
+- **Combat:** main hand (1H melee, 2H melee, 2H bow) + off-hand (shield, parry dagger, throwing knives, hand crossbow); 2H blocks the off-hand. 2 skill slots. Statuses: burn, poison, bleed, freeze, stun.
+- **Extras:** settings + keybinds, tutorial, region enemies/hazards/tiles, sound + music, dialog/lore/NPCs.
+- **Assets:** all art/sound/text is placeholder, swappable by replacing a file with the same name. **All textures: width and height are powers of 2.** Text in CSV, sounds by ID, tunables in data files.
+
+## Route (default data in `data/run/route.tres`, editable)
+| Act | Normal pool (2 levels, exits offer 2 unvisited regions) | Hard twist region (1 level) | Boss |
+|---|---|---|---|
+| 1 | L1 Prison Depths (fixed) → Toxic Sewers / Ossuary | **Sunken Catacombs** – darkness (small light radius, lanterns) | Keeper of Relics |
+| 2 | Ossuary / Toxic Sewers / Frozen Ramparts / Clock Tower | **Collapsing Mine** – the level collapses behind you (chasing wall) | Frost Colossus* |
+| 3 | Frozen Ramparts / Clock Tower / Throne of Ash | **Cursed Cathedral** – every enemy elite, no health orbs, no flask | The Ash King* |
+- Entry to a hard region: Act 1 = second hub portal (unlocked after reaching the Keeper once); Acts 2–3 = skull door in the previous boss arena next to the normal doors.
+- Hard region: enemy scaling +1 level, guaranteed legendary relic or weapon at its exit, ×2 Shards.
+- *Boss names are placeholders.
+
+## Defaults (tune after playtest)
+- Keys (provisional, user tests first): off-hand F, skills Q / R, flask V; all remappable (U2).
+- Flask: 2 charges, heals 40% max HP, 0.8 s drink (interruptible), refills at each level exit.
+- Shard keep %: base 50%, Blacksmith +10% per level, max 90%.
+
+## Wave 0 – Setup (coordinator, no agents)
+- [x] S0.1 Clone GitHub repo, install Godot 4.7.2 headless, run tests. Found + fixed 2 failures (`Enemy._can_interrupt` hook missing in `enemy.gd` → archer shot was cancelled by normal hits).
+- [x] S0.2 Deleted the 6 old placeholder files; test runner now also runs every `tools/tests/test_*.gd` (`TestCase`), `-- --only=` filter; added `.gitignore` (`.godot/`), `docs/AGENT_RULES.md`, `docs/ROADMAP.md`.
+
+## Wave 1 – Foundations (parallel)
+- [ ] F1 **Asset pipeline:** folders `assets/sprites/{player,enemies,bosses,weapons,items,skills,status,tiles,backgrounds,ui,effects}`, `assets/audio/{sfx,music}`; move existing PNGs + fix refs; pad non-pow2 textures; `tools/make_placeholder.gd` (labeled colored PNG / sprite sheet, pow2 only); test: every PNG under `assets/` is pow2; `docs/ASSETS.md` (path, size, frame size, animation names).
+- [ ] F2 **Audio autoload:** `Audio.sfx(id, world_pos := null)`, `Audio.music(id, fade := 1.0)`, `Audio.stop_music()`; buses Master/Music/SFX/UI; `data/audio/sound_bank.json` (id → file, volume_db, pitch_rand); missing file = one warning + silence; `tools/gen_placeholder_sfx.py` (synth → wav). No gameplay hooks yet.
+- [ ] F3 **Damage pipeline:** `DamageInfo` (amount, crit, is_heavy, knockback, source, statuses, element). Hitbox builds it, hurtbox emits `hit(info)`; player, enemies, defense relic take `DamageInfo`. Behaviour identical, tests updated.
+- [ ] F4 **Data-driven items:** `RelicData` + `UpgradeData` resources in `data/relics/*.tres`, `data/upgrades/*.tres`; `ItemDB` autoload loads folders; remove `ITEM_POOL`/`UPGRADE_TYPES` from GameState. Behaviour identical.
+- [ ] F5 **Text system:** translation CSVs in `data/text/` (columns `keys,en,de`), one CSV per feature; all hardcoded UI strings → `tr("KEY")`.
+
+## Wave 2 – Core systems (parallel; C3 runs last, alone)
+- [ ] C1 **Status effects:** `StatusData` resources (burn DoT, poison stacking DoT, bleed DoT while moving, freeze = slow → frozen at 3 stacks, stun); `StatusComponent` on player + enemies, applied from `DamageInfo.statuses`; tint + placeholder particle per status; immunities; boss resistances.
+- [ ] C2 **MetaState + save v2:** autoload `MetaState` (shards, unlocked ids, perm-upgrade levels, lifetime stats, settings, flags) → `user://meta.json` with version + migration of best level from `save.cfg`.
+- [ ] C4 **Acts + loop:** `GameState.act`, `act_level`, `loop`; run = 3 acts ending in a boss (acts 2/3 temporarily reuse the Keeper); after the final boss → placeholder ending → Act 1 with loop+1, keeping the whole inventory/state; only loop scaling multipliers change. HUD shows "Act X – Region".
+- [ ] C5 **Weapon data framework:** `WeaponData` (id, type 1H/2H/OFFHAND/RANGED, icon, sprite, light combo `AttackData[]`, heavy `AttackData`, statuses, price, rarity) + `AttackData` (windup, active, recovery, damage_mult, hitbox rect, lunge, anim); GameState slots `main_hand`, `off_hand`; "Rusty Sword" .tres = current combo. No player changes yet.
+- [ ] C3 **Balance config:** `data/balance.tres` with all tunables (scaling per level + loop + hard region, prices, sell %, drop chances, boss HP, enemies per room, upgrade weights, flask, shard keep %); replace constants. After C1/C2/C4/C5.
+
+## Wave 3 – Weapons (W1 first, then W2–W6, then W7–W10)
+- [ ] W1 **Player uses weapons:** attacks read from equipped `WeaponData`; weapon sprite on AttackPivot; Rusty Sword default; old tests pass.
+- [ ] W2 **Off-hand slot:** input `offhand`; 2H locks off-hand; equip/swap rules + tests.
+- [ ] W3 **Shield:** hold = front block (−70% dmg, slower), first 0.15 s = parry (negate, stun attacker 1.5 s, next hit crits, reflect projectiles).
+- [ ] W4 **Parry dagger:** tap = 0.25 s parry window → riposte (×3 crit) + short i-frames; miss = quick stab.
+- [ ] W5 **Projectiles + Bow (2H):** reusable `projectile.tscn`; hold-to-charge (3 levels, full charge pierces), aim with held direction.
+- [ ] W6 **Off-hand ranged:** throwing knives (3 charges, regen), hand crossbow (slow, heavy bolt, knockback).
+- [ ] W7 **Weapon loot integration:** `WeaponPickup` (tap take / hold sell), shop pedestals roll weapons, vault + mini-boss drops, swap menu, inventory weapon section with stat compare.
+- [ ] W8 **1H pack:** Broadsword, Hand Axe (bleed), Rapier (fast, crit), Mace (stun chance).
+- [ ] W9 **2H pack:** Greatsword (wide arc), War Hammer (heavy slam, stun), Spear (long reach, lunge).
+- [ ] W10 **Status pack:** Ember Blade (burn), Venom Dagger off-hand (poison), Frost Spear (freeze), Serrated Bow (bleed).
+
+## Wave 4 – Skills + flask (K1 first, then rest)
+- [ ] K1 **Skill framework:** `SkillData` + skill base scene, 2 slots (`skill_1`, `skill_2`), cooldowns (stat `skill_cooldown`), HUD skill widget with cooldown overlay.
+- [ ] K2 **Skill pack A:** Fire Bomb (burn AoE), Bear Trap (root 3 s + bleed), Frost Nova (freeze around player).
+- [ ] K3 **Skill pack B:** Crossbow Turret (8 s), Relic Barrier (absorbs 30 dmg), Shadow Step (teleport, next hit crits).
+- [ ] K4 **Skill loot integration:** `SkillPickup`, shop/drops, inventory section, swap menu.
+- [ ] K5 **Synergy content (data only):** relics/upgrades for new systems (status dmg, block, skill cooldown, "+20% dmg vs burning", parry heals, flask heal %).
+- [ ] M7 **Healing flask:** input `flask`, stats `flask_charges` + `flask_heal` (upgradable), drink anim slot, HUD charges widget, refill at level exit, disabled flag for Cursed Cathedral.
+
+## Wave 5 – Route, bosses, elites (B1 first, then parallel; B7 after B5/B6)
+- [ ] B1 **Act route system:** `RouteData` (`data/run/route.tres`: per act normal pool, fixed first region, hard region, boss scene); level exits offer 2 unvisited regions; boss arenas get exit doors for the next act (normal + skull door); hub portal for Act 1 hard region (flag in MetaState).
+- [ ] B2 **Exit door scene:** shows region name + icon, skull + warning for hard regions, preview on the map.
+- [ ] B3 **Boss 2 – attacks:** scene + ice slam (slippery floor), icicle rain, charge via BossEnemy exports.
+- [ ] B4 **Boss 2 – phase 2 + arena + drops** (shards, blueprint, legendary).
+- [ ] B5 **Final boss – phase 1:** scene, sword combo, fire pillars, dive.
+- [ ] B6 **Final boss – phase 2/3:** burning floor sections, summons, desperation attack, death sequence.
+- [ ] B7 **Ending + Loop polish:** ending screen (CSV text), "Continue to Loop N", loop counter in HUD, best loop + fastest clear in MetaState.
+- [ ] B8 **Elite enemies:** any enemy may roll elite (×2.5 HP, bigger, aura, 1 affix: fast / shielded / burning / splitting); drop shards; `force_elite` flag for Cursed Cathedral.
+- [ ] B9 **Boss presentation (shared):** intro name card, camera zoom, music switch, death slow-mo.
+
+## Wave 6 – Meta & hub (M1–M3 parallel, then M4–M6)
+- [ ] M1 **Shards:** pickup scene, HUD counter, `GameState.run_shards`; on death `MetaState.shards += floor(run_shards × shard_keep_pct)`; ×2 in hard regions; game-over shows collected / kept.
+- [ ] M2 **Hub scene:** hand-built walkable camp, run portal + locked hard portal, return here after death/menu, tutorial portal on first visit.
+- [ ] M3 **NPC + dialog system:** `Npc` scene, `DialogBox` UI (typewriter, next, choices), dialogs in `data/text/dialog/*.json` referencing CSV keys.
+- [ ] M4 **Blacksmith (perm upgrades):** `PermUpgradeData` .tres (levels, cost per level, effect); default set: +max HP, flask charges, flask heal %, shard keep % (+10%/level, max 90%), start coins, shop reroll, starting relic; hub UI; applied at run start.
+- [ ] M5 **Collector (blueprints):** rare blueprint drops; pay shards in hub to unlock; ItemDB filters pools by `MetaState.unlocked`; default-unlocked list in data.
+- [ ] M6 **Codex screen:** weapons/relics/skills (locked = silhouette), lore notes, lifetime stats, regions visited.
+
+## Wave 7 – Regions (R0 first, then R1–R11 parallel)
+- [ ] R0 **RegionData:** name key, icon, tileset, background, tint, enemy weights, hazards, music, ambient particles, `is_hard`, twist script; generator uses it instead of color tints; 9 placeholder .tres; template marker `HazardSpawns`.
+- [ ] R1 **Prison Depths:** Shackled Ghoul (chain pull), timed spike traps.
+- [ ] R2 **Toxic Sewers:** Sludge Spitter (poison lob), poison pools.
+- [ ] R3 **Ossuary:** Bone Revenant (reassembles once unless killed by heavy), crumbling platforms.
+- [ ] R4 **Frozen Ramparts:** Frost Archer (freeze arrows), ice floor.
+- [ ] R5 **Clock Tower:** Clockwork Sentry (stationary burst turret), moving gear platforms + pendulums.
+- [ ] R6 **Throne of Ash:** Ember Knight (front shield, burn), fire vents.
+- [ ] R7 **Tilesets + parallax backgrounds** for all 9 regions: pow2 placeholder sheets, identical atlas layout so artists just repaint.
+- [ ] R8 **Room pack:** +3 templates per normal region (18) via `room_layouts.json`.
+- [ ] R9 **Sunken Catacombs (hard):** darkness (CanvasModulate + player light, Compatibility-safe), lanterns to light with E, Lurker enemy only visible in light, 3 rooms.
+- [ ] R10 **Collapsing Mine (hard):** collapse wall follows the critical path from start to exit (kill zone + falling rocks), speed from balance, Sapper bomber enemy, 3 rooms.
+- [ ] R11 **Cursed Cathedral (hard):** forces elites, disables health orbs + flask, Penitent enemy (explodes on death), 3 rooms.
+
+## Wave 8 – UI, menus, tutorial (parallel; U7 after U3)
+- [ ] U1 **Settings menu:** bus volumes, fullscreen/windowed, vsync, screen shake %, damage numbers, language en/de; saved in MetaState; from main menu, pause, hub.
+- [ ] U2 **Keybind remapping** (keyboard + gamepad, reset), saved.
+- [ ] U3 **InputPrompt** label scene showing the current key/button, auto-switches keyboard/gamepad.
+- [ ] U4 **HUD v2:** weapon/off-hand/skill/flask slots, status icons, shards, act + loop; each widget its own scene.
+- [ ] U5 **Inventory v2:** tooltips with stat compare, weapon + skill sections.
+- [ ] U6 **Main menu v2 + credits + pause polish** (credits from `data/text/credits.txt`).
+- [ ] U7 **Tutorial:** 5 hand-built rooms (move/jump, dash, light/heavy, off-hand + skill + flask, pickups + shop), signs with InputPrompt, skippable, flag in MetaState.
+- [ ] U8 **Map v2:** route overview (acts, visited regions, chosen doors), hard regions marked.
+
+## Wave 9 – Audio (parallel)
+- [ ] A1 **SFX hooks** everywhere (player, combat, block/parry, flask, enemies, bosses, pickups, shop, UI, doors), every ID in sound_bank with a generated placeholder.
+- [ ] A2 **Music + ambience:** IDs per region / hard region / boss / hub / menu / ending, crossfade, placeholder loops via `tools/gen_placeholder_music.py`.
+
+## Wave 10 – Lore (L1 first)
+- [ ] L1 **Story bible** `docs/STORY.md` (premise, Keeper, relics, Ash King, why the loop exists, what the hard regions are) + `data/text/lore.csv`. Draft only, team rewrites.
+- [ ] L2 **Lore notes:** pickup (chance per level, more in hard regions), shown in codex, 20 notes.
+- [ ] L3 **Dialog content:** hub NPCs (Blacksmith, Collector, Old Keeper guide), shopkeeper barks, boss intro lines, ending + loop texts.
+
+## Wave 11 – Animation & placeholder art (parallel)
+- [ ] G1 **Player animations:** AnimatedSprite2D state machine (idle, run, jump, fall, land, dash, attack_1–3, heavy_windup, heavy, slam, block, parry, drink, hurt, death); 32×32 frames, pow2 sheets; names in ASSETS.md.
+- [ ] G2 **Enemy + boss animations:** idle, walk, telegraph, attack, hurt, death (32×32; brute/boss 64×64; final boss 128×128).
+- [ ] G3 **Icons:** every weapon/relic/skill/status/upgrade/region (16×16 or 32×32), generated by id.
+- [ ] G4 **VFX:** particle scenes for statuses, skills, parry, flask, elite auras, collapse dust.
+
+## Wave 12 – QA, balance, release
+- [ ] Q1 **Content validation test:** every .tres has icon + text keys, all sound IDs exist, all PNGs pow2, all templates valid, route data consistent.
+- [ ] Q2 **Generator stress test:** 200 seeds × every region incl. hard + loop 1, no errors, exits reachable, collapse path valid.
+- [ ] Q3 **Performance pass** for Intel UHD 630 (lights in Catacombs, particle caps, off-screen enemies).
+- [ ] Q4 **Playtest + balance** (user plays → coordinator edits balance.tres; review default keys).
+- [ ] Q5 **Windows export preset + build script**, version on main menu.
+
+## Coordinator procedure (run in a chat inside this project)
+1. Say: "Run wave N of the roadmap."
+2. Clone https://github.com/Hamza-cs2/Eigenes_Spiel (Godot project in `relic-keep/`), install Godot 4.7.2 headless, check tests pass.
+3. Launch every open task of the wave as a **Sonnet agent, medium effort, git-worktree isolation, background**, max 5 at once. Prompt: *"Relic Keep (Godot 4.7.2, project in relic-keep/). Read relic-keep/docs/AGENT_RULES.md, then do task <ID> from relic-keep/docs/ROADMAP.md. Finish with the report from the rules."*
+4. Merge branches one by one into `agents/wave-N`; run all tests after each merge; resolve conflicts or relaunch failed tasks with the failure log.
+5. Push `agents/wave-N` to GitHub (needs the user's GitHub account linked) and open a PR, or write back to the PC folder; tick tasks here + in the project copy, update `handover.md`. User pulls / reopens Godot.

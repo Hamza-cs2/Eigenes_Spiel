@@ -1,0 +1,9 @@
+# Godot cache / imports (regenerated on open)
+.godot/
+*.import.tmp
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+# Exports
+relic-keep/build/

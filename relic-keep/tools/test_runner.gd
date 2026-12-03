@@ -1,18 +1,59 @@
 extends Node
 ## Automated smoke test. Run with:
 ##   godot --headless --path . --fixed-fps 60 res://tools/test_runner.tscn
-## Checks every scene loads, generates lots of levels, then plays a run.
+## Checks every scene loads, generates lots of levels, plays a run,
+## then runs every feature test in res://tools/tests/test_*.gd (one file per task).
+## Only feature tests (skip the slow core test):
+##   godot --headless --path . --fixed-fps 60 res://tools/test_runner.tscn -- --only=test_f3
+## (--only takes a comma-separated list of file names without .gd; "core" = the built-in run test)
+
+const TESTS_DIR := "res://tools/tests/"
 
 var fails := 0
 
 
 func _ready() -> void:
-	await _check_all_resources()
-	_check_templates()
-	await _check_level_generation()
-	await _play_test()
+	var only := _only_filter()
+	if only.is_empty() or only.has("core"):
+		await _check_all_resources()
+		_check_templates()
+		await _check_level_generation()
+		await _play_test()
+	await _run_feature_tests(only)
 	print("=== TEST DONE, failures: %d ===" % fails)
 	get_tree().quit(1 if fails > 0 else 0)
+
+
+func _only_filter() -> PackedStringArray:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--only="):
+			return arg.trim_prefix("--only=").split(",", false)
+	return PackedStringArray()
+
+
+## Runs every tools/tests/test_*.gd (a TestCase) in name order.
+func _run_feature_tests(only: PackedStringArray) -> void:
+	var files: Array[String] = []
+	for f in DirAccess.get_files_at(TESTS_DIR):
+		if f.begins_with("test_") and f.ends_with(".gd"):
+			files.append(f)
+	files.sort()
+	for f in files:
+		var test_name := f.get_basename()
+		if not only.is_empty() and not only.has(test_name):
+			continue
+		print("--- ", test_name)
+		var script: GDScript = load(TESTS_DIR + f)
+		if script == null:
+			check(false, "%s failed to load" % f)
+			continue
+		var test: TestCase = script.new()
+		test.runner = self
+		add_child(test)
+		await test.run()
+		test.queue_free()
+		# Leave a clean state for the next test file.
+		await wait(0.1)
 
 
 func check(cond: bool, msg: String) -> void:
