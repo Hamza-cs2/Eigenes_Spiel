@@ -39,6 +39,7 @@ func _build_next_level() -> void:
 	GameState.effects_root = level
 	level.message.connect(hud.show_toast)
 	level.level_exit_entered.connect(_go_to_next_level)
+	level.route_exit_entered.connect(_go_to_region)
 	map_screen.level = level
 	level.defense_started.connect(hud.show_defense)
 	level.wave_changed.connect(hud.set_wave)
@@ -46,6 +47,11 @@ func _build_next_level() -> void:
 	level.boss_started.connect(hud.show_boss)
 	hud.hide_defense()
 	hud.hide_boss()
+	if GameState.next_region_id == "":
+		GameState.next_region_id = RouteData.get_default().first_region(1)
+	GameState.enter_region(GameState.next_region_id)
+	level.region_id = GameState.region_id
+	level.exit_options = RouteData.get_default().exit_options(GameState.act, GameState.act_level, GameState.visited_regions, GameState.rng)
 	level.build(GameState.rng, GameState.depth, next_region, with_defense, boss_stage)
 	if level.has_defense:
 		GameState.levels_since_defense = 0
@@ -60,6 +66,13 @@ func _build_next_level() -> void:
 		hud.show_toast("Level %d - %s. You rest before the fight (healed). A merchant waits ahead." % [GameState.depth, title], 3.5)
 	else:
 		hud.show_toast("Level %d - %s" % [GameState.depth, title], 2.0)
+
+
+func _go_to_region(id: String) -> void:
+	if _transitioning or _over:
+		return
+	GameState.next_region_id = id
+	_go_to_next_level(0)
 
 
 func _go_to_next_level(region_index := -1) -> void:

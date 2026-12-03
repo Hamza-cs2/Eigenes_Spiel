@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RouteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/route_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/level/act_route.gd" id="2"]
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2")
+first_region = "prison_depths"
+normal_pool = Array[String](["toxic_sewers", "ossuary"])
+hard_region = "sunken_catacombs"
+boss_scene = "res://scenes/enemies/keeper.tscn"
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2")
+normal_pool = Array[String](["ossuary", "toxic_sewers", "frozen_ramparts", "clock_tower"])
+hard_region = "collapsing_mine"
+boss_scene = "res://scenes/enemies/keeper.tscn"
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2")
+normal_pool = Array[String](["frozen_ramparts", "clock_tower", "throne_of_ash"])
+hard_region = "cursed_cathedral"
+boss_scene = "res://scenes/enemies/keeper.tscn"
+
+[resource]
+script = ExtResource("1")
+acts = Array[ExtResource("2")]([SubResource("a1"), SubResource("a2"), SubResource("a3")])

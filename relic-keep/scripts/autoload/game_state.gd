@@ -32,6 +32,12 @@ var depth := 0
 var act := 1
 var act_level := 0
 var loop := 0
+## B1 route: region of the current / next level, regions visited this act, hard region taken this act.
+var region_id := ""
+var next_region_id := ""
+var visited_regions: Array[String] = []
+var hard_taken := false
+var region_hard := false
 ## B8: force every room's elite roll to succeed (hard regions).
 var force_elite := false
 var run_start_msec := 0
@@ -85,8 +91,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ---------------------------------------------------------------- run lifecycle
 
-func start_new_run() -> void:
+func start_new_run(hard := false) -> void:
 	run_active = true
+	region_id = ""
+	visited_regions.clear()
+	hard_taken = false
+	region_hard = false
+	var route := RouteData.get_default()
+	next_region_id = route.hard_region(1) if hard else route.first_region(1)
 	depth = 0
 	act = 1
 	act_level = 0
@@ -116,9 +128,27 @@ func start_new_run() -> void:
 
 ## Moves to the next level: depth counts endlessly, act/act_level derive from it.
 func advance_level() -> void:
+	if hard_taken and act_level == 1:
+		depth += ACT_LENGTH - 2 # hard region is the act's only normal level: next is the boss
 	depth += 1
 	act = ((depth - 1) / ACT_LENGTH) % ACTS + 1
 	act_level = (depth - 1) % ACT_LENGTH + 1
+	if act_level == 1:
+		visited_regions.clear()
+		hard_taken = false
+	if act_level == ACT_LENGTH and act == 1:
+		MetaState.set_flag(&"hard_act1_unlocked", true)
+
+
+## Marks `id` as the current region (visited this act; hard region skips to the boss).
+func enter_region(id: String) -> void:
+	region_id = id
+	if not visited_regions.has(id):
+		visited_regions.append(id)
+	var rd := RegionData.by_id(id)
+	region_hard = rd != null and rd.is_hard
+	if region_hard:
+		hard_taken = true
 
 
 func is_boss_level() -> bool:
@@ -129,6 +159,7 @@ func is_boss_level() -> bool:
 func start_next_loop() -> void:
 	loop += 1
 	depth = ACTS * ACT_LENGTH * loop # next advance_level() gives act 1, level 1
+	next_region_id = RouteData.get_default().first_region(1)
 
 
 ## Equips a weapon: OFF_HAND type goes to off_hand (refused while a 2H is held), others to main_hand
@@ -394,12 +425,17 @@ static var LOOP_HP_MULT: float = Balance.get_default().loop_hp_mult
 static var LOOP_DMG_MULT: float = Balance.get_default().loop_dmg_mult
 
 
+## Hard regions scale as if deeper.
+func _scale_depth() -> int:
+	return depth + (Balance.get_default().hard_region_scaling_levels if region_hard else 0)
+
+
 func enemy_hp_mult() -> float:
-	return (1.0 + maxi(depth - 1, 0) * Balance.get_default().enemy_hp_per_depth) * pow(Balance.get_default().loop_hp_mult, loop)
+	return (1.0 + maxi(_scale_depth() - 1, 0) * Balance.get_default().enemy_hp_per_depth) * pow(Balance.get_default().loop_hp_mult, loop)
 
 
 func enemy_damage_mult() -> float:
-	return (1.0 + maxi(depth - 1, 0) * Balance.get_default().enemy_dmg_per_depth) * pow(Balance.get_default().loop_dmg_mult, loop)
+	return (1.0 + maxi(_scale_depth() - 1, 0) * Balance.get_default().enemy_dmg_per_depth) * pow(Balance.get_default().loop_dmg_mult, loop)
 
 
 # ---------------------------------------------------------------- effects
