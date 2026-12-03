@@ -41,3 +41,7 @@ func modify_incoming_damage(info: DamageInfo) -> DamageInfo:
 
 func is_busy() -> bool:
 	return current != null and current.is_busy()
+
+
+func speed_mult() -> float:
+	return current.speed_mult() if current else 1.0

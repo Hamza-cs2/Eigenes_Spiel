@@ -407,3 +407,10 @@ Input `offhand` = F / gamepad LT. `OffHand` virtuals: `on_press/on_release/on_ho
 
 ## B1 – Act route
 `RouteData` (`scripts/level/route_data.gd`, `data/run/route.tres`) holds one `ActRoute` per act: `first_region`, `normal_pool`, `hard_region`, `boss_scene` (placeholder Keeper). `GameState`: `region_id`, `next_region_id`, `visited_regions` (cleared each act), `hard_taken`, `region_hard`; `enter_region(id)`; `start_new_run(hard)`. Level exits offer 2 unvisited pool regions (`RouteData.exit_options`); the boss exit offers the next act's 2 options plus its hard region (skull door, prompt `"[E] ☠ " + ROUTE_HARD`, `data/text/route.csv`). Taking a hard region makes it the act's only normal level (`advance_level` skips to the boss). Hard regions scale `Balance.hard_region_scaling_levels` deeper. Hub HardPortal -> `start_run(true)` -> Sunken Catacombs when MetaState flag `hard_act1_unlocked` (set on reaching the Act 1 boss). Level: `region_id`, `exit_options`, signal `route_exit_entered(id)`; BossArena: `exit_doors` (3 `ExitDoor`s spaced 28 px around `LevelExit`). Hard-region twists are not built yet.
+
+## W3 - Shield
+```
+Shield (Node2D, scripts/weapons/shield.gd, extends OffHand)
+└─ ReflectArea (Area2D, mask 5 EnemyAttack) ── CollisionShape2D 16x28 + Sprite2D (shield.png 16x16)
+```
+`scenes/weapons/shield.tscn` is shared by `data/weapons/wooden_shield.tres` (COMMON) and `iron_shield.tres` (RARE: uses the `rare_*` exports). Hold `offhand` = frontal damage x`front_mult` (0.3), player speed x`held_speed_mult` (0.6, via new `OffHand.speed_mult()` read in player.gd). First `parry_window` (0.15 s): frontal hit negated (Player._on_hurt returns when amount <= 0), attacker `stun_time` = `stun_seconds` (1.5), `Player.next_hit_crit` set (consumed by `_roll_crit()`), enemy Projectiles in ReflectArea flip to layer 4 and fly back (x`reflect_damage_mult`). Flash: `scenes/effects/parry_flash.tscn`. Test: tools/tests/test_w3.gd.

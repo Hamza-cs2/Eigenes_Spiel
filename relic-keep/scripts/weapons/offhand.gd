@@ -26,3 +26,8 @@ func modify_incoming_damage(info: DamageInfo) -> DamageInfo:
 ## True while the off-hand action is running (player should not start other actions).
 func is_busy() -> bool:
 	return false
+
+
+## Player speed multiplier while this off-hand is active (shield slows you).
+func speed_mult() -> float:
+	return 1.0

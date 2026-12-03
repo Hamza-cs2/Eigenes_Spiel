@@ -50,7 +50,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 ## Wave 3 – Weapons (W1 first, then W2–W6, then W7–W10)
 - [x] W1 **Player uses weapons:** attacks read from equipped `WeaponData`; weapon sprite on AttackPivot; Rusty Sword default; old tests pass. (weapon sprite on AttackPivot still open)
 - [x] W2 **Off-hand slot:** input `offhand`; 2H locks off-hand; equip/swap rules + tests. (test_buckler off-hand only, not lootable)
-- [ ] W3 **Shield:** hold = front block (−70% dmg, slower), first 0.15 s = parry (negate, stun attacker 1.5 s, next hit crits, reflect projectiles).
+- [x] W3 **Shield:** hold = front block (−70% dmg, slower), first 0.15 s = parry (negate, stun attacker 1.5 s, next hit crits, reflect projectiles).
 - [ ] W4 **Parry dagger:** tap = 0.25 s parry window → riposte (×3 crit) + short i-frames; miss = quick stab.
 - [ ] W5 **Projectiles + Bow (2H):** reusable `projectile.tscn`; hold-to-charge (3 levels, full charge pierces), aim with held direction.
 - [ ] W6 **Off-hand ranged:** throwing knives (3 charges, regen), hand crossbow (slow, heavy bolt, knockback).

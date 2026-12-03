@@ -183,6 +183,8 @@ func _physics_process(delta: float) -> void:
 			if status:
 				speed *= status.speed_multiplier()
 			speed *= flask.speed_mult() if flask else 1.0
+			if has_node("OffHandUser"):
+				speed *= $OffHandUser.speed_mult()
 			if attacking and on_floor:
 				speed *= 0.3
 			elif heavy_attacking and on_floor:
@@ -307,7 +309,7 @@ func _start_slam() -> void:
 	_squash(Vector2(0.7, 1.3))
 	# Hit everything we fall through.
 	var fall_dmg := GameState.get_stat("damage") * SLAM_FALL_DAMAGE_MULT
-	slam_fall_hitbox.is_crit = randf() < GameState.get_stat("crit_chance")
+	slam_fall_hitbox.is_crit = _roll_crit()
 	if slam_fall_hitbox.is_crit:
 		fall_dmg *= 2.0
 	slam_fall_hitbox.damage = roundi(fall_dmg)
@@ -321,7 +323,7 @@ func _land_slam() -> void:
 	set_collision_mask_value(7, true)
 	sprite.modulate = Color.WHITE
 	var dmg := GameState.get_stat("damage") * SLAM_DAMAGE_MULT
-	slam_hitbox.is_crit = randf() < GameState.get_stat("crit_chance")
+	slam_hitbox.is_crit = _roll_crit()
 	if slam_hitbox.is_crit:
 		dmg *= 2.0
 	slam_hitbox.damage = roundi(dmg)
@@ -413,7 +415,7 @@ func _swing() -> void:
 	if atk.lunge != 0.0 and is_on_floor() and knockback_time <= 0.0:
 		velocity.x = facing * atk.lunge
 	var dmg: float = GameState.get_stat("damage") * atk.damage_mult
-	hitbox.is_crit = randf() < GameState.get_stat("crit_chance")
+	hitbox.is_crit = _roll_crit()
 	if hitbox.is_crit:
 		dmg *= 2.0
 	hitbox.damage = roundi(dmg)
@@ -519,7 +521,7 @@ func _heavy_swing() -> void:
 	sprite.modulate = Color.WHITE
 	_apply_aim_assist(dir, heavy_slash)
 	var dmg := GameState.get_stat("damage") * atk.damage_mult * GameState.get_stat("heavy_damage")
-	heavy_hitbox.is_crit = randf() < GameState.get_stat("crit_chance")
+	heavy_hitbox.is_crit = _roll_crit()
 	if heavy_hitbox.is_crit:
 		dmg *= 2.0
 	heavy_hitbox.damage = roundi(dmg)
@@ -568,15 +570,28 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 	GameState.hitstop(0.03 if not hitbox.is_crit else 0.06)
 
 
+## Set by a shield parry: the next melee hit crits.
+var next_hit_crit := false
+
+
+func _roll_crit() -> bool:
+	if next_hit_crit:
+		next_hit_crit = false
+		return true
+	return randf() < GameState.get_stat("crit_chance")
+
+
 # ---------------------------------------------------------------- getting hurt
 
 func _on_hurt(info: DamageInfo) -> void:
 	if dead:
 		return
-	if status:
-		status.apply_all(info.statuses)
 	if has_node("OffHandUser"):
 		info = $OffHandUser.modify_incoming_damage(info)
+	if info.amount <= 0:
+		return  # parried
+	if status:
+		status.apply_all(info.statuses)
 	var armor := GameState.get_stat("armor")
 	var dmg := maxi(1, roundi(info.amount * (1.0 - armor)))
 	GameState.damage_player(dmg)
