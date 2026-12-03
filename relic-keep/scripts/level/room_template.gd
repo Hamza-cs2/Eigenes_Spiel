@@ -140,13 +140,16 @@ func _spawn_enemies() -> void:
 	_shuffle(spawns)
 	var count := mini(enemy_count(), spawns.size())
 	var used: Array[Vector2] = []
+	var elite_done := false
 	for sp in spawns:
 		if used.size() >= count:
 			break
 		if used.any(func(p: Vector2) -> bool: return p.distance_to(sp.position) < MIN_ENEMY_SPACING):
 			continue
 		var kind := "flyer" if sp is EnemySpawn and sp.kind == EnemySpawn.Kind.AIR else pick_ground_kind()
-		spawn_enemy(kind, sp.position)
+		var e := spawn_enemy(kind, sp.position)
+		if not elite_done and EliteModifier.roll(e, GameState.rng) != null: # B8: max 1 elite per room
+			elite_done = true
 		used.append(sp.position)
 		_used_spawns.append(sp)
 	if guarded_key:
