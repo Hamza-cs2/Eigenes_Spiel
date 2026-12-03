@@ -407,3 +407,12 @@ Input `offhand` = F / gamepad LT. `OffHand` virtuals: `on_press/on_release/on_ho
 
 ## B1 – Act route
 `RouteData` (`scripts/level/route_data.gd`, `data/run/route.tres`) holds one `ActRoute` per act: `first_region`, `normal_pool`, `hard_region`, `boss_scene` (placeholder Keeper). `GameState`: `region_id`, `next_region_id`, `visited_regions` (cleared each act), `hard_taken`, `region_hard`; `enter_region(id)`; `start_new_run(hard)`. Level exits offer 2 unvisited pool regions (`RouteData.exit_options`); the boss exit offers the next act's 2 options plus its hard region (skull door, prompt `"[E] ☠ " + ROUTE_HARD`, `data/text/route.csv`). Taking a hard region makes it the act's only normal level (`advance_level` skips to the boss). Hard regions scale `Balance.hard_region_scaling_levels` deeper. Hub HardPortal -> `start_run(true)` -> Sunken Catacombs when MetaState flag `hard_act1_unlocked` (set on reaching the Act 1 boss). Level: `region_id`, `exit_options`, signal `route_exit_entered(id)`; BossArena: `exit_doors` (3 `ExitDoor`s spaced 28 px around `LevelExit`). Hard-region twists are not built yet.
+
+## W5 – Projectiles + Bow
+```
+Player
+└─ BowHandler (Node2D, scripts/weapons/bow_handler.gd, scenes/weapons/bow_handler.tscn)
+   └─ ChargeBar (Node2D, charge_bar.gd – placeholder bar above head)
+Projectile (Area2D/Hitbox, scenes/combat/projectile.tscn, scripts/combat/projectile.gd)
+```
+`projectile.tscn` (was arrow.tscn) is shared: default layer 16 (EnemyAttack, archer); BowHandler sets layer 8 (PlayerAttack). `max_hits` = Hurtboxes hit before it vanishes. Bow = `WeaponData.Type.RANGED` (counts as two-handed); `player.gd` skips melee while `bow.is_active()`. Hold `attack` to charge (0.25/0.5/0.8 s = x0.6/1.0/1.6, release before 0.25 s cancels), full charge pierces 2 enemies (max_hits 3 counts one stop); `heavy_attack` = 3-arrow spread. Aim = held direction (left/right/down/`jump`=up, 8 dirs), default facing. All tunables are @export on BowHandler. Test: tools/tests/test_w5.gd.

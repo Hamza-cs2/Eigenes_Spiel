@@ -104,6 +104,7 @@ const AIM_TURN_RANGE := 28.0
 @onready var heavy_hitbox: Hitbox = $AttackPivot/HeavyHitbox
 @onready var heavy_slash: Sprite2D = $AttackPivot/HeavySlash
 @onready var heavy_charge: CPUParticles2D = $HeavyCharge
+@onready var bow: BowHandler = $BowHandler
 @onready var run_dust: CPUParticles2D = $RunDust
 @onready var dash_trail: CPUParticles2D = $DashTrail
 
@@ -200,7 +201,7 @@ func _physics_process(delta: float) -> void:
 		if not input_locked and Input.is_action_just_pressed("dash") and dash_cooldown_timer.is_stopped():
 			_start_dash(dir)
 
-	if not input_locked and not stunned and not is_dashing and not is_slamming:
+	if not input_locked and not stunned and not is_dashing and not is_slamming and not bow.is_active():
 		if Input.is_action_just_pressed("heavy_attack"):
 			_request_heavy()
 		elif Input.is_action_just_pressed("attack") and not heavy_attacking:

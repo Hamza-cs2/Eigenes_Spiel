@@ -50,3 +50,5 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 
 - `assets/sprites/enemies/ghoul.png` 16x32, single frame, placeholder
 - `assets/sprites/hazards/spike_trap.png` 16x8, single frame, placeholder
+- `assets/sprites/weapons/hunting_bow.png` 16x16, single frame, placeholder
+- `assets/sprites/arrow.png` 8x4 (shared projectile sprite)
