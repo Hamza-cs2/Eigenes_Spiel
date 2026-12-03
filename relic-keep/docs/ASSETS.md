@@ -50,3 +50,6 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 
 - `assets/sprites/enemies/ghoul.png` 16x32, single frame, placeholder
 - `assets/sprites/hazards/spike_trap.png` 16x8, single frame, placeholder
+- `assets/sprites/enemies/sludge_spitter.png` 16x16, single frame, placeholder
+- `assets/sprites/enemies/sludge_glob.png` 8x8, single frame, placeholder
+- `assets/sprites/hazards/poison_pool.png` 32x8, single frame, placeholder
