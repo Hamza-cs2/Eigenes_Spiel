@@ -45,7 +45,11 @@ static func make_elite(e: Enemy, p_affix: StringName) -> EliteModifier:
 	m.affix = p_affix
 	e.max_hp = roundi(e.max_hp * HP_MULT)
 	e.hp = e.max_hp
-	e.scale *= SCALE_MULT
+	# Visual only: never scale a physics body (CharacterBody2D) – it breaks collisions (enemies sank into floors).
+	var spr := e.get_node_or_null("Sprite") as Node2D
+	if spr:
+		spr.scale *= SCALE_MULT
+		spr.position.y *= SCALE_MULT
 	e.coin_drop *= COIN_MULT
 	e.key_drop_chance = KEY_CHANCE
 	var aura := AURA.instantiate() as CPUParticles2D
