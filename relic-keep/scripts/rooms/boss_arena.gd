@@ -18,6 +18,8 @@ var started := false
 var finished := false
 ## Set by the level for BOSS rooms.
 var exit_door: ExitDoor
+## B1: all boss exit doors (exit_door is the first); unlocked together.
+var exit_doors: Array[ExitDoor] = []
 
 
 func _populate_extra() -> void:
@@ -83,8 +85,9 @@ func _on_boss_died(_e: Enemy) -> void:
 			orb.position = drop_pos + Vector2(-30 + 60 * i, -10)
 			add_child.call_deferred(orb)
 		if exit_door:
-			exit_door.set_locked(false)
-			exit_door.prompt.text = "[E] Leave: %s" % exit_door.get_meta("region_name", "next region")
+			for d in (exit_doors if not exit_doors.is_empty() else [exit_door]):
+				d.set_locked(false)
+				d.prompt.text = d.get_meta("open_text", "[E] %s: %s" % [tr("ROUTE_LEAVE"), d.get_meta("region_name", "next region")])
 		message.emit("%s is defeated! The way onward is open." % boss.boss_title)
 	else:
 		var rarity := ItemData.Rarity.LEGENDARY if rng.randf() < 0.2 else ItemData.Rarity.RARE

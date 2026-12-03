@@ -16,6 +16,8 @@ extends Node2D
 signal message(text: String)
 ## Emitted when the player uses a level exit. region_index = the region that exit leads to.
 signal level_exit_entered(region_index: int)
+## B1: route exit, region id it leads to.
+signal route_exit_entered(region_id: String)
 signal defense_started(relic: DefenseRelic)
 signal wave_changed(wave: int, total: int)
 signal defense_finished(success: bool)
@@ -49,6 +51,9 @@ func region_name(i: int) -> String:
 
 
 var level_index := 1
+## B1: region id to build (overrides region_index) and exit region ids (2 per level, boss: 2 + skull).
+var region_id := ""
+var exit_options: Array[String] = []
 var region_index := 0
 var region: Dictionary ## {name (translated), tint, bg, data: RegionData}
 var rooms: Array[RoomTemplate] = []
@@ -70,7 +75,9 @@ func build(rng: RandomNumberGenerator, p_level: int, p_region: int, with_defense
 	boss_stage = p_boss_stage
 	level_index = p_level
 	region_index = p_region
-	var rd := regions()[region_index]
+	var rd := (RegionData.by_id(region_id) if region_id != "" else null) as RegionData
+	if rd == null:
+		rd = regions()[region_index]
 	region = {"name": tr(rd.name_key), "tint": rd.tint, "bg": rd.clear_color, "data": rd}
 	var templates := RoomLibrary.get_templates()
 	var plan: Array = []
@@ -389,11 +396,13 @@ func _shuffle(arr: Array) -> void:
 # ---------------------------------------------------------------- building nodes
 
 func _instantiate(plan: Array) -> void:
+	var end_door_i := 0
 	RenderingServer.set_default_clear_color(region.bg)
 	var rd: RegionData = region.data
 	Audio.music(rd.music_id if rd.music_id != "" else rd.id)
-	var exit_regions := _pick_exit_regions(plan.filter(func(e: Dictionary) -> bool:
-		return e.meta.type == RoomTemplate.RoomType.END).size())
+	var end_count := plan.filter(func(e: Dictionary) -> bool:
+		return e.meta.type == RoomTemplate.RoomType.END).size()
+	var exit_regions := _pick_exit_regions(end_count) if exit_options.is_empty() else []
 	for entry in plan:
 		var room: RoomTemplate = _build_connector(entry.meta) if entry.meta.has("connector") else entry.meta.scene.instantiate()
 		room.origin_tiles = entry.origin
@@ -426,6 +435,13 @@ func _instantiate(plan: Array) -> void:
 				player_spawn = (room.get_node("PlayerSpawn") as Marker2D).global_position
 				room.visited = true
 			RoomTemplate.RoomType.END:
+				if not exit_options.is_empty():
+					var id: String = exit_options[end_door_i % exit_options.size()]
+					end_door_i += 1
+					var door := _add_route_door(room, id, 0.0)
+					door.set_locked(false)
+					door.prompt.text = door.get_meta("open_text")
+					continue
 				var target_region: int = exit_regions.pop_front()
 				var door: ExitDoor = EXIT_DOOR.instantiate()
 				door.position = (room.get_node("LevelExit") as Marker2D).position
@@ -435,6 +451,15 @@ func _instantiate(plan: Array) -> void:
 				door.entered.connect(func() -> void: level_exit_entered.emit(target_region))
 				exit_markers.append({"position": door.global_position, "region": region_name(target_region)})
 			RoomTemplate.RoomType.BOSS:
+				if not exit_options.is_empty():
+					var arena := room as BossArena
+					for i in exit_options.size():
+						var d := _add_route_door(room, exit_options[i], (i - (exit_options.size() - 1) / 2.0) * 28.0)
+						d.set_locked(true)
+						d.prompt.text = "Sealed - defeat the boss"
+						arena.exit_doors.append(d)
+					arena.exit_door = arena.exit_doors[0]
+					continue
 				var next_region: int = _pick_exit_regions(1)[0]
 				var door: ExitDoor = EXIT_DOOR.instantiate()
 				door.position = (room.get_node("LevelExit") as Marker2D).position
@@ -547,3 +572,22 @@ func _pick_exit_regions(count: int) -> Array:
 	var options := range(regions().size()).filter(func(i: int) -> bool: return i != region_index)
 	_shuffle(options)
 	return options.slice(0, count)
+
+
+## Exit door to region `id` (hard regions get the skull marker). x_offset spreads several doors.
+func _add_route_door(room: RoomTemplate, id: String, x_offset: float) -> ExitDoor:
+	var rd := RegionData.by_id(id)
+	var rname := tr(rd.name_key) if rd else id
+	var door: ExitDoor = EXIT_DOOR.instantiate()
+	door.position = (room.get_node("LevelExit") as Marker2D).position + Vector2(x_offset, 0)
+	room.add_child(door)
+	var text := "[E] %s: %s" % [tr("ROUTE_GO"), rname]
+	if rd and rd.is_hard:
+		text = "[E] \u2620 %s: %s" % [tr("ROUTE_HARD"), rname]
+		door.sprite.modulate = Color(0.8, 0.2, 0.9)
+	door.prompt.text = text
+	door.set_meta("region_name", rname)
+	door.set_meta("open_text", text)
+	door.entered.connect(func() -> void: route_exit_entered.emit(id))
+	exit_markers.append({"position": door.global_position, "region": rname})
+	return door

@@ -22,12 +22,12 @@ func show_menu() -> void:
 
 func show_hub() -> void:
 	var hub := HUB.instantiate()
-	hub.run_requested.connect(func(_hard: bool) -> void: start_run())
+	hub.run_requested.connect(func(hard: bool) -> void: start_run(hard))
 	_swap(hub)
 
 
-func start_run() -> void:
-	GameState.start_new_run()
+func start_run(hard := false) -> void:
+	GameState.start_new_run(hard and MetaState.get_flag(&"hard_act1_unlocked"))
 	var run := RUN.instantiate()
 	run.run_finished.connect(show_game_over)
 	_swap(run)
