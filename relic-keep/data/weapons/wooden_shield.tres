@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/shield.tscn" id="2_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/shield.png" id="3_i"]
+
+[resource]
+script = ExtResource("1_w")
+id = "wooden_shield"
+weapon_name = "Wooden Shield"
+type = 2
+rarity = 0
+icon = ExtResource("3_i")
+sprite = ExtResource("3_i")
+lootable = false  # W7 enables loot
+price = 30
+offhand_scene = ExtResource("2_s")
+description = "Hold to block frontal hits. Block right as a hit lands to parry."

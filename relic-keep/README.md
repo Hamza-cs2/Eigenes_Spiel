@@ -430,3 +430,10 @@ Input `offhand` = F / gamepad LT. `OffHand` virtuals: `on_press/on_release/on_ho
 ## B3 – Frost Colossus (Act 2 boss) + B4 phase 2
 `scenes/enemies/frost_colossus.tscn` (`FrostColossus extends BossEnemy`, same node tree as keeper.tscn, 1100 HP, sprite `assets/sprites/bosses/frost_colossus.png` 64x64). Attacks: `charge` (base), `ice_slam` (0.6 s telegraph, shockwaves both ways + 3 `IcePatch`es per side), `icicle_rain` (5 `Icicle`s, 7 in phase 2, one always on the player); exports `icicle_scene`, `ice_patch_scene`, `patch_offsets`. Phase 2 (<50% HP): faster, rain 3x as likely, base "summon" calls flyers. `BossEnemy._extra_options(dist)` = new hook for subclass attacks.
 `scenes/hazards/ice_patch.tscn` (`IcePatch` Area2D, Mask 2, 32x8, `lifetime` 3 s): raises `Player.ice_contacts`; Player accel/friction x`ICE_MULT` (0.2) on the floor while > 0. `scenes/combat/icicle.tscn` (`Icicle extends Projectile`): warning line, falls, applies freeze (2 stacks). Boss name: `tr("BOSS_FROST_COLOSSUS")` (`data/text/bosses.csv`, registered in project.godot). `BossArena` now spawns `RouteData.act_route(act).boss_scene` in BOSS rooms (act 2 = Frost Colossus, acts 1/3 Keeper). Test: tools/tests/test_b3.gd. B4 drops/arena art still open.
+
+## W3 - Shield
+```
+Shield (Node2D, scripts/weapons/shield.gd, extends OffHand)
+└─ ReflectArea (Area2D, mask 5 EnemyAttack) ── CollisionShape2D 16x28 + Sprite2D (shield.png 16x16)
+```
+`scenes/weapons/shield.tscn` is shared by `data/weapons/wooden_shield.tres` (COMMON) and `iron_shield.tres` (RARE: uses the `rare_*` exports). Hold `offhand` = frontal damage x`front_mult` (0.3), player speed x`held_speed_mult` (0.6, via new `OffHand.speed_mult()` read in player.gd). First `parry_window` (0.15 s): frontal hit negated (Player._on_hurt returns when amount <= 0), attacker `stun_time` = `stun_seconds` (1.5), `Player.next_hit_crit` set (consumed by `_roll_crit()`), enemy Projectiles in ReflectArea flip to layer 4 and fly back (x`reflect_damage_mult`). Flash: `scenes/effects/parry_flash.tscn`. Test: tools/tests/test_w3.gd.
