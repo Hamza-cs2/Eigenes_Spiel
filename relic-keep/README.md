@@ -73,9 +73,13 @@ Made for **Godot 4.7.2**. Open `project.godot` and press **F5** (Play Project).
   - **Rare** (blue): +5 damage, +35 max HP, +8% crit, +2% lifesteal, +60% heavy damage
   - **Legendary** (orange): +1 air jump, +10% armor, +20% attack speed
   - Rarer upgrades get a bit more likely on later levels. Upgrades last for the whole run (permadeath clears them).
-  - **Add your own:** one line in `UPGRADE_TYPES` in `scripts/autoload/game_state.gd` (`stat` = a key of `BASE_STATS`, `rarity` 0/1/2). Chances: `UPGRADE_WEIGHTS`.
+  - **Add your own:** drop an `UpgradeData` .tres into `data/upgrades/` (see F4).
 
-## Collision layers
+### F4 - data-driven items
+- Relics = `ItemData` resources (reused as the relic resource) in `data/relics/*.tres`; upgrades = `UpgradeData` (`scripts/items/upgrade_data.gd`: id, upgrade_name, description, rarity, stat, amount, weight) in `data/upgrades/*.tres`.
+- Autoload `ItemDB` (`scripts/autoload/item_db.gd`) scans both folders (handles `.remap` in exports): `relics`, `upgrades`, `relics_of_rarity()`, `random_relic()`, `roll_upgrades()`. `GameState.roll_item` / `roll_upgrade_options` call it.
+- To add content: just add a .tres file. No central list.
+
 
 | # | Name | What's on it |
 |---|---|---|

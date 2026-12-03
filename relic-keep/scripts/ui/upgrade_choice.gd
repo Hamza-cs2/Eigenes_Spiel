@@ -2,7 +2,7 @@ extends CanvasLayer
 ## Pause menu that opens when you pick up a Scroll of Power: choose 1 of 3 upgrades.
 ## Lives in run.tscn (group "upgrade_choice"). process_mode = Always so it works while paused.
 
-signal chosen(upgrade: Dictionary)
+signal chosen(upgrade: UpgradeData)
 
 const OPTIONS := 3
 const RARITY_NAMES := ["Common", "Rare", "Legendary"]
@@ -24,8 +24,8 @@ func open() -> void:
 	var first: Button = null
 	for up in GameState.roll_upgrade_options(OPTIONS):
 		var b := Button.new()
-		var rarity: int = up.get("rarity", 0)
-		b.text = "%s\n%s" % [RARITY_NAMES[rarity], up.text]
+		var rarity: int = up.rarity
+		b.text = "%s\n%s" % [RARITY_NAMES[rarity], up.description]
 		b.custom_minimum_size = Vector2(150, 70)
 		b.add_theme_font_size_override("font_size", 12)
 		b.add_theme_color_override("font_color", RARITY_COLORS[rarity])
@@ -40,7 +40,7 @@ func open() -> void:
 	first.grab_focus()
 
 
-func _pick(up: Dictionary) -> void:
+func _pick(up: UpgradeData) -> void:
 	GameState.add_upgrade(up)
 	visible = false
 	get_tree().paused = false
