@@ -368,3 +368,8 @@ Elite: x2.5 HP, scale 1.25, 3x coins, 25% key. Affixes: `fast` (x1.4 speed), `sh
 Holds enemy scaling (depth/loop/hard region), prices, sell share, vault cost/chance, enemies per room, elites, drop chances, upgrade weight growth, defense room durability/waves, and placeholders for flask and shard keep %.
 
 **How to balance:** open `data/balance.tres` in the Godot inspector and edit the grouped values; no code changes needed. New tunables: add an `@export` (with a comment) to `Balance` and read it via `Balance.get_default().x`.
+
+## M7 – Healing flask
+- Input `flask` (V / gamepad D-pad down). `GameState`: `flask_charges`, `flask_charges_max()` (Balance + perm level `flask_charges`), `flask_heal_pct()` (Balance + 0.1 x perm level `flask_heal` + run stat), `flask_disabled`, `refill_flask()` (run start + every `advance_level`, not on loop), signal `flask_changed`.
+- `Player/Flask` (`scenes/player/flask.tscn`, `scripts/player/flask.gd`): drink `Balance.flask_drink_time` (0.8 s), movement x `flask_drink_speed` (0.4), a hit cancels (charge lost), heals max HP x pct at the end + `scenes/effects/flask_heal.tscn`. Won't start at full HP.
+- HUD: `scenes/ui/hud_widgets/10_flask.tscn` ("Flask n/max", grey when empty/disabled). Text: `data/text/flask.csv`.

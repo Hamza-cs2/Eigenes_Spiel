@@ -8,6 +8,7 @@ signal item_picked_up(item: ItemData)
 signal coins_changed(coins: int)
 signal upgrades_changed
 signal keys_changed(keys: int)
+signal flask_changed(charges: int, max_charges: int)
 
 const SAVE_PATH := "user://save.cfg"
 const DAMAGE_NUMBER := preload("res://scenes/ui/damage_number.tscn")
@@ -86,6 +87,8 @@ func _unhandled_input(event: InputEvent) -> void:
 # ---------------------------------------------------------------- run lifecycle
 
 func start_new_run() -> void:
+	flask_disabled = false
+	refill_flask()
 	run_active = true
 	depth = 0
 	act = 1
@@ -119,6 +122,7 @@ func advance_level() -> void:
 	depth += 1
 	act = ((depth - 1) / ACT_LENGTH) % ACTS + 1
 	act_level = (depth - 1) % ACT_LENGTH + 1
+	refill_flask()
 
 
 func is_boss_level() -> bool:
@@ -167,6 +171,40 @@ func end_run() -> void:
 		"new_best": new_best,
 	}
 	_save()
+
+
+# ---------------------------------------------------------------- healing flask (M7)
+
+## Current flask charges; refilled on run start and every level advance, kept on loop.
+var flask_charges := 0
+## Set by e.g. the Cursed Cathedral: the flask can't be used.
+var flask_disabled := false:
+	set(v):
+		flask_disabled = v
+		flask_changed.emit(flask_charges, flask_charges_max())
+
+
+func flask_charges_max() -> int:
+	return Balance.get_default().flask_charges + MetaState.get_perm_level("flask_charges") + int(get_stat("flask_charges"))
+
+
+## Fraction of max HP one flask heals.
+func flask_heal_pct() -> float:
+	return Balance.get_default().flask_heal + 0.1 * MetaState.get_perm_level("flask_heal") + get_stat("flask_heal")
+
+
+func refill_flask() -> void:
+	flask_charges = flask_charges_max()
+	flask_changed.emit(flask_charges, flask_charges_max())
+
+
+## Uses one charge; false if none left or disabled.
+func use_flask_charge() -> bool:
+	if flask_disabled or flask_charges <= 0:
+		return false
+	flask_charges -= 1
+	flask_changed.emit(flask_charges, flask_charges_max())
+	return true
 
 
 # ---------------------------------------------------------------- stats & items

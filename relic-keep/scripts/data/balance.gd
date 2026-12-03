@@ -87,3 +87,7 @@ static func get_default() -> Balance:
 @export var shard_keep_base := 0.5
 @export var shard_keep_per_level := 0.1
 @export var shard_keep_max := 0.9
+
+@export_group("Flask M7")
+@export var flask_drink_time := 0.8
+@export var flask_drink_speed := 0.4

@@ -87,6 +87,7 @@ const AIM_TURN_RANGE := 28.0
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var status: StatusComponent = get_node_or_null("StatusComponent")
+@onready var flask: Flask = get_node_or_null("Flask")
 @onready var attack_pivot: Node2D = $AttackPivot
 @onready var hitbox: Hitbox = $AttackPivot/Hitbox
 @onready var slash: Sprite2D = $AttackPivot/Slash
@@ -181,6 +182,7 @@ func _physics_process(delta: float) -> void:
 			var speed := RUN_SPEED * GameState.get_stat("move_speed")
 			if status:
 				speed *= status.speed_multiplier()
+			speed *= flask.speed_mult() if flask else 1.0
 			if attacking and on_floor:
 				speed *= 0.3
 			elif heavy_attacking and on_floor:

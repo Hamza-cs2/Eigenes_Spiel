@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/flask.gd" id="1_fl"]
+
+[node name="Flask" type="Node"]
+editor_description = "Drink logic of the healing flask (input 'flask')."
+script = ExtResource("1_fl")

@@ -116,6 +116,12 @@ inventory={
 , Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"button_index":9,"pressure":0.0,"pressed":true,"script":null)
 ]
 }
+flask={
+"deadzone": 0.3,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":86,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+, Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"button_index":12,"pressure":0.0,"pressed":true,"script":null)
+]
+}
 
 [layer_names]
 
@@ -141,5 +147,5 @@ buses/default_bus_layout="res://default_bus_layout.tres"
 [internationalization]
 
 locale/fallback="en"
-locale/translations=PackedStringArray("res://data/text/ui.en.translation", "res://data/text/ui.de.translation", "res://data/text/run.en.translation", "res://data/text/run.de.translation", "res://data/text/settings.en.translation", "res://data/text/settings.de.translation", "res://data/text/dialog.en.translation", "res://data/text/dialog.de.translation", "res://data/text/regions.en.translation", "res://data/text/regions.de.translation", "res://data/text/hub.en.translation", "res://data/text/hub.de.translation", "res://data/text/lore.en.translation", "res://data/text/lore.de.translation")
+locale/translations=PackedStringArray("res://data/text/ui.en.translation", "res://data/text/ui.de.translation", "res://data/text/run.en.translation", "res://data/text/run.de.translation", "res://data/text/settings.en.translation", "res://data/text/settings.de.translation", "res://data/text/dialog.en.translation", "res://data/text/dialog.de.translation", "res://data/text/regions.en.translation", "res://data/text/regions.de.translation", "res://data/text/hub.en.translation", "res://data/text/hub.de.translation", "res://data/text/lore.en.translation", "res://data/text/lore.de.translation", "res://data/text/flask.en.translation", "res://data/text/flask.de.translation")
 
