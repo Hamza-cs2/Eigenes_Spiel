@@ -1,0 +1,43 @@
+# Assets
+
+## Folders
+- `assets/sprites/{player,enemies,bosses,weapons,items,skills,status,tiles,backgrounds,ui,effects}/<id>.png`
+- `assets/audio/{sfx,music}/`
+- Legacy PNGs still live in `assets/sprites/*.png` and `assets/tiles/tiles.png` (not yet moved into the category folders).
+
+## Rules
+- Width and height of every PNG must be a power of 2 (16, 32, 64, 128...). Sprite sheets too; frames are pow2, so frames x frame_w must be pow2 (1, 2, 4, 8 frames).
+- Never hardcode texture paths in logic; reference them from scenes or data `.tres`.
+- `tools/tests/test_f1.gd` fails if any PNG breaks the pow2 rule.
+
+## Generate placeholders
+```
+godot --headless --path . res://tools/make_placeholder.tscn -- --out=res://assets/sprites/items/gem.png --w=16 --h=16 --color=ff8800 --label=gem [--frames=4]
+```
+Or from GDScript: `PlaceholderMaker.make_png(path, w, h, color, label)` / `PlaceholderMaker.make_sheet(path, frame_w, frame_h, frames, color, label)`. Non-pow2 sizes are refused (error, no file). Run `godot --headless --import` afterwards.
+
+## Existing PNGs
+Existing small sprites were padded to the next pow2 with transparent pixels, anchored top-left (art not moved inside the image, so centered Sprite2Ds shift by half the padding).
+
+| Path | Size | Note |
+|---|---|---|
+| `assets/sprites/archer.png` | 16x32 | padded from 12x18 |
+| `assets/sprites/arrow.png` | 8x4 | padded from 8x3 |
+| `assets/sprites/brute.png` | 32x32 | padded from 22x26 |
+| `assets/sprites/coin.png` | 8x8 | padded from 7x7 |
+| `assets/sprites/door.png` | 16x32 | ok |
+| `assets/sprites/flyer.png` | 16x16 | padded from 16x10 |
+| `assets/sprites/health_orb.png` | 8x8 | ok |
+| `assets/sprites/item.png` | 16x16 | padded from 12x12 |
+| `assets/sprites/keeper.png` | 64x64 | padded from 40x48 |
+| `assets/sprites/key.png` | 16x8 | padded from 12x7 |
+| `assets/sprites/merchant.png` | 16x32 | padded from 16x24 |
+| `assets/sprites/pedestal.png` | 32x8 | padded from 24x8 |
+| `assets/sprites/player.png` | 16x32 | padded from 12x20 |
+| `assets/sprites/relic.png` | 16x32 | padded from 16x24 |
+| `assets/sprites/scroll.png` | 16x16 | ok |
+| `assets/sprites/shockwave.png` | 16x16 | padded from 12x10 |
+| `assets/sprites/slash.png` | 32x16 | padded from 24x16 |
+| `assets/sprites/walker.png` | 16x32 | padded from 14x18 |
+| `assets/sprites/warden.png` | 32x64 | padded from 28x34 |
+| `assets/tiles/tiles.png` | 64x16 | ok |
