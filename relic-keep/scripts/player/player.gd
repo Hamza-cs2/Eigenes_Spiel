@@ -573,6 +573,8 @@ func _on_hurt(info: DamageInfo) -> void:
 		return
 	if status:
 		status.apply_all(info.statuses)
+	if has_node("OffHandUser"):
+		info = $OffHandUser.modify_incoming_damage(info)
 	var armor := GameState.get_stat("armor")
 	var dmg := maxi(1, roundi(info.amount * (1.0 - armor)))
 	GameState.damage_player(dmg)

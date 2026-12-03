@@ -368,3 +368,11 @@ Elite: x2.5 HP, scale 1.25, 3x coins, 25% key. Affixes: `fast` (x1.4 speed), `sh
 Holds enemy scaling (depth/loop/hard region), prices, sell share, vault cost/chance, enemies per room, elites, drop chances, upgrade weight growth, defense room durability/waves, and placeholders for flask and shard keep %.
 
 **How to balance:** open `data/balance.tres` in the Godot inspector and edit the grouped values; no code changes needed. New tunables: add an `@export` (with a comment) to `Balance` and read it via `Balance.get_default().x`.
+
+## W2 – Off-hand framework
+```
+Player
+└─ OffHandUser (Node, scripts/player/offhand_user.gd)
+   └─ <WeaponData.offhand_scene root> (extends OffHand, scripts/weapons/offhand.gd)
+```
+Input `offhand` = F / gamepad LT. `OffHand` virtuals: `on_press/on_release/on_hold(player[, delta])`, `modify_incoming_damage(info)`, `is_busy()`. `OffHandUser` swaps the node when `GameState.off_hand` changes; `Player._on_hurt` passes DamageInfo through it. Equipping a 2H just unequips the off-hand (no weapon pickup scene exists yet; W7 may drop it). Test off-hand: `data/weapons/test_buckler.tres` (halves frontal damage while held). Test: tools/tests/test_w2.gd.

@@ -21,3 +21,7 @@ enum Type { ONE_HANDED, TWO_HANDED, OFF_HAND, RANGED }
 
 func is_two_handed() -> bool:
 	return type == Type.TWO_HANDED
+
+
+## Off-hand behaviour scene (root script extends OffHand); only used by OFF_HAND weapons.
+@export var offhand_scene: PackedScene
