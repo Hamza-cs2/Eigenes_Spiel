@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RegionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "sunken_catacombs"
+order = 6
+name_key = "REGION_SUNKEN_CATACOMBS"
+tint = Color(0.45, 0.6, 0.65, 1)
+clear_color = Color(0.02, 0.04, 0.05, 1)
+enemy_weights = {
+"archer": 2,
+"brute": 2,
+"flyer": 1,
+"walker": 2
+}
+music_id = "sunken_catacombs"
+is_hard = true

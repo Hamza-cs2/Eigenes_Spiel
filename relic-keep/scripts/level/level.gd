@@ -38,18 +38,19 @@ const MAX_ATTEMPTS := 60
 const MAX_VERTICAL_GROUP := 3
 const OPPOSITE := [RoomExit.Dir.RIGHT, RoomExit.Dir.LEFT, RoomExit.Dir.DOWN, RoomExit.Dir.UP]
 
-const REGIONS := [
-	{"name": "Prison Depths", "bg": Color(0.07, 0.06, 0.1), "tint": Color(1, 1, 1)},
-	{"name": "Toxic Sewers", "bg": Color(0.04, 0.09, 0.06), "tint": Color(0.75, 1.0, 0.75)},
-	{"name": "Ossuary", "bg": Color(0.1, 0.09, 0.07), "tint": Color(1.0, 0.93, 0.8)},
-	{"name": "Frozen Ramparts", "bg": Color(0.05, 0.08, 0.13), "tint": Color(0.8, 0.9, 1.15)},
-	{"name": "Clock Tower", "bg": Color(0.11, 0.07, 0.05), "tint": Color(1.15, 0.9, 0.7)},
-	{"name": "Throne of Ash", "bg": Color(0.12, 0.04, 0.05), "tint": Color(1.2, 0.75, 0.75)},
-]
+## Normal (non-hard) regions from data/regions/*.tres; index = region_index.
+static func regions() -> Array[RegionData]:
+	return RegionData.normal_regions()
+
+
+## Display name of region i (translated).
+func region_name(i: int) -> String:
+	return tr(regions()[i].name_key)
+
 
 var level_index := 1
 var region_index := 0
-var region: Dictionary
+var region: Dictionary ## {name (translated), tint, bg, data: RegionData}
 var rooms: Array[RoomTemplate] = []
 var bounds := Rect2()
 var player_spawn := Vector2.ZERO
@@ -69,7 +70,8 @@ func build(rng: RandomNumberGenerator, p_level: int, p_region: int, with_defense
 	boss_stage = p_boss_stage
 	level_index = p_level
 	region_index = p_region
-	region = REGIONS[region_index]
+	var rd := regions()[region_index]
+	region = {"name": tr(rd.name_key), "tint": rd.tint, "bg": rd.clear_color, "data": rd}
 	var templates := RoomLibrary.get_templates()
 	var plan: Array = []
 	for attempt in MAX_ATTEMPTS:
@@ -427,9 +429,9 @@ func _instantiate(plan: Array) -> void:
 				door.position = (room.get_node("LevelExit") as Marker2D).position
 				room.add_child(door)
 				door.set_locked(false)
-				door.prompt.text = "[E] Go to: %s" % REGIONS[target_region].name
+				door.prompt.text = "[E] Go to: %s" % region_name(target_region)
 				door.entered.connect(func() -> void: level_exit_entered.emit(target_region))
-				exit_markers.append({"position": door.global_position, "region": REGIONS[target_region].name})
+				exit_markers.append({"position": door.global_position, "region": region_name(target_region)})
 			RoomTemplate.RoomType.BOSS:
 				var next_region: int = _pick_exit_regions(1)[0]
 				var door: ExitDoor = EXIT_DOOR.instantiate()
@@ -437,11 +439,12 @@ func _instantiate(plan: Array) -> void:
 				room.add_child(door)
 				door.set_locked(true)
 				door.prompt.text = "Sealed - defeat the boss"
-				door.set_meta("region_name", REGIONS[next_region].name)
+				door.set_meta("region_name", region_name(next_region))
 				door.entered.connect(func() -> void: level_exit_entered.emit(next_region))
 				(room as BossArena).exit_door = door
-				exit_markers.append({"position": door.global_position, "region": REGIONS[next_region].name})
+				exit_markers.append({"position": door.global_position, "region": region_name(next_region)})
 	for room in rooms:
+		room.enemy_weights = (region.data as RegionData).enemy_weights
 		room.populate(level_index, _rng)
 	_place_upgrade_scrolls()
 
@@ -538,6 +541,6 @@ func _build_connector(meta: Dictionary) -> RoomTemplate:
 
 ## Different next regions for each exit (never the current one).
 func _pick_exit_regions(count: int) -> Array:
-	var options := range(REGIONS.size()).filter(func(i: int) -> bool: return i != region_index)
+	var options := range(regions().size()).filter(func(i: int) -> bool: return i != region_index)
 	_shuffle(options)
 	return options.slice(0, count)

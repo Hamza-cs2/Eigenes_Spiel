@@ -80,7 +80,7 @@ func _go_to_next_level(region_index := -1) -> void:
 			_transitioning = false)
 		add_child(screen)
 		return
-	next_region = region_index if region_index >= 0 else (level.region_index + 1) % Level.REGIONS.size()
+	next_region = region_index if region_index >= 0 else (level.region_index + 1) % Level.regions().size()
 	player.input_locked = true
 	await hud.fade_to(1.0, 0.35)
 	_build_next_level()

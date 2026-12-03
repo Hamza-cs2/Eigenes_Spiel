@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c43hn0hcblqae"
+
+[deps]
+
+files=["res://data/text/regions.en.translation", "res://data/text/regions.de.translation"]
+
+source_file="res://data/text/regions.csv"
+dest_files=["res://data/text/regions.en.translation", "res://data/text/regions.de.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

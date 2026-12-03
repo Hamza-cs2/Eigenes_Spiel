@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RegionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "prison_depths"
+order = 0
+name_key = "REGION_PRISON_DEPTHS"
+tint = Color(1, 1, 1, 1)
+clear_color = Color(0.07, 0.06, 0.1, 1)
+enemy_weights = {
+"archer": 2,
+"brute": 1,
+"walker": 3
+}
+music_id = "prison_depths"
+is_hard = false

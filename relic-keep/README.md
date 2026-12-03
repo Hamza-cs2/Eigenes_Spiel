@@ -332,3 +332,9 @@ Write a dialog: create `data/text/dialog/<id>.json`:
 
 ## W1 – Player uses weapons
 `player.gd` reads `GameState.main_hand` (falls back to rusty_sword): light combo by `combo_index` from `light_combo`, heavy from `.heavy`. Per attack: windup/active/recovery (divided by attack_speed * weapon `attack_speed_mult`), `damage_mult`, `knockback`, `lunge`, hitbox size/offset (the `Hitbox`/`HeavyHitbox` CollisionShape2D shape is duplicated once in `_ready`, resized at attack start). Weapon + attack `statuses` ids resolve to `data/statuses/<id>.tres` and go into `Hitbox.statuses`. Old `COMBO_*`/`SWING_*`/`HEAVY_*` consts remain as legacy references for tests only. Test: `tools/tests/test_w1.gd`.
+
+## R0 – RegionData
+
+`scripts/level/region_data.gd` (`RegionData`, Resource): id, order, name_key, tint, clear_color, icon, tileset, background_scene, enemy_weights (kind -> weight), hazards, music_id, is_hard, twist_script. 9 files in `data/regions/*.tres` (6 normal + sunken_catacombs, collapsing_mine, cursed_cathedral = `is_hard`, not routed yet - task B1). Loaded by the static `RegionData.load_all()` / `normal_regions()` / `by_id()` (no autoload; adding a region = adding a .tres).
+`Level.regions()` = normal regions; `level.region` = `{name (translated), tint, bg, data}`. Level applies `tint` to room tiles and passes `enemy_weights` to rooms (`RoomTemplate.enemy_weights`; empty = old default mix; brute only from level 2, x3 from level 4). Names: keys `REGION_<ID>` in `data/text/regions.csv`; HUD/map/exit prompts show `tr(name_key)`.
+Room template marker `HazardSpawns` (Node2D of Marker2D, optional, unused): for region hazard tasks. Test: `tools/tests/test_r0.gd`.
