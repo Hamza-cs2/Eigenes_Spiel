@@ -34,21 +34,21 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] S0.2 Deleted the 6 old placeholder files; test runner now also runs every `tools/tests/test_*.gd` (`TestCase`), `-- --only=` filter; added `.gitignore` (`.godot/`), `docs/AGENT_RULES.md`, `docs/ROADMAP.md`.
 
 ## Wave 1 – Foundations (parallel)
-- [ ] F1 **Asset pipeline:** folders `assets/sprites/{player,enemies,bosses,weapons,items,skills,status,tiles,backgrounds,ui,effects}`, `assets/audio/{sfx,music}`; move existing PNGs + fix refs; pad non-pow2 textures; `tools/make_placeholder.gd` (labeled colored PNG / sprite sheet, pow2 only); test: every PNG under `assets/` is pow2; `docs/ASSETS.md` (path, size, frame size, animation names).
-- [ ] F2 **Audio autoload:** `Audio.sfx(id, world_pos := null)`, `Audio.music(id, fade := 1.0)`, `Audio.stop_music()`; buses Master/Music/SFX/UI; `data/audio/sound_bank.json` (id → file, volume_db, pitch_rand); missing file = one warning + silence; `tools/gen_placeholder_sfx.py` (synth → wav). No gameplay hooks yet.
-- [ ] F3 **Damage pipeline:** `DamageInfo` (amount, crit, is_heavy, knockback, source, statuses, element). Hitbox builds it, hurtbox emits `hit(info)`; player, enemies, defense relic take `DamageInfo`. Behaviour identical, tests updated.
-- [ ] F4 **Data-driven items:** `RelicData` + `UpgradeData` resources in `data/relics/*.tres`, `data/upgrades/*.tres`; `ItemDB` autoload loads folders; remove `ITEM_POOL`/`UPGRADE_TYPES` from GameState. Behaviour identical.
-- [ ] F5 **Text system:** translation CSVs in `data/text/` (columns `keys,en,de`), one CSV per feature; all hardcoded UI strings → `tr("KEY")`.
+- [x] F1 **Asset pipeline:** folders `assets/sprites/{player,enemies,bosses,weapons,items,skills,status,tiles,backgrounds,ui,effects}`, `assets/audio/{sfx,music}`; move existing PNGs + fix refs; pad non-pow2 textures; `tools/make_placeholder.gd` (labeled colored PNG / sprite sheet, pow2 only); test: every PNG under `assets/` is pow2; `docs/ASSETS.md` (path, size, frame size, animation names). (partial: PNGs not moved into category folders yet; existing sprites padded centered to pow2)
+- [x] F2 **Audio autoload:** `Audio.sfx(id, world_pos := null)`, `Audio.music(id, fade := 1.0)`, `Audio.stop_music()`; buses Master/Music/SFX/UI; `data/audio/sound_bank.json` (id → file, volume_db, pitch_rand); missing file = one warning + silence; `tools/gen_placeholder_sfx.py` (synth → wav). No gameplay hooks yet.
+- [x] F3 **Damage pipeline:** `DamageInfo` (amount, crit, is_heavy, knockback, source, statuses, element). Hitbox builds it, hurtbox emits `hit(info)`; player, enemies, defense relic take `DamageInfo`. Behaviour identical, tests updated.
+- [x] F4 **Data-driven items:** `RelicData` + `UpgradeData` resources in `data/relics/*.tres`, `data/upgrades/*.tres`; `ItemDB` autoload loads folders; remove `ITEM_POOL`/`UPGRADE_TYPES` from GameState. Behaviour identical. (ItemData reused as relic resource)
+- [x] F5 **Text system:** translation CSVs in `data/text/` (columns `keys,en,de`), one CSV per feature; all hardcoded UI strings → `tr("KEY")`. (UI only; item/relic/upgrade names + run toasts still plain text)
 
 ## Wave 2 – Core systems (parallel; C3 runs last, alone)
-- [ ] C1 **Status effects:** `StatusData` resources (burn DoT, poison stacking DoT, bleed DoT while moving, freeze = slow → frozen at 3 stacks, stun); `StatusComponent` on player + enemies, applied from `DamageInfo.statuses`; tint + placeholder particle per status; immunities; boss resistances.
-- [ ] C2 **MetaState + save v2:** autoload `MetaState` (shards, unlocked ids, perm-upgrade levels, lifetime stats, settings, flags) → `user://meta.json` with version + migration of best level from `save.cfg`.
-- [ ] C4 **Acts + loop:** `GameState.act`, `act_level`, `loop`; run = 3 acts ending in a boss (acts 2/3 temporarily reuse the Keeper); after the final boss → placeholder ending → Act 1 with loop+1, keeping the whole inventory/state; only loop scaling multipliers change. HUD shows "Act X – Region".
-- [ ] C5 **Weapon data framework:** `WeaponData` (id, type 1H/2H/OFFHAND/RANGED, icon, sprite, light combo `AttackData[]`, heavy `AttackData`, statuses, price, rarity) + `AttackData` (windup, active, recovery, damage_mult, hitbox rect, lunge, anim); GameState slots `main_hand`, `off_hand`; "Rusty Sword" .tres = current combo. No player changes yet.
+- [x] C1 **Status effects:** `StatusData` resources (burn DoT, poison stacking DoT, bleed DoT while moving, freeze = slow → frozen at 3 stacks, stun); `StatusComponent` on player + enemies, applied from `DamageInfo.statuses`; tint + placeholder particle per status; immunities; boss resistances.
+- [x] C2 **MetaState + save v2:** autoload `MetaState` (shards, unlocked ids, perm-upgrade levels, lifetime stats, settings, flags) → `user://meta.json` with version + migration of best level from `save.cfg`. (not wired into game over/run yet)
+- [x] C4 **Acts + loop:** `GameState.act`, `act_level`, `loop`; run = 3 acts ending in a boss (acts 2/3 temporarily reuse the Keeper); after the final boss → placeholder ending → Act 1 with loop+1, keeping the whole inventory/state; only loop scaling multipliers change. HUD shows "Act X – Region". (ending screen placeholder; LOOP_*_MULT consts → C3)
+- [x] C5 **Weapon data framework:** `WeaponData` (id, type 1H/2H/OFFHAND/RANGED, icon, sprite, light combo `AttackData[]`, heavy `AttackData`, statuses, price, rarity) + `AttackData` (windup, active, recovery, damage_mult, hitbox rect, lunge, anim); GameState slots `main_hand`, `off_hand`; "Rusty Sword" .tres = current combo. No player changes yet.
 - [ ] C3 **Balance config:** `data/balance.tres` with all tunables (scaling per level + loop + hard region, prices, sell %, drop chances, boss HP, enemies per room, upgrade weights, flask, shard keep %); replace constants. After C1/C2/C4/C5.
 
 ## Wave 3 – Weapons (W1 first, then W2–W6, then W7–W10)
-- [ ] W1 **Player uses weapons:** attacks read from equipped `WeaponData`; weapon sprite on AttackPivot; Rusty Sword default; old tests pass.
+- [x] W1 **Player uses weapons:** attacks read from equipped `WeaponData`; weapon sprite on AttackPivot; Rusty Sword default; old tests pass. (weapon sprite on AttackPivot still open)
 - [ ] W2 **Off-hand slot:** input `offhand`; 2H locks off-hand; equip/swap rules + tests.
 - [ ] W3 **Shield:** hold = front block (−70% dmg, slower), first 0.15 s = parry (negate, stun attacker 1.5 s, next hit crits, reflect projectiles).
 - [ ] W4 **Parry dagger:** tap = 0.25 s parry window → riposte (×3 crit) + short i-frames; miss = quick stab.
@@ -75,19 +75,19 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [ ] B5 **Final boss – phase 1:** scene, sword combo, fire pillars, dive.
 - [ ] B6 **Final boss – phase 2/3:** burning floor sections, summons, desperation attack, death sequence.
 - [ ] B7 **Ending + Loop polish:** ending screen (CSV text), "Continue to Loop N", loop counter in HUD, best loop + fastest clear in MetaState.
-- [ ] B8 **Elite enemies:** any enemy may roll elite (×2.5 HP, bigger, aura, 1 affix: fast / shielded / burning / splitting); drop shards; `force_elite` flag for Cursed Cathedral.
+- [x] B8 **Elite enemies:** any enemy may roll elite (×2.5 HP, bigger, aura, 1 affix: fast / shielded / burning / splitting); drop shards; `force_elite` flag for Cursed Cathedral. (shard drop hook empty until M1)
 - [ ] B9 **Boss presentation (shared):** intro name card, camera zoom, music switch, death slow-mo.
 
 ## Wave 6 – Meta & hub (M1–M3 parallel, then M4–M6)
 - [ ] M1 **Shards:** pickup scene, HUD counter, `GameState.run_shards`; on death `MetaState.shards += floor(run_shards × shard_keep_pct)`; ×2 in hard regions; game-over shows collected / kept.
-- [ ] M2 **Hub scene:** hand-built walkable camp, run portal + locked hard portal, return here after death/menu, tutorial portal on first visit.
-- [ ] M3 **NPC + dialog system:** `Npc` scene, `DialogBox` UI (typewriter, next, choices), dialogs in `data/text/dialog/*.json` referencing CSV keys.
+- [x] M2 **Hub scene:** hand-built walkable camp, run portal + locked hard portal, return here after death/menu, tutorial portal on first visit. (tutorial portal + hub settings/HUD open; hard portal starts a normal run until B1)
+- [x] M3 **NPC + dialog system:** `Npc` scene, `DialogBox` UI (typewriter, next, choices), dialogs in `data/text/dialog/*.json` referencing CSV keys.
 - [ ] M4 **Blacksmith (perm upgrades):** `PermUpgradeData` .tres (levels, cost per level, effect); default set: +max HP, flask charges, flask heal %, shard keep % (+10%/level, max 90%), start coins, shop reroll, starting relic; hub UI; applied at run start.
 - [ ] M5 **Collector (blueprints):** rare blueprint drops; pay shards in hub to unlock; ItemDB filters pools by `MetaState.unlocked`; default-unlocked list in data.
 - [ ] M6 **Codex screen:** weapons/relics/skills (locked = silhouette), lore notes, lifetime stats, regions visited.
 
 ## Wave 7 – Regions (R0 first, then R1–R11 parallel)
-- [ ] R0 **RegionData:** name key, icon, tileset, background, tint, enemy weights, hazards, music, ambient particles, `is_hard`, twist script; generator uses it instead of color tints; 9 placeholder .tres; template marker `HazardSpawns`.
+- [x] R0 **RegionData:** name key, icon, tileset, background, tint, enemy weights, hazards, music, ambient particles, `is_hard`, twist script; generator uses it instead of color tints; 9 placeholder .tres; template marker `HazardSpawns`. (no tilesets/backgrounds yet; enemy mix now weighted per region)
 - [ ] R1 **Prison Depths:** Shackled Ghoul (chain pull), timed spike traps.
 - [ ] R2 **Toxic Sewers:** Sludge Spitter (poison lob), poison pools.
 - [ ] R3 **Ossuary:** Bone Revenant (reassembles once unless killed by heavy), crumbling platforms.
@@ -101,9 +101,9 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [ ] R11 **Cursed Cathedral (hard):** forces elites, disables health orbs + flask, Penitent enemy (explodes on death), 3 rooms.
 
 ## Wave 8 – UI, menus, tutorial (parallel; U7 after U3)
-- [ ] U1 **Settings menu:** bus volumes, fullscreen/windowed, vsync, screen shake %, damage numbers, language en/de; saved in MetaState; from main menu, pause, hub.
+- [x] U1 **Settings menu:** bus volumes, fullscreen/windowed, vsync, screen shake %, damage numbers, language en/de; saved in MetaState; from main menu, pause, hub. (hub button pending M2)
 - [ ] U2 **Keybind remapping** (keyboard + gamepad, reset), saved.
-- [ ] U3 **InputPrompt** label scene showing the current key/button, auto-switches keyboard/gamepad.
+- [x] U3 **InputPrompt** label scene showing the current key/button, auto-switches keyboard/gamepad.
 - [ ] U4 **HUD v2:** weapon/off-hand/skill/flask slots, status icons, shards, act + loop; each widget its own scene.
 - [ ] U5 **Inventory v2:** tooltips with stat compare, weapon + skill sections.
 - [ ] U6 **Main menu v2 + credits + pause polish** (credits from `data/text/credits.txt`).

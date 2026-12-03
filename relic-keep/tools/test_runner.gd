@@ -491,7 +491,7 @@ func _play_test() -> void:
 	var light := Hitbox.new()
 	light.damage = 1
 	light.source = player
-	archer._on_hurt(light)
+	archer._on_hurt(light.make_info())
 	check(archer.shooting, "a normal hit doesn't cancel the archer's shot")
 	var arrows_seen := [false]
 	for i in 40:
@@ -502,7 +502,7 @@ func _play_test() -> void:
 	archer.attack_timer = 0.0
 	await wait(0.1)
 	light.heavy = true
-	archer._on_hurt(light)
+	archer._on_hurt(light.make_info())
 	check(not archer.shooting, "a heavy hit cancels the archer's shot")
 	light.free()
 	archer._die()
@@ -631,13 +631,13 @@ func _play_test() -> void:
 	GameState.items.clear()
 	GameState.backpack = null
 	for i in 3:
-		check(GameState.add_item(GameState.ITEM_POOL[i]), "relic %d equipped" % (i + 1))
-	check(GameState.add_item(GameState.ITEM_POOL[3]) and GameState.backpack == GameState.ITEM_POOL[3], "4th relic goes to the backpack")
-	check(not GameState.add_item(GameState.ITEM_POOL[4]) and GameState.items.size() == 3, "5th relic refused (full)")
+		check(GameState.add_item(ItemDB.relics[i]), "relic %d equipped" % (i + 1))
+	check(GameState.add_item(ItemDB.relics[3]) and GameState.backpack == ItemDB.relics[3], "4th relic goes to the backpack")
+	check(not GameState.add_item(ItemDB.relics[4]) and GameState.items.size() == 3, "5th relic refused (full)")
 	GameState.swap_backpack(0)
-	check(GameState.items[0] == GameState.ITEM_POOL[3] and GameState.backpack == GameState.ITEM_POOL[0], "backpack swap works")
+	check(GameState.items[0] == ItemDB.relics[3] and GameState.backpack == ItemDB.relics[0], "backpack swap works")
 	var dropped := GameState.remove_item(-1)
-	check(dropped == GameState.ITEM_POOL[0] and GameState.backpack == null, "dropping the backpack relic works")
+	check(dropped == ItemDB.relics[0] and GameState.backpack == null, "dropping the backpack relic works")
 	GameState.items.clear()
 	GameState.items_changed.emit()
 
@@ -670,7 +670,7 @@ func _play_test() -> void:
 	var pickup_scene: PackedScene = load("res://scenes/items/item_pickup.tscn")
 	# Tap E = take
 	var tap_pick: ItemPickup = pickup_scene.instantiate()
-	tap_pick.item = GameState.ITEM_POOL[0]
+	tap_pick.item = ItemDB.relics[0]
 	tap_pick.position = start_room.to_local(spawn)
 	start_room.add_child(tap_pick)
 	await wait(0.2)
@@ -681,7 +681,7 @@ func _play_test() -> void:
 	check(GameState.items.size() == 1 and not is_instance_valid(tap_pick), "tapping E takes the relic")
 	# Hold E = sell
 	var sell_pick: ItemPickup = pickup_scene.instantiate()
-	sell_pick.item = GameState.ITEM_POOL[1]
+	sell_pick.item = ItemDB.relics[1]
 	sell_pick.position = start_room.to_local(spawn)
 	start_room.add_child(sell_pick)
 	await wait(0.2)
@@ -696,11 +696,11 @@ func _play_test() -> void:
 	check(GameState.coins - coins_before_sell == value, "sold for %d coins (they fly to you)" % value)
 	# Full slots: tap E opens the swap chooser
 	for i in range(1, 3):
-		GameState.add_item(GameState.ITEM_POOL[i])
-	GameState.add_item(GameState.ITEM_POOL[3])
+		GameState.add_item(ItemDB.relics[i])
+	GameState.add_item(ItemDB.relics[3])
 	check(not GameState.can_take_item(), "relics + backpack full")
 	var swap_pick: ItemPickup = pickup_scene.instantiate()
-	var new_relic: ItemData = GameState.ITEM_POOL[4]
+	var new_relic: ItemData = ItemDB.relics[4]
 	swap_pick.item = new_relic
 	swap_pick.position = start_room.to_local(spawn)
 	start_room.add_child(swap_pick)
@@ -929,12 +929,15 @@ func _play_test() -> void:
 	player.invincible_timer.stop()
 	player.is_dashing = false
 	player.is_slamming = false
-	player._on_hurt(hb)
+	player._on_hurt(hb.make_info())
 	hb.free()
 	check(player.dead, "player died")
 	await wait(2.5)
 	check(main.current.name == "GameOver", "game over screen shown")
 	check(not GameState.run_active and GameState.last_run.get("depth") == depth, "run ended at level %d" % depth)
+	main.show_hub()
+	await wait(0.2)
+	check(main.current is Hub, "new run from game over goes to the hub")
 	main.start_run()
 	await wait(0.5)
 	check(GameState.depth == 1 and GameState.items.is_empty() and GameState.hp == GameState.get_max_hp() and GameState.coins == 0 and GameState.keys == 0,

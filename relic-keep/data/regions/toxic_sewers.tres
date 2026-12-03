@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RegionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "toxic_sewers"
+order = 1
+name_key = "REGION_TOXIC_SEWERS"
+tint = Color(0.75, 1.0, 0.75, 1)
+clear_color = Color(0.04, 0.09, 0.06, 1)
+enemy_weights = {
+"archer": 2,
+"brute": 1,
+"walker": 3
+}
+music_id = "toxic_sewers"
+is_hard = false

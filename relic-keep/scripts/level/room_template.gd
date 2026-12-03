@@ -90,6 +90,8 @@ func get_exits() -> Array[RoomExit]:
 	return out
 
 
+## Template marker group `HazardSpawns` (Node2D with Marker2D children; hazard scenes from
+## RegionData.hazards are placed there by region tasks). Optional, currently unused.
 func get_markers(holder_name: String) -> Array[Marker2D]:
 	var out: Array[Marker2D] = []
 	var holder := get_node_or_null(holder_name)
@@ -138,13 +140,16 @@ func _spawn_enemies() -> void:
 	_shuffle(spawns)
 	var count := mini(enemy_count(), spawns.size())
 	var used: Array[Vector2] = []
+	var elite_done := false
 	for sp in spawns:
 		if used.size() >= count:
 			break
 		if used.any(func(p: Vector2) -> bool: return p.distance_to(sp.position) < MIN_ENEMY_SPACING):
 			continue
 		var kind := "flyer" if sp is EnemySpawn and sp.kind == EnemySpawn.Kind.AIR else pick_ground_kind()
-		spawn_enemy(kind, sp.position)
+		var e := spawn_enemy(kind, sp.position)
+		if not elite_done and EliteModifier.roll(e, GameState.rng) != null: # B8: max 1 elite per room
+			elite_done = true
 		used.append(sp.position)
 		_used_spawns.append(sp)
 	if guarded_key:
@@ -180,7 +185,26 @@ func _spawn_guarded_key() -> void:
 		spawn_enemy("flyer", spot.position + Vector2(0, -48))
 
 
+## Set by the level from RegionData.enemy_weights (empty = default mix below).
+var enemy_weights: Dictionary = {}
+
+
 func pick_ground_kind() -> String:
+	if not enemy_weights.is_empty():
+		var w := enemy_weights.duplicate()
+		if level_index < 2:
+			w.erase("brute")
+		elif level_index >= 4 and w.has("brute"):
+			w["brute"] = w["brute"] * 3
+		var total := 0.0
+		for k in w:
+			total += float(w[k])
+		var roll := rng.randf() * total
+		for k in w:
+			roll -= float(w[k])
+			if roll <= 0.0:
+				return k
+		return w.keys()[0]
 	var pool := ["walker", "walker", "walker", "archer", "archer"]
 	if level_index >= 2:
 		pool.append("brute")

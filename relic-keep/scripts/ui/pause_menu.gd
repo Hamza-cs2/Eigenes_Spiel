@@ -6,6 +6,8 @@ extends CanvasLayer
 signal abandon_requested
 
 @onready var resume_button: Button = %ResumeButton
+@onready var settings_button: Button = %SettingsButton
+@onready var settings: SettingsMenu = %Settings
 @onready var abandon_button: Button = %AbandonButton
 @onready var inventory: InventoryPanel = %Inventory
 
@@ -13,6 +15,8 @@ signal abandon_requested
 func _ready() -> void:
 	visible = false
 	resume_button.pressed.connect(_toggle)
+	settings_button.pressed.connect(func() -> void: settings.show())
+	settings.closed.connect(settings_button.grab_focus)
 	abandon_button.pressed.connect(func() -> void:
 		get_tree().paused = false
 		visible = false
@@ -21,6 +25,8 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
+		if settings.visible:
+			return
 		if get_tree().paused and not visible:
 			return # another menu (upgrade choice) has the game paused
 		_toggle()

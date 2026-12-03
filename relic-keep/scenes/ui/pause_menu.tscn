@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_s"]
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="2_p"]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="3_set"]
+
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
 layer = 20
@@ -28,16 +30,20 @@ theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="Box"]
 theme_override_font_sizes/font_size = 16
-text = "PAUSED"
+text = "PAUSE_TITLE"
 horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="Box"]
 unique_name_in_owner = true
-text = "Resume"
+text = "PAUSE_RESUME"
+
+[node name="SettingsButton" type="Button" parent="Box"]
+unique_name_in_owner = true
+text = "S_BUTTON"
 
 [node name="AbandonButton" type="Button" parent="Box"]
 unique_name_in_owner = true
-text = "Abandon Run (counts as death)"
+text = "PAUSE_ABANDON"
 
 [node name="Inventory" parent="." instance=ExtResource("2_p")]
 unique_name_in_owner = true
@@ -45,3 +51,7 @@ offset_left = 200.0
 offset_top = 20.0
 offset_right = 620.0
 offset_bottom = 340.0
+
+[node name="Settings" parent="." instance=ExtResource("3_set")]
+unique_name_in_owner = true
+visible = false

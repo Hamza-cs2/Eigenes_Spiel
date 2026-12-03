@@ -1,0 +1,95 @@
+{
+ "sfx": {
+  "jump": {
+   "file": "res://assets/audio/sfx/jump.wav",
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_rand": 0.05
+  },
+  "land": {
+   "file": "res://assets/audio/sfx/land.wav",
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_rand": 0.05
+  },
+  "dash": {
+   "file": "res://assets/audio/sfx/dash.wav",
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_rand": 0.05
+  },
+  "swing": {
+   "file": "res://assets/audio/sfx/swing.wav",
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_rand": 0.1
+  },
+  "heavy_swing": {
+   "file": "res://assets/audio/sfx/heavy_swing.wav",
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_rand": 0.08
+  },
+  "hit": {
+   "file": "res://assets/audio/sfx/hit.wav",
+   "bus": "SFX",
+   "volume_db": -3,
+   "pitch_rand": 0.1
+  },
+  "crit": {
+   "file": "res://assets/audio/sfx/crit.wav",
+   "bus": "SFX",
+   "volume_db": -3,
+   "pitch_rand": 0.03
+  },
+  "hurt": {
+   "file": "res://assets/audio/sfx/hurt.wav",
+   "bus": "SFX",
+   "volume_db": -3,
+   "pitch_rand": 0.05
+  },
+  "enemy_death": {
+   "file": "res://assets/audio/sfx/enemy_death.wav",
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_rand": 0.08
+  },
+  "coin": {
+   "file": "res://assets/audio/sfx/coin.wav",
+   "bus": "SFX",
+   "volume_db": -8,
+   "pitch_rand": 0.03
+  },
+  "key": {
+   "file": "res://assets/audio/sfx/key.wav",
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_rand": 0.0
+  },
+  "pickup": {
+   "file": "res://assets/audio/sfx/pickup.wav",
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_rand": 0.03
+  },
+  "ui_move": {
+   "file": "res://assets/audio/sfx/ui_move.wav",
+   "bus": "UI",
+   "volume_db": -10,
+   "pitch_rand": 0.0
+  },
+  "ui_confirm": {
+   "file": "res://assets/audio/sfx/ui_confirm.wav",
+   "bus": "UI",
+   "volume_db": -8,
+   "pitch_rand": 0.0
+  },
+  "door": {
+   "file": "res://assets/audio/sfx/door.wav",
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_rand": 0.05
+  }
+ },
+ "music": {}
+}

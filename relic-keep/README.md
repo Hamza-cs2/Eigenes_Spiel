@@ -73,9 +73,13 @@ Made for **Godot 4.7.2**. Open `project.godot` and press **F5** (Play Project).
   - **Rare** (blue): +5 damage, +35 max HP, +8% crit, +2% lifesteal, +60% heavy damage
   - **Legendary** (orange): +1 air jump, +10% armor, +20% attack speed
   - Rarer upgrades get a bit more likely on later levels. Upgrades last for the whole run (permadeath clears them).
-  - **Add your own:** one line in `UPGRADE_TYPES` in `scripts/autoload/game_state.gd` (`stat` = a key of `BASE_STATS`, `rarity` 0/1/2). Chances: `UPGRADE_WEIGHTS`.
+  - **Add your own:** drop an `UpgradeData` .tres into `data/upgrades/` (see F4).
 
-## Collision layers
+### F4 - data-driven items
+- Relics = `ItemData` resources (reused as the relic resource) in `data/relics/*.tres`; upgrades = `UpgradeData` (`scripts/items/upgrade_data.gd`: id, upgrade_name, description, rarity, stat, amount, weight) in `data/upgrades/*.tres`.
+- Autoload `ItemDB` (`scripts/autoload/item_db.gd`) scans both folders (handles `.remap` in exports): `relics`, `upgrades`, `relics_of_rarity()`, `random_relic()`, `roll_upgrades()`. `GameState.roll_item` / `roll_upgrade_options` call it.
+- To add content: just add a .tres file. No central list.
+
 
 | # | Name | What's on it |
 |---|---|---|
@@ -237,3 +241,123 @@ Player (CharacterBody2D, player.gd, group "player", Layer 2, Mask 1+7)
   ```
   In the Inspector, pick the **Attacks** (`slash`, `charge`, `slam`, `volley`, `summon`), **Summon Kinds**, **Phase 2 Ratio**, **Attack Pause**, and the projectile/shockwave scenes.
 - **Rebuild the TileSet:** `godot --headless --path . -s res://tools/build_tileset.gd`
+
+## F3 – Damage pipeline
+- `DamageInfo` (`scripts/combat/damage_info.gd`, RefCounted): `amount, is_crit, is_heavy, knockback, source, origin, statuses, element`.
+- `Hitbox.make_info()` builds it (new Hitbox vars `statuses`, `element`). `Hurtbox.hurt(info: DamageInfo)` now emits it.
+- `_on_hurt(info)` in player, `Enemy` (+ subclasses, `_can_interrupt(info)`), defense relic. Tests call `_on_hurt(hitbox.make_info())`.
+
+## C1 – Status effects
+- `StatusData` (`scripts/combat/status_data.gd`, Resource) + `.tres` in `data/statuses/` (burn, poison, bleed, freeze, stun): duration, tick, damage per tick (per stack), max stacks, slow per stack, freeze at N stacks, stuns, tint, `effect_scene`. New status = new `.tres` (+ optional `scenes/effects/status_<id>.tscn`).
+- `DamageInfo.statuses` / `Hitbox.statuses` entries: a `StatusData` (1 stack) or `{"status": StatusData, "stacks": n}`.
+- `StatusComponent` (`scenes/combat/status_component.tscn`, Node2D) is a child of the Player and every enemy scene. `Player._on_hurt` / `Enemy._on_hurt` call `status.apply_all(info.statuses)`. API: `apply(data, stacks)`, `has_status(id)`, `stacks_of(id)`, `speed_multiplier()`, `is_stunned()`, `clear()`. Export `immunities: Array[StringName]` (status ids). Owner must be BossEnemy -> slow/freeze/stun durations x`boss_control_mult` (0.3).
+- DoT goes through `apply_status_damage(amount, tint)` on Player/Enemy (no knockback/crit/lifesteal; small number in status tint). Bleed only ticks while moving. Freeze: -20% speed per stack, frozen (stunned) at 3 stacks.
+- Tint = rgb of the owner node's `modulate` (alpha untouched), so it doesn't fight hit flashes or telegraph glows. Particles: looping `CPUParticles2D` scenes `scenes/effects/status_*.tscn`, child of the component.
+- Test: `tools/tests/test_c1.gd`.
+
+## C2 – MetaState (meta progression + save v2)
+Autoload `MetaState` (`scripts/autoload/meta_state.gd`), saved to `user://meta.json` (pretty JSON, `version` + `migrate()` hook; written to `.tmp` then renamed). On first run the best level is imported from the old `user://save.cfg`.
+- Fields: `shards`, `unlocked`, `perm_upgrades` (id → level), `stats` (runs, deaths, kills, best_level, best_loop, total_coins, play_time), `settings` (volumes, fullscreen, screen_shake, damage_numbers, locale, keybinds), `flags`. Signal `changed`.
+- API: `add_shards(n)`, `spend_shards(n) -> bool`, `is_unlocked(id)`, `unlock(id)`, `get_perm_level(id)`, `set_perm_level`, `set_flag/get_flag`, `set_setting`, `record_run({kills, coins, level, loop, time, died})`, `save()`, `load_data()`.
+- Tests override `save_path` / `legacy_path`.
+- Hook points (not wired yet): `GameState` game over / run end -> `record_run`; boss kill / run end -> `add_shards`; hub/shop -> `spend_shards`, `get_perm_level`; menus -> `settings`; hard-region portal -> flags.
+
+## F2 – Audio
+Autoload `Audio` (`scripts/autoload/audio.gd`, no scene): pool of 12 `AudioStreamPlayer` + 12 `AudioStreamPlayer2D` for SFX, two `AudioStreamPlayer` on bus Music for crossfading.
+- `Audio.sfx("id")` or `Audio.sfx("id", world_pos)` (positional), `Audio.music("id", fade := 1.0)`, `Audio.stop_music(fade)`, `Audio.set_bus_volume(bus, linear)`.
+- Buses (`default_bus_layout.tres`): Master, Music, SFX, UI.
+- Bank `data/audio/sound_bank.json`: `{"sfx": {id: {file, bus, volume_db, pitch_rand}}, "music": {id: {file, volume_db}}}`. Unknown id or missing file = one warning, silence. Add music by dropping a file in `assets/audio/music/` and adding an entry under `"music"`.
+- Placeholders: `python3 tools/gen_placeholder_sfx.py` regenerates the 15 wavs in `assets/audio/sfx/` and rewrites the bank's sfx part (it resets `music` to empty; edit it if you add music). Replace a sound by overwriting the file.
+- Not hooked into gameplay yet (task A1).
+
+## F5 – Text / translations
+- UI text lives in `data/text/<feature>.csv` (columns `keys,en,de`); Godot imports each CSV into `<name>.<lang>.translation` files, registered in `project.godot` `[internationalization]` (fallback `en`). UI is in `data/text/ui.csv`.
+- Edit text: change the cell in the CSV, run `godot --headless --import`.
+- Add a key: new CSV row; in `.tscn` set the Label/Button `text` to the key (auto-translated); in code use `tr("KEY")` (+ `%` / `format()` for numbers). `HUD.show_toast()` runs its text through `tr()`, so it accepts keys or plain strings.
+- Add a language: add a column (e.g. `fr`) to every CSV, re-import, then add `res://data/text/<name>.fr.translation` to `locale/translations` in `project.godot`. Switch with `TranslationServer.set_locale("de")`.
+- New feature CSV: create `data/text/<feature>.csv`, import, append its `.en/.de.translation` paths to `locale/translations`.
+- Not yet translated (other tasks' files): item/relic/upgrade names, run/level toasts, region names.
+
+## U3 – InputPrompt
+
+`scenes/ui/input_prompt.tscn` (`InputPrompt`, `scripts/ui/input_prompt.gd`). Exports: `action`, `text_before`, `text_after`, `glyphs` (Dictionary label -> pow2 Texture2D, future use; text fallback).
+```
+InputPrompt (HBoxContainer, input_prompt.gd)
+├─ InputDevice (Node, input_device.gd)   ← tracks last device (static InputDevice.gamepad), emits device_changed
+├─ Before (Label)
+├─ Glyph (TextureRect, hidden unless glyphs has an entry)
+├─ Key (Label, "[E]")
+└─ After (Label)
+```
+Labels: keyboard = OS key name, mouse = LMB/RMB/MMB, gamepad = A/B/X/Y/LB/RB/Back/Start/D-pad/LS/RS/LT/RT. `InputPrompt.label_for(action, gamepad)` is static. No autoload. Test: `tools/tests/test_u3.gd`.
+
+## C4 – Acts + loop
+- `GameState.advance_level()` replaces `depth += 1`: `depth` stays the global counter; `act` (1..3), `act_level` (1..3), `loop` (0 = first playthrough). Boss when `is_boss_level()` (act_level 3). `start_next_loop()` after the act-3 boss: loop+1, everything kept.
+- `LOOP_HP_MULT` 1.5 / `LOOP_DMG_MULT` 1.3 per loop multiply `enemy_hp_mult()`/`enemy_damage_mult()` (C3 moves them to balance.tres).
+- `scenes/ui/ending_screen.tscn` (Control > Background, Box[Title, LoopLabel, ContinueButton]; signal `continue_pressed`) is shown by Run when the act-3 boss exit is used; Continue builds Act 1.
+- HUD level label appends "Act X" / "Act X · Loop N" (`hud.set_act`). Texts: `data/text/run.csv`.
+- `end_run()` calls `MetaState.record_run(...)`.
+
+## C5 – Weapon data framework
+- `scripts/weapons/attack_data.gd` (`AttackData`: windup/active/recovery, damage_mult, hitbox_size/offset, lunge, knockback, anim, statuses) and `weapon_data.gd` (`WeaponData`: id, weapon_name, type ONE_HANDED/TWO_HANDED/OFF_HAND/RANGED, rarity, icon, sprite, light_combo, heavy, statuses, price, attack_speed_mult, description).
+- **Add a weapon:** create `data/weapons/<id>.tres` (Resource, script `WeaponData`, inline `AttackData` sub-resources; copy `rusty_sword.tres`) + 16x16 icon in `assets/sprites/weapons/`. `ItemDB` auto-loads it: `ItemDB.weapons`, `weapon_by_id(id)`, `random_weapon(rarity, rng)`.
+- `GameState.main_hand` (default rusty_sword, reset on new run, kept on loop), `off_hand` (null); `equip_weapon(w)` (two-handed clears off_hand; off-hand refused while 2H). Player does not use them yet (W1).
+
+## U1 – Settings menu
+- `scenes/ui/settings_menu.tscn` (`SettingsMenu`, Control, process_mode always): `Box/Grid` rows of Label + control (`Master/Music/SFX/UI` HSlider, `Fullscreen`/`VSync`/`DmgNumbers` CheckButton, `Shake` HSlider, `Language` OptionButton), `Box/BackButton`. Signal `closed`. Esc/B closes; focus starts on Master.
+- Stored in `MetaState.settings`: `volumes{Master,Music,SFX,UI}`, `fullscreen`, `vsync`, `screen_shake` (0..1; legacy bool ok), `damage_numbers`, `locale`. F11 (GameState) also saves `fullscreen`.
+- `SettingsMenu.apply_saved()` (called in `main.gd _ready`), `shake_scale()` (used by `Player.shake`), `damage_numbers_enabled()` (used by `GameState.spawn_damage_number`).
+- Instanced as `Settings` child in main menu and pause menu, opened by a `SettingsButton`. Text: `data/text/settings.csv`.
+
+## M3 – NPC + dialog
+
+Scenes: `scenes/npc/npc.tscn` (`Npc`), `scenes/npc/old_keeper.tscn` (example instance), `scenes/ui/dialog_box.tscn` (`DialogBox`).
+```
+Npc (Area2D, npc.gd; layer 6 / mask 2)       exports: npc_name (key), dialog_id, texture; signal dialog_finished(choice_id)
+├─ Sprite2D            (16x32 placeholder assets/sprites/npcs/old_keeper.png)
+├─ CollisionShape2D    (48x32 talk range)
+├─ NameLabel (Label)
+└─ InputPrompt         (action "interact", shown when player near)
+
+DialogBox (CanvasLayer 60, process_mode always, dialog_box.gd)   signal finished(choice_id)
+└─ Panel (PanelContainer) / Margin / VBox: NameLabel, TextLabel (typewriter), Choices (VBox of Buttons), Hint
+```
+E pressed near an NPC -> Npc spawns a DialogBox at root, `open(dialog_id)`, game paused until closed (previous pause state restored). interact / attack / ui_accept: skip typewriter, then next line; after the last line choices appear (or it closes if none). `DialogBox.open_data(dict)` also works from code.
+
+Write a dialog: create `data/text/dialog/<id>.json`:
+```json
+{"lines":[{"speaker":"KEY_NAME","text":"KEY_TEXT"}], "choices":[{"id":"buy","text":"KEY_CHOICE"}]}
+```
+`choices` is optional (empty = closes after last line; finished("") ). All strings are keys in `data/text/dialog.csv` (`keys,en,de`; re-run `godot --headless --import`). New NPC: inherit `npc.tscn`, set `dialog_id`, `npc_name`, `texture`; connect `dialog_finished`. Test: `tools/tests/test_m3.gd`.
+
+## W1 – Player uses weapons
+`player.gd` reads `GameState.main_hand` (falls back to rusty_sword): light combo by `combo_index` from `light_combo`, heavy from `.heavy`. Per attack: windup/active/recovery (divided by attack_speed * weapon `attack_speed_mult`), `damage_mult`, `knockback`, `lunge`, hitbox size/offset (the `Hitbox`/`HeavyHitbox` CollisionShape2D shape is duplicated once in `_ready`, resized at attack start). Weapon + attack `statuses` ids resolve to `data/statuses/<id>.tres` and go into `Hitbox.statuses`. Old `COMBO_*`/`SWING_*`/`HEAVY_*` consts remain as legacy references for tests only. Test: `tools/tests/test_w1.gd`.
+
+## R0 – RegionData
+
+`scripts/level/region_data.gd` (`RegionData`, Resource): id, order, name_key, tint, clear_color, icon, tileset, background_scene, enemy_weights (kind -> weight), hazards, music_id, is_hard, twist_script. 9 files in `data/regions/*.tres` (6 normal + sunken_catacombs, collapsing_mine, cursed_cathedral = `is_hard`, not routed yet - task B1). Loaded by the static `RegionData.load_all()` / `normal_regions()` / `by_id()` (no autoload; adding a region = adding a .tres).
+`Level.regions()` = normal regions; `level.region` = `{name (translated), tint, bg, data}`. Level applies `tint` to room tiles and passes `enemy_weights` to rooms (`RoomTemplate.enemy_weights`; empty = old default mix; brute only from level 2, x3 from level 4). Names: keys `REGION_<ID>` in `data/text/regions.csv`; HUD/map/exit prompts show `tr(name_key)`.
+Room template marker `HazardSpawns` (Node2D of Marker2D, optional, unused): for region hazard tasks. Test: `tools/tests/test_r0.gd`.
+
+## M2 – Hub
+
+`scenes/hub/hub.tscn` (`Hub`, hub.gd), `scenes/hub/portal.tscn` (`Portal`, portal.gd). Flow: main menu Play / game over New run -> hub -> RunPortal (E) -> run.
+```
+Hub (Node2D, hub.gd)   signal run_requested(hard)
+├─ Tiles (TileMapLayer, shared tileset, 40x14)
+├─ PlayerSpawn (Marker2D)
+├─ Player (player.tscn)
+├─ RunPortal / HardPortal (portal.tscn; Area2D layer 6 / mask 2: Sprite, CollisionShape2D, Label, InputPrompt)
+├─ OldKeeper (old_keeper.tscn)
+└─ BlacksmithSpot, CollectorSpot (Marker2D, empty)
+```
+HardPortal is locked (grey + text) unless `MetaState.get_flag("hard_act1_unlocked")`. Text: `data/text/hub.csv`. Test: `tools/tests/test_m2.gd`.
+
+## B8 Elite enemies
+`EliteModifier` (scripts/enemies/elite_modifier.gd, Node child of the enemy, `EliteModifier.make_elite(enemy, affix)`):
+```
+Enemy
+└─ EliteModifier (Node)
+   └─ EliteAura (CPUParticles2D, scenes/effects/elite_aura.tscn, tinted per affix)
+```
+Elite: x2.5 HP, scale 1.25, 3x coins, 25% key. Affixes: `fast` (x1.4 speed), `shielded` (first 3 hits deal 0), `burning` (adds `burn` to enemy hitboxes), `splitting` (2 walkers on death). Chance `0.05 + 0.02*depth + 0.05*loop`, max 1 per room (rolled in `RoomTemplate._spawn_enemies`), never bosses. `GameState.force_elite = true` forces it. `_drop_shards()` is an empty TODO for M1. Test: tools/tests/test_b8.gd.

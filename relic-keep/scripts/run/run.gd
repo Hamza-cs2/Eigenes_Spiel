@@ -5,6 +5,7 @@ extends Node2D
 
 signal run_finished
 
+const ENDING := preload("res://scenes/ui/ending_screen.tscn")
 const LEVEL_SCRIPT := preload("res://scripts/level/level.gd")
 
 @onready var level_holder: Node2D = $LevelHolder
@@ -29,8 +30,8 @@ func _build_next_level() -> void:
 	if level:
 		level_holder.remove_child(level)
 		level.queue_free()
-	GameState.depth += 1
-	var boss_stage := GameState.depth % Level.BOSS_EVERY == 0
+	GameState.advance_level()
+	var boss_stage := GameState.is_boss_level()
 	var with_defense := not boss_stage and GameState.should_spawn_defense()
 	level = LEVEL_SCRIPT.new()
 	level.name = "Level"
@@ -53,6 +54,7 @@ func _build_next_level() -> void:
 	player.teleport(level.player_spawn, level.bounds)
 	var title: String = level.region.name + (" - Boss" if boss_stage else "")
 	hud.set_level(GameState.depth, title)
+	hud.set_act(GameState.act, GameState.loop)
 	if boss_stage:
 		GameState.heal_player(GameState.get_max_hp())
 		hud.show_toast("Level %d - %s. You rest before the fight (healed). A merchant waits ahead." % [GameState.depth, title], 3.5)
@@ -64,7 +66,21 @@ func _go_to_next_level(region_index := -1) -> void:
 	if _transitioning or _over:
 		return
 	_transitioning = true
-	next_region = region_index if region_index >= 0 else (level.region_index + 1) % Level.REGIONS.size()
+	if level.boss_stage and GameState.act == GameState.ACTS:
+		player.input_locked = true
+		await hud.fade_to(1.0, 0.35)
+		var screen := ENDING.instantiate()
+		screen.continue_pressed.connect(func() -> void:
+			screen.queue_free()
+			GameState.start_next_loop()
+			next_region = 0
+			_build_next_level()
+			await hud.fade_to(0.0, 0.35)
+			player.input_locked = false
+			_transitioning = false)
+		add_child(screen)
+		return
+	next_region = region_index if region_index >= 0 else (level.region_index + 1) % Level.regions().size()
 	player.input_locked = true
 	await hud.fade_to(1.0, 0.35)
 	_build_next_level()

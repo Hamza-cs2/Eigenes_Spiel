@@ -1,7 +1,7 @@
 class_name ItemData
 extends Resource
-## One item. Create new items as .tres files in res://resources/items/
-## (right-click folder > New Resource > ItemData) and add them to GameState.ITEM_POOL.
+## One item. Create new items as .tres files in res://data/relics/
+## (right-click folder > New Resource > ItemData) and ItemDB loads them automatically.
 
 enum Rarity { COMMON, RARE, LEGENDARY }
 

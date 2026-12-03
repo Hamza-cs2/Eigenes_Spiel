@@ -19,6 +19,10 @@ var heavy := false
 ## Who owns this hitbox. Used for knockback direction and so you can't hit yourself.
 var source: Node2D = null
 
+## Status ids applied on hit (see DamageInfo.statuses) and damage element.
+var statuses: Array = []
+var element: StringName = &""
+
 var _already_hit := {}
 
 
@@ -48,6 +52,20 @@ func try_hit(hurtbox: Hurtbox) -> bool:
 ## Where the hit "comes from" (for knockback direction).
 func origin() -> Vector2:
 	return source.global_position if is_instance_valid(source) else global_position
+
+
+## Snapshot of this hit for the receiving hurtbox's owner.
+func make_info() -> DamageInfo:
+	var info := DamageInfo.new()
+	info.amount = damage
+	info.is_crit = is_crit
+	info.is_heavy = heavy
+	info.knockback = knockback
+	info.source = source if is_instance_valid(source) else null
+	info.origin = origin()
+	info.statuses = statuses.duplicate()
+	info.element = element
+	return info
 
 
 func notify_hit(hurtbox: Hurtbox) -> void:

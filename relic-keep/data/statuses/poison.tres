@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/status_data.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://scenes/effects/status_poison.tscn" id="2_fx"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"poison"
+display_name = "Poison"
+duration = 4.0
+tick_interval = 0.7
+damage_per_tick = 1
+max_stacks = 5
+slow_factor = 0.0
+freeze_at_stacks = 0
+freeze_duration = 1.5
+stuns = false
+tick_only_when_moving = false
+tint = Color(0.4, 0.9, 0.3, 1)
+effect_scene = ExtResource("2_fx")

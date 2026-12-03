@@ -28,10 +28,10 @@ func _ready() -> void:
 	GameState.items_changed.connect(_on_items_changed)
 	GameState.item_picked_up.connect(func(item: ItemData) -> void:
 		show_toast("%s (%s): %s" % [item.item_name, item.rarity_name(), item.description]))
-	GameState.coins_changed.connect(func(c: int) -> void: coins_label.text = "Coins: %d" % c)
-	GameState.keys_changed.connect(func(k: int) -> void: keys_label.text = "Keys: %d" % k)
-	coins_label.text = "Coins: %d" % GameState.coins
-	keys_label.text = "Keys: %d" % GameState.keys
+	GameState.coins_changed.connect(func(c: int) -> void: coins_label.text = tr("HUD_COINS") % c)
+	GameState.keys_changed.connect(func(k: int) -> void: keys_label.text = tr("HUD_KEYS") % k)
+	coins_label.text = tr("HUD_COINS") % GameState.coins
+	keys_label.text = tr("HUD_KEYS") % GameState.keys
 	boss_panel.visible = false
 	_on_hp_changed(GameState.hp, GameState.get_max_hp())
 	_on_items_changed()
@@ -50,24 +50,24 @@ func _on_items_changed() -> void:
 	var names: Array[String] = []
 	for item in GameState.items:
 		names.append(item.item_name)
-	items_label.text = "Items: " + (", ".join(names) if names.size() > 0 else "none")
+	items_label.text = tr("HUD_ITEMS") % (", ".join(names) if names.size() > 0 else tr("HUD_NONE"))
 
 
 func set_level(level: int, region_name: String) -> void:
-	depth_label.text = "Level %d - %s" % [level, region_name]
+	depth_label.text = tr("HUD_LEVEL") % [level, region_name]
 
 
 func show_defense(relic: DefenseRelic) -> void:
 	defense_panel.visible = true
 	relic_bar.max_value = relic.max_durability
 	relic_bar.value = relic.durability
-	relic_label.text = "Relic: %s" % relic.item.item_name
+	relic_label.text = tr("HUD_RELIC") % relic.item.item_name
 	relic.durability_changed.connect(func(cur: int, _max: int) -> void: relic_bar.value = cur)
-	relic.broken_signal.connect(func() -> void: relic_label.text = "Relic: BROKEN - no reward")
+	relic.broken_signal.connect(func() -> void: relic_label.text = tr("HUD_RELIC_BROKEN"))
 
 
 func set_wave(wave: int, total: int) -> void:
-	wave_label.text = "Wave %d / %d" % [wave, total]
+	wave_label.text = tr("HUD_WAVE") % [wave, total]
 
 
 func hide_defense(delay := 0.0) -> void:
@@ -94,7 +94,7 @@ func hide_boss() -> void:
 
 
 func show_toast(text: String, duration := 2.5) -> void:
-	toast.text = text
+	toast.text = tr(text) # keys translate; plain strings pass through
 	if _toast_tween:
 		_toast_tween.kill()
 	_toast_tween = create_tween()
@@ -107,3 +107,8 @@ func fade_to(alpha: float, time: float) -> Signal:
 	var tw := create_tween()
 	tw.tween_property(fade, "modulate:a", alpha, time)
 	return tw.finished
+
+
+## "Act X · Loop N" appended to the level label (loop only when > 0).
+func set_act(act: int, loop: int) -> void:
+	depth_label.text += "  " + (tr("HUD_ACT_LOOP") % [act, loop] if loop > 0 else tr("HUD_ACT") % act)

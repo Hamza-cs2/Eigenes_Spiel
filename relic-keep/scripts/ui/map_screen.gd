@@ -34,7 +34,7 @@ func _toggle() -> void:
 	visible = not visible
 	get_tree().paused = visible
 	if visible and level:
-		title.text = "%s  -  Level %d" % [level.region.name, level.level_index]
+		title.text = tr("MAP_TITLE_LEVEL") % [level.region.name, level.level_index]
 		view.queue_redraw()
 
 

@@ -26,7 +26,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func open() -> void:
-	title.text = "INVENTORY"
+	title.text = tr("INV_TITLE")
 	panel.refresh()
 	_show()
 
@@ -35,7 +35,7 @@ func open() -> void:
 func open_swap(pickup: ItemPickup) -> void:
 	if visible or get_tree().paused or not is_instance_valid(pickup):
 		return
-	title.text = "RELICS FULL - SWAP"
+	title.text = tr("INV_TITLE_SWAP")
 	panel.show_swap(pickup)
 	_show()
 

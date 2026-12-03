@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/input_prompt.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/input_device.gd" id="2"]
+
+[node name="InputPrompt" type="HBoxContainer"]
+theme_override_constants/separation = 3
+script = ExtResource("1")
+
+[node name="InputDevice" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Before" type="Label" parent="."]
+layout_mode = 2
+
+[node name="Glyph" type="TextureRect" parent="."]
+visible = false
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+custom_minimum_size = Vector2(16, 16)
+
+[node name="Key" type="Label" parent="."]
+layout_mode = 2
+modulate = Color(1, 0.9, 0.5, 1)
+
+[node name="After" type="Label" parent="."]
+layout_mode = 2
