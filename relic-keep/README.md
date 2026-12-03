@@ -237,3 +237,16 @@ Player (CharacterBody2D, player.gd, group "player", Layer 2, Mask 1+7)
   ```
   In the Inspector, pick the **Attacks** (`slash`, `charge`, `slam`, `volley`, `summon`), **Summon Kinds**, **Phase 2 Ratio**, **Attack Pause**, and the projectile/shockwave scenes.
 - **Rebuild the TileSet:** `godot --headless --path . -s res://tools/build_tileset.gd`
+
+## U3 – InputPrompt
+
+`scenes/ui/input_prompt.tscn` (`InputPrompt`, `scripts/ui/input_prompt.gd`). Exports: `action`, `text_before`, `text_after`, `glyphs` (Dictionary label -> pow2 Texture2D, future use; text fallback).
+```
+InputPrompt (HBoxContainer, input_prompt.gd)
+├─ InputDevice (Node, input_device.gd)   ← tracks last device (static InputDevice.gamepad), emits device_changed
+├─ Before (Label)
+├─ Glyph (TextureRect, hidden unless glyphs has an entry)
+├─ Key (Label, "[E]")
+└─ After (Label)
+```
+Labels: keyboard = OS key name, mouse = LMB/RMB/MMB, gamepad = A/B/X/Y/LB/RB/Back/Start/D-pad/LS/RS/LT/RT. `InputPrompt.label_for(action, gamepad)` is static. No autoload. Test: `tools/tests/test_u3.gd`.
