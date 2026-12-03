@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/combat/arrow.tscn" id="6_ar"]
 [ext_resource type="PackedScene" path="res://scenes/combat/shockwave.tscn" id="7_sw"]
 
+[ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
 [sub_resource type="RectangleShape2D" id="Body"]
 size = Vector2(24, 34)
 
@@ -86,3 +87,5 @@ position = Vector2(14.0, -21.0)
 [editable path="Hurtbox"]
 [editable path="AttackPivot/Hitbox"]
 [editable path="BodyHitbox"]
+
+[node name="StatusComponent" parent="." instance=ExtResource("99_status")]

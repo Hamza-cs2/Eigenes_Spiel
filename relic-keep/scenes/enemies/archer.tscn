@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
 [ext_resource type="PackedScene" path="res://scenes/combat/arrow.tscn" id="5_ar"]
 
+[ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
 [sub_resource type="RectangleShape2D" id="Body"]
 size = Vector2(10, 18)
 
@@ -46,3 +47,5 @@ shape = SubResource("Hurt")
 position = Vector2(8, -12)
 
 [editable path="Hurtbox"]
+
+[node name="StatusComponent" parent="." instance=ExtResource("99_status")]

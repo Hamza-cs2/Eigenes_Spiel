@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StatusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/status_data.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://scenes/effects/status_freeze.tscn" id="2_fx"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"freeze"
+display_name = "Freeze"
+duration = 4.0
+tick_interval = 0
+damage_per_tick = 0
+max_stacks = 3
+slow_factor = 0.2
+freeze_at_stacks = 3
+freeze_duration = 1.5
+stuns = false
+tick_only_when_moving = false
+tint = Color(0.5, 0.85, 1.0, 1)
+effect_scene = ExtResource("2_fx")

@@ -247,6 +247,14 @@ Player (CharacterBody2D, player.gd, group "player", Layer 2, Mask 1+7)
 - `Hitbox.make_info()` builds it (new Hitbox vars `statuses`, `element`). `Hurtbox.hurt(info: DamageInfo)` now emits it.
 - `_on_hurt(info)` in player, `Enemy` (+ subclasses, `_can_interrupt(info)`), defense relic. Tests call `_on_hurt(hitbox.make_info())`.
 
+## C1 – Status effects
+- `StatusData` (`scripts/combat/status_data.gd`, Resource) + `.tres` in `data/statuses/` (burn, poison, bleed, freeze, stun): duration, tick, damage per tick (per stack), max stacks, slow per stack, freeze at N stacks, stuns, tint, `effect_scene`. New status = new `.tres` (+ optional `scenes/effects/status_<id>.tscn`).
+- `DamageInfo.statuses` / `Hitbox.statuses` entries: a `StatusData` (1 stack) or `{"status": StatusData, "stacks": n}`.
+- `StatusComponent` (`scenes/combat/status_component.tscn`, Node2D) is a child of the Player and every enemy scene. `Player._on_hurt` / `Enemy._on_hurt` call `status.apply_all(info.statuses)`. API: `apply(data, stacks)`, `has_status(id)`, `stacks_of(id)`, `speed_multiplier()`, `is_stunned()`, `clear()`. Export `immunities: Array[StringName]` (status ids). Owner must be BossEnemy -> slow/freeze/stun durations x`boss_control_mult` (0.3).
+- DoT goes through `apply_status_damage(amount, tint)` on Player/Enemy (no knockback/crit/lifesteal; small number in status tint). Bleed only ticks while moving. Freeze: -20% speed per stack, frozen (stunned) at 3 stacks.
+- Tint = rgb of the owner node's `modulate` (alpha untouched), so it doesn't fight hit flashes or telegraph glows. Particles: looping `CPUParticles2D` scenes `scenes/effects/status_*.tscn`, child of the component.
+- Test: `tools/tests/test_c1.gd`.
+
 ## C2 – MetaState (meta progression + save v2)
 Autoload `MetaState` (`scripts/autoload/meta_state.gd`), saved to `user://meta.json` (pretty JSON, `version` + `migrate()` hook; written to `.tmp` then renamed). On first run the best level is imported from the old `user://save.cfg`.
 - Fields: `shards`, `unlocked`, `perm_upgrades` (id → level), `stats` (runs, deaths, kills, best_level, best_loop, total_coins, play_time), `settings` (volumes, fullscreen, screen_shake, damage_numbers, locale, keybinds), `flags`. Signal `changed`.
