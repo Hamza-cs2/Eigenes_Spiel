@@ -26,7 +26,9 @@ func _populate_extra() -> void:
 	if boss_scene == null:
 		push_warning("BossArena '%s' has no boss_scene." % name)
 		return
-	boss = boss_scene.instantiate()
+	var route_boss: String = RouteData.get_default().act_route(GameState.act).boss_scene if RouteData.get_default() else ""
+	var scene: PackedScene = load(route_boss) if room_type == RoomType.BOSS and route_boss != "" else boss_scene
+	boss = scene.instantiate()
 	var mult := 1.0 if room_type == RoomType.MINIBOSS else 1.0
 	boss.setup(GameState.enemy_hp_mult() * mult, GameState.enemy_damage_mult())
 	var marker := get_node_or_null("BossSpawn") as Marker2D

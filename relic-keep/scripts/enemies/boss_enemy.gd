@@ -92,11 +92,17 @@ func _ai(delta: float) -> void:
 		options.append("volley")
 	if phase == 2 and "summon" in attacks and not summon_kinds.is_empty() and _summons_alive() < max_summons:
 		options.append("summon")
+	options.append_array(_extra_options(dist))
 	if options.is_empty():
 		velocity.x = facing * move_speed
 		return
 	var choice: String = options[randi() % options.size()]
 	call("_attack_" + choice)
+
+
+## Override in subclasses: extra attack names (calls _attack_<name>) available this turn.
+func _extra_options(_dist: float) -> Array[String]:
+	return []
 
 
 func _enter_phase2() -> void:
