@@ -282,3 +282,9 @@ InputPrompt (HBoxContainer, input_prompt.gd)
 └─ After (Label)
 ```
 Labels: keyboard = OS key name, mouse = LMB/RMB/MMB, gamepad = A/B/X/Y/LB/RB/Back/Start/D-pad/LS/RS/LT/RT. `InputPrompt.label_for(action, gamepad)` is static. No autoload. Test: `tools/tests/test_u3.gd`.
+
+## U1 – Settings menu
+- `scenes/ui/settings_menu.tscn` (`SettingsMenu`, Control, process_mode always): `Box/Grid` rows of Label + control (`Master/Music/SFX/UI` HSlider, `Fullscreen`/`VSync`/`DmgNumbers` CheckButton, `Shake` HSlider, `Language` OptionButton), `Box/BackButton`. Signal `closed`. Esc/B closes; focus starts on Master.
+- Stored in `MetaState.settings`: `volumes{Master,Music,SFX,UI}`, `fullscreen`, `vsync`, `screen_shake` (0..1; legacy bool ok), `damage_numbers`, `locale`. F11 (GameState) also saves `fullscreen`.
+- `SettingsMenu.apply_saved()` (called in `main.gd _ready`), `shake_scale()` (used by `Player.shake`), `damage_numbers_enabled()` (used by `GameState.spawn_damage_number`).
+- Instanced as `Settings` child in main menu and pause menu, opened by a `SettingsButton`. Text: `data/text/settings.csv`.

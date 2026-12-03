@@ -1,0 +1,127 @@
+class_name SettingsMenu
+extends Control
+## Settings screen (works while paused). Applies immediately, saves to MetaState.settings.
+## Keys: volumes{Master,Music,SFX,UI} (0..1), fullscreen, vsync, screen_shake (0..1), damage_numbers, locale.
+
+signal closed
+
+const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX", &"UI"]
+const LOCALES: Array[String] = ["en", "de"]
+const LOCALE_NAMES: Array[String] = ["English", "Deutsch"]
+
+@onready var sliders: Dictionary = {
+	&"Master": %Master, &"Music": %Music, &"SFX": %SFX, &"UI": %UI}
+@onready var fullscreen_check: CheckButton = %Fullscreen
+@onready var vsync_check: CheckButton = %VSync
+@onready var shake_slider: HSlider = %Shake
+@onready var dmg_check: CheckButton = %DmgNumbers
+@onready var language_option: OptionButton = %Language
+@onready var back_button: Button = %BackButton
+
+var _loading := false
+
+
+## Applies everything saved in MetaState (call once on game start).
+static func apply_saved() -> void:
+	var s: Dictionary = MetaState.settings
+	var vols: Dictionary = s.get("volumes", {})
+	for b in BUSES:
+		Audio.set_bus_volume(b, float(vols.get(String(b), 1.0)))
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if s.get("fullscreen", false) \
+			else DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if s.get("vsync", true) \
+			else DisplayServer.VSYNC_DISABLED)
+	var loc: String = str(s.get("locale", ""))
+	if loc != "":
+		TranslationServer.set_locale(loc)
+
+
+## 0..1 multiplier for camera shake (legacy bool values are accepted).
+static func shake_scale() -> float:
+	var v: Variant = MetaState.settings.get("screen_shake", 1.0)
+	if v is bool:
+		return 1.0 if v else 0.0
+	return clampf(float(v), 0.0, 1.0)
+
+
+static func damage_numbers_enabled() -> bool:
+	return bool(MetaState.settings.get("damage_numbers", true))
+
+
+func _ready() -> void:
+	for l in LOCALE_NAMES:
+		language_option.add_item(l)
+	for b in BUSES:
+		sliders[b].value_changed.connect(_on_volume.bind(b))
+	fullscreen_check.toggled.connect(func(on: bool) -> void:
+		if not _loading:
+			MetaState.set_setting("fullscreen", on)
+			_apply_window())
+	vsync_check.toggled.connect(func(on: bool) -> void:
+		if not _loading:
+			MetaState.set_setting("vsync", on)
+			apply_saved())
+	shake_slider.value_changed.connect(func(v: float) -> void:
+		if not _loading:
+			MetaState.set_setting("screen_shake", v))
+	dmg_check.toggled.connect(func(on: bool) -> void:
+		if not _loading:
+			MetaState.set_setting("damage_numbers", on))
+	language_option.item_selected.connect(_on_language)
+	back_button.pressed.connect(close)
+	visibility_changed.connect(func() -> void:
+		if visible:
+			open())
+	open()
+
+
+## Refreshes controls from MetaState and focuses the first one.
+func open() -> void:
+	_loading = true
+	var vols: Dictionary = MetaState.settings.get("volumes", {})
+	for b in BUSES:
+		sliders[b].value = float(vols.get(String(b), 1.0))
+	fullscreen_check.button_pressed = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	vsync_check.button_pressed = bool(MetaState.settings.get("vsync", true))
+	shake_slider.value = shake_scale()
+	dmg_check.button_pressed = damage_numbers_enabled()
+	var loc := TranslationServer.get_locale().substr(0, 2)
+	language_option.select(maxi(LOCALES.find(loc), 0))
+	_loading = false
+	if is_inside_tree() and visible:
+		sliders[&"Master"].grab_focus()
+
+
+func close() -> void:
+	visible = false
+	closed.emit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause")):
+		close()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("toggle_fullscreen") and visible:
+		# GameState toggles the window on F11; mirror it after it ran.
+		get_tree().process_frame.connect(open, CONNECT_ONE_SHOT)
+
+
+func _on_volume(v: float, bus: StringName) -> void:
+	if _loading:
+		return
+	Audio.set_bus_volume(bus, v)
+	var vols: Dictionary = MetaState.settings.get("volumes", {}).duplicate()
+	vols[String(bus)] = v
+	MetaState.set_setting("volumes", vols)
+
+
+func _on_language(i: int) -> void:
+	if _loading:
+		return
+	TranslationServer.set_locale(LOCALES[i])
+	MetaState.set_setting("locale", LOCALES[i])
+
+
+func _apply_window() -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if MetaState.settings.get("fullscreen", false) \
+			else DisplayServer.WINDOW_MODE_WINDOWED)

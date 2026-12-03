@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_s"]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="2_set"]
+
 [node name="MainMenu" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -47,6 +49,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "MENU_START"
 
+[node name="SettingsButton" type="Button" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "S_BUTTON"
+
 [node name="QuitButton" type="Button" parent="Box"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -57,3 +64,8 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 horizontal_alignment = 1
+
+[node name="Settings" parent="." instance=ExtResource("2_set")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

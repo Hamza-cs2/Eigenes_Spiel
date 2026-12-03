@@ -3,12 +3,16 @@ extends Control
 signal start_pressed
 
 @onready var start_button: Button = %StartButton
+@onready var settings_button: Button = %SettingsButton
+@onready var settings: SettingsMenu = %Settings
 @onready var quit_button: Button = %QuitButton
 @onready var best_label: Label = %BestLabel
 
 
 func _ready() -> void:
 	start_button.pressed.connect(start_pressed.emit)
+	settings_button.pressed.connect(func() -> void: settings.show())
+	settings.closed.connect(settings_button.grab_focus)
 	quit_button.pressed.connect(get_tree().quit)
 	best_label.text = tr("MENU_BEST") % [GameState.best_depth, GameState.runs_played]
 	start_button.grab_focus()
