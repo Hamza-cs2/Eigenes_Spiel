@@ -437,3 +437,12 @@ Shield (Node2D, scripts/weapons/shield.gd, extends OffHand)
 └─ ReflectArea (Area2D, mask 5 EnemyAttack) ── CollisionShape2D 16x28 + Sprite2D (shield.png 16x16)
 ```
 `scenes/weapons/shield.tscn` is shared by `data/weapons/wooden_shield.tres` (COMMON) and `iron_shield.tres` (RARE: uses the `rare_*` exports). Hold `offhand` = frontal damage x`front_mult` (0.3), player speed x`held_speed_mult` (0.6, via new `OffHand.speed_mult()` read in player.gd). First `parry_window` (0.15 s): frontal hit negated (Player._on_hurt returns when amount <= 0), attacker `stun_time` = `stun_seconds` (1.5), `Player.next_hit_crit` set (consumed by `_roll_crit()`), enemy Projectiles in ReflectArea flip to layer 4 and fly back (x`reflect_damage_mult`). Flash: `scenes/effects/parry_flash.tscn`. Test: tools/tests/test_w3.gd.
+
+## W4 – Parry dagger (off-hand)
+```
+ParryDagger (Node2D, scripts/weapons/parry_dagger.gd, extends OffHand)
+└─ Pivot (Node2D, scale.x = facing)
+   ├─ RiposteHitbox (Hitbox, layer 4)
+   └─ StabHitbox (Hitbox, layer 4)
+```
+`data/weapons/parry_dagger.tres` (RARE). Tap `offhand`: 0.25 s parry window; a hit in it is negated (amount 0, Player._on_hurt returns early), attacker gets stun 1 s, player i-frames 0.4 s, riposte hitbox (x3 damage stat, crit) + `scenes/effects/riposte_flash.tscn`. No hit: stab (0.6x) at the window's end. Cooldown 0.6 s. All numbers `@export` on the scene root. Test: tools/tests/test_w4.gd.
