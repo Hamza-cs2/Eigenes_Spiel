@@ -72,6 +72,10 @@ theme_override_font_sizes/font_size = 8
 text = "HUD_ITEMS_INIT"
 autowrap_mode = 3
 
+[node name="Widgets" type="HBoxContainer" parent="TopLeft"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
 [node name="DefensePanel" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 anchors_preset = 5
