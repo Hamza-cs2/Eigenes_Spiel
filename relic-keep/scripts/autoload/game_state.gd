@@ -25,24 +25,6 @@ const BASE_STATS := {
 	"heavy_damage": 1.0, # multiplier for the heavy attack (right mouse)
 }
 
-const ITEM_POOL: Array[ItemData] = [
-	preload("res://resources/items/iron_ring.tres"),
-	preload("res://resources/items/swift_boots.tres"),
-	preload("res://resources/items/heart_charm.tres"),
-	preload("res://resources/items/whetstone.tres"),
-	preload("res://resources/items/light_gloves.tres"),
-	preload("res://resources/items/leather_vest.tres"),
-	preload("res://resources/items/feather_cape.tres"),
-	preload("res://resources/items/vampire_fang.tres"),
-	preload("res://resources/items/storm_sigil.tres"),
-	preload("res://resources/items/berserker_brand.tres"),
-	preload("res://resources/items/keepers_crown.tres"),
-	preload("res://resources/items/blade_of_ages.tres"),
-	preload("res://resources/items/hourglass_heart.tres"),
-	preload("res://resources/items/wings_of_dawn.tres"),
-	preload("res://resources/items/bloodstone.tres"),
-]
-
 var run_active := false
 ## Current level (region) number, starts at 1.
 var depth := 0
@@ -241,55 +223,13 @@ func swap_backpack(index: int) -> void:
 	hp_changed.emit(hp, get_max_hp())
 
 
-## Scroll upgrades. "rarity" uses ItemData.Rarity (0 common, 1 rare, 2 legendary): rarer ones are
-## stronger and show up less often (see UPGRADE_WEIGHTS / roll_upgrade_options).
-## To add one: add a line here. "stat" must be a key of BASE_STATS.
-const UPGRADE_TYPES := [
-	{"stat": "max_hp", "amount": 15.0, "text": "+15 max HP", "rarity": 0},
-	{"stat": "damage", "amount": 2.0, "text": "+2 damage", "rarity": 0},
-	{"stat": "attack_speed", "amount": 0.06, "text": "+6% attack speed", "rarity": 0},
-	{"stat": "crit_chance", "amount": 0.03, "text": "+3% crit chance", "rarity": 0},
-	{"stat": "armor", "amount": 0.03, "text": "+3% armor", "rarity": 0},
-	{"stat": "move_speed", "amount": 0.05, "text": "+5% move speed", "rarity": 0},
-	{"stat": "dash_cooldown", "amount": -0.08, "text": "-8% dash cooldown", "rarity": 0},
-	{"stat": "heavy_damage", "amount": 0.25, "text": "+25% heavy attack damage", "rarity": 0},
-	{"stat": "damage", "amount": 5.0, "text": "+5 damage", "rarity": 1},
-	{"stat": "max_hp", "amount": 35.0, "text": "+35 max HP", "rarity": 1},
-	{"stat": "crit_chance", "amount": 0.08, "text": "+8% crit chance", "rarity": 1},
-	{"stat": "lifesteal", "amount": 0.02, "text": "+2% lifesteal", "rarity": 1},
-	{"stat": "heavy_damage", "amount": 0.6, "text": "+60% heavy attack damage", "rarity": 1},
-	{"stat": "extra_jumps", "amount": 1.0, "text": "+1 air jump", "rarity": 2},
-	{"stat": "armor", "amount": 0.1, "text": "+10% armor", "rarity": 2},
-	{"stat": "attack_speed", "amount": 0.2, "text": "+20% attack speed", "rarity": 2},
-]
-## Base chance weight per rarity. Rare and legendary get a bit more likely each level.
-const UPGRADE_WEIGHTS := [10.0, 3.0, 0.8]
 ## Selling a relic gives this share of its shop price.
 const SELL_SHARE := 0.4
 
 
 ## `count` DIFFERENT random upgrades, weighted by rarity (for the scroll choice menu).
-func roll_upgrade_options(count: int) -> Array:
-	var pool: Array = UPGRADE_TYPES.duplicate()
-	var out := []
-	var lvl := maxi(depth - 1, 0)
-	while out.size() < count and not pool.is_empty():
-		var weights: Array[float] = []
-		var total := 0.0
-		for up in pool:
-			var w: float = UPGRADE_WEIGHTS[up.rarity] * (1.0 + 0.25 * lvl * up.rarity)
-			weights.append(w)
-			total += w
-		var roll := rng.randf() * total
-		var pick := pool.size() - 1
-		for i in pool.size():
-			roll -= weights[i]
-			if roll <= 0.0:
-				pick = i
-				break
-		out.append(pool[pick])
-		pool.remove_at(pick)
-	return out
+func roll_upgrade_options(count: int) -> Array[UpgradeData]:
+	return ItemDB.roll_upgrades(count, maxi(depth - 1, 0), rng)
 
 
 ## Readable text for an upgrade total, e.g. "Crit Chance +11%" or "Damage +7".
@@ -300,7 +240,7 @@ static func format_stat(stat: String, value: float) -> String:
 
 
 ## Scroll of power: permanent for this run.
-func add_upgrade(upgrade: Dictionary) -> void:
+func add_upgrade(upgrade: UpgradeData) -> void:
 	upgrades[upgrade.stat] = float(upgrades.get(upgrade.stat, 0.0)) + upgrade.amount
 	upgrade_count += 1
 	if upgrade.stat == "max_hp":
@@ -311,8 +251,7 @@ func add_upgrade(upgrade: Dictionary) -> void:
 
 
 func roll_item(rarity: ItemData.Rarity) -> ItemData:
-	var options := ITEM_POOL.filter(func(i: ItemData) -> bool: return i.rarity == rarity)
-	return options[rng.randi_range(0, options.size() - 1)]
+	return ItemDB.random_relic(rarity, rng)
 
 
 ## Normal room reward: mostly common, rare gets more likely on later levels.
