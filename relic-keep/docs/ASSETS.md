@@ -17,7 +17,7 @@ godot --headless --path . res://tools/make_placeholder.tscn -- --out=res://asset
 Or from GDScript: `PlaceholderMaker.make_png(path, w, h, color, label)` / `PlaceholderMaker.make_sheet(path, frame_w, frame_h, frames, color, label)`. Non-pow2 sizes are refused (error, no file). Run `godot --headless --import` afterwards.
 
 ## Existing PNGs
-Existing small sprites were padded to the next pow2 with transparent pixels, anchored top-left (art not moved inside the image, so centered Sprite2Ds shift by half the padding).
+Existing small sprites were padded to the next pow2 with transparent pixels, **centered** (so centered Sprite2Ds keep their position; odd paddings shift by 0.5 px: arrow, coin, key).
 
 | Path | Size | Note |
 |---|---|---|
