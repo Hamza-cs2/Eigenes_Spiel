@@ -515,18 +515,18 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 
 # ---------------------------------------------------------------- getting hurt
 
-func _on_hurt(hb: Hitbox) -> void:
+func _on_hurt(info: DamageInfo) -> void:
 	if dead:
 		return
 	var armor := GameState.get_stat("armor")
-	var dmg := maxi(1, roundi(hb.damage * (1.0 - armor)))
+	var dmg := maxi(1, roundi(info.amount * (1.0 - armor)))
 	GameState.damage_player(dmg)
 	GameState.spawn_damage_number(global_position + Vector2(0, -24), dmg, Color(1, 0.3, 0.3))
 	Effects.spawn(Effects.PLAYER_HURT, global_position + Vector2(0, -10))
-	var dir := signf(global_position.x - hb.origin().x)
+	var dir := signf(global_position.x - info.origin.x)
 	if dir == 0.0:
 		dir = 1.0
-	velocity = Vector2(dir * maxf(hb.knockback, 120.0), -140.0)
+	velocity = Vector2(dir * maxf(info.knockback, 120.0), -140.0)
 	knockback_time = KNOCKBACK_TIME
 	invincible_timer.start(HURT_INVINCIBILITY)
 	shake(5.0)

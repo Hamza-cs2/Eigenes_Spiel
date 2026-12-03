@@ -56,10 +56,10 @@ func _process(delta: float) -> void:
 		activated.emit()
 
 
-func _on_hurt(hb: Hitbox) -> void:
+func _on_hurt(info: DamageInfo) -> void:
 	if broken:
 		return
-	var dmg := maxi(1, roundi(hb.damage * damage_taken_mult))
+	var dmg := maxi(1, roundi(info.amount * damage_taken_mult))
 	durability = maxi(durability - dmg, 0)
 	GameState.spawn_damage_number(global_position + Vector2(0, -40), dmg, Color(0.5, 0.9, 1))
 	crystal.self_modulate = Color(3, 3, 3)

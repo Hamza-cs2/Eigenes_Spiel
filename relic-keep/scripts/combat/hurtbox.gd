@@ -3,7 +3,7 @@ extends Area2D
 ## Receives hits. Layer stays empty; Mask = the attack layer that should hurt it
 ## (Player: 5 EnemyAttack, Enemies: 4 PlayerAttack, Relic: 5 EnemyAttack).
 
-signal hurt(hitbox: Hitbox)
+signal hurt(info: DamageInfo)
 
 ## How long the SAME hitbox has to wait before it can hit this hurtbox again (contact damage).
 @export var rehit_delay := 0.5
@@ -32,7 +32,7 @@ func _physics_process(delta: float) -> void:
 		if _cooldowns.has(id) or not hb.try_hit(self):
 			continue
 		_cooldowns[id] = rehit_delay
-		hurt.emit(hb)
+		hurt.emit(hb.make_info())
 		hb.notify_hit(self)
 		if invincible:
 			return

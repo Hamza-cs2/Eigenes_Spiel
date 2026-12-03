@@ -116,7 +116,7 @@ func _interrupt() -> void:
 
 
 ## Override: may this hit interrupt the current attack? (archer: only heavy hits cancel its shot)
-func _can_interrupt(_hb: Hitbox) -> bool:
+func _can_interrupt(_info: DamageInfo) -> bool:
 	return true
 
 
@@ -187,25 +187,25 @@ func has_floor_ahead(distance := 10.0) -> bool:
 
 # ---------------------------------------------------------------- damage
 
-func _on_hurt(hb: Hitbox) -> void:
+func _on_hurt(info: DamageInfo) -> void:
 	if dead:
 		return
 	aggroed = true
-	hp -= hb.damage
+	hp -= info.amount
 	GameState.spawn_damage_number(global_position + Vector2(0, health_bar_offset),
-			hb.damage, Color(1, 0.85, 0.2) if hb.is_crit else Color.WHITE)
+			info.amount, Color(1, 0.85, 0.2) if info.is_crit else Color.WHITE)
 	sprite.modulate = Color(4, 4, 4)
 	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.15)
-	Effects.hit(hurtbox.global_position + Vector2(0, -10 if uses_gravity else 0), hb.origin(), hb.heavy or hb.is_crit)
-	var dir := signf(global_position.x - hb.origin().x)
+	Effects.hit(hurtbox.global_position + Vector2(0, -10 if uses_gravity else 0), info.origin, info.is_heavy or info.is_crit)
+	var dir := signf(global_position.x - info.origin.x)
 	var push := 1.0 - knockback_resist
-	velocity.x = dir * hb.knockback * push
+	velocity.x = dir * info.knockback * push
 	if uses_gravity:
 		velocity.y = -60.0 * push
-	if interruptible and _can_interrupt(hb):
+	if interruptible and _can_interrupt(info):
 		stun_time = 0.25 * push
 		_interrupt()
-	elif hb.heavy and heavy_staggers:
+	elif info.is_heavy and heavy_staggers:
 		stun_time = 0.35
 		_interrupt()
 	queue_redraw()

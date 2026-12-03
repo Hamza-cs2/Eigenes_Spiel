@@ -59,8 +59,8 @@ func _shoot() -> void:
 	get_parent().add_child(arrow)
 
 
-func _can_interrupt(hb: Hitbox) -> bool:
-	return not shooting or hb.heavy
+func _can_interrupt(info: DamageInfo) -> bool:
+	return not shooting or info.is_heavy
 
 
 func _interrupt() -> void:

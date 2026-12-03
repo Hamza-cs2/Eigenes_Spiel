@@ -491,7 +491,7 @@ func _play_test() -> void:
 	var light := Hitbox.new()
 	light.damage = 1
 	light.source = player
-	archer._on_hurt(light)
+	archer._on_hurt(light.make_info())
 	check(archer.shooting, "a normal hit doesn't cancel the archer's shot")
 	var arrows_seen := [false]
 	for i in 40:
@@ -502,7 +502,7 @@ func _play_test() -> void:
 	archer.attack_timer = 0.0
 	await wait(0.1)
 	light.heavy = true
-	archer._on_hurt(light)
+	archer._on_hurt(light.make_info())
 	check(not archer.shooting, "a heavy hit cancels the archer's shot")
 	light.free()
 	archer._die()
@@ -929,7 +929,7 @@ func _play_test() -> void:
 	player.invincible_timer.stop()
 	player.is_dashing = false
 	player.is_slamming = false
-	player._on_hurt(hb)
+	player._on_hurt(hb.make_info())
 	hb.free()
 	check(player.dead, "player died")
 	await wait(2.5)

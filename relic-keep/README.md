@@ -237,3 +237,8 @@ Player (CharacterBody2D, player.gd, group "player", Layer 2, Mask 1+7)
   ```
   In the Inspector, pick the **Attacks** (`slash`, `charge`, `slam`, `volley`, `summon`), **Summon Kinds**, **Phase 2 Ratio**, **Attack Pause**, and the projectile/shockwave scenes.
 - **Rebuild the TileSet:** `godot --headless --path . -s res://tools/build_tileset.gd`
+
+## F3 – Damage pipeline
+- `DamageInfo` (`scripts/combat/damage_info.gd`, RefCounted): `amount, is_crit, is_heavy, knockback, source, origin, statuses, element`.
+- `Hitbox.make_info()` builds it (new Hitbox vars `statuses`, `element`). `Hurtbox.hurt(info: DamageInfo)` now emits it.
+- `_on_hurt(info)` in player, `Enemy` (+ subclasses, `_can_interrupt(info)`), defense relic. Tests call `_on_hurt(hitbox.make_info())`.
