@@ -1,0 +1,34 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/parry_dagger.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://scenes/combat/hitbox.tscn" id="2_hb"]
+[ext_resource type="PackedScene" path="res://scenes/effects/riposte_flash.tscn" id="3_fx"]
+
+[sub_resource type="RectangleShape2D" id="Rip"]
+size = Vector2(26, 18)
+
+[sub_resource type="RectangleShape2D" id="Stab"]
+size = Vector2(16, 6)
+
+[node name="ParryDagger" type="Node2D"]
+script = ExtResource("1_s")
+riposte_fx = ExtResource("3_fx")
+
+[node name="Pivot" type="Node2D" parent="."]
+editor_description = "Flipped by facing (scale.x). Never scale the hitboxes' bodies directly."
+
+[node name="RiposteHitbox" parent="Pivot" instance=ExtResource("2_hb")]
+collision_layer = 8
+knockback = 160.0
+
+[node name="CollisionShape2D" parent="Pivot/RiposteHitbox" index="0"]
+position = Vector2(18, -10)
+shape = SubResource("Rip")
+
+[node name="StabHitbox" parent="Pivot" instance=ExtResource("2_hb")]
+collision_layer = 8
+knockback = 60.0
+
+[node name="CollisionShape2D" parent="Pivot/StabHitbox" index="0"]
+position = Vector2(14, -10)
+shape = SubResource("Stab")

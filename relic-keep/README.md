@@ -407,3 +407,12 @@ Input `offhand` = F / gamepad LT. `OffHand` virtuals: `on_press/on_release/on_ho
 
 ## B1 – Act route
 `RouteData` (`scripts/level/route_data.gd`, `data/run/route.tres`) holds one `ActRoute` per act: `first_region`, `normal_pool`, `hard_region`, `boss_scene` (placeholder Keeper). `GameState`: `region_id`, `next_region_id`, `visited_regions` (cleared each act), `hard_taken`, `region_hard`; `enter_region(id)`; `start_new_run(hard)`. Level exits offer 2 unvisited pool regions (`RouteData.exit_options`); the boss exit offers the next act's 2 options plus its hard region (skull door, prompt `"[E] ☠ " + ROUTE_HARD`, `data/text/route.csv`). Taking a hard region makes it the act's only normal level (`advance_level` skips to the boss). Hard regions scale `Balance.hard_region_scaling_levels` deeper. Hub HardPortal -> `start_run(true)` -> Sunken Catacombs when MetaState flag `hard_act1_unlocked` (set on reaching the Act 1 boss). Level: `region_id`, `exit_options`, signal `route_exit_entered(id)`; BossArena: `exit_doors` (3 `ExitDoor`s spaced 28 px around `LevelExit`). Hard-region twists are not built yet.
+
+## W4 – Parry dagger (off-hand)
+```
+ParryDagger (Node2D, scripts/weapons/parry_dagger.gd, extends OffHand)
+└─ Pivot (Node2D, scale.x = facing)
+   ├─ RiposteHitbox (Hitbox, layer 4)
+   └─ StabHitbox (Hitbox, layer 4)
+```
+`data/weapons/parry_dagger.tres` (RARE). Tap `offhand`: 0.25 s parry window; a hit in it is negated (amount 0, Player._on_hurt returns early), attacker gets stun 1 s, player i-frames 0.4 s, riposte hitbox (x3 damage stat, crit) + `scenes/effects/riposte_flash.tscn`. No hit: stab (0.6x) at the window's end. Cooldown 0.6 s. All numbers `@export` on the scene root. Test: tools/tests/test_w4.gd.
