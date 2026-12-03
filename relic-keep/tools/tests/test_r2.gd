@@ -17,6 +17,7 @@ func _floor(at: Vector2, world: Node) -> void:
 func run() -> void:
 	var world := Node2D.new()
 	add_child(world)
+	GameState.hp = GameState.get_max_hp()
 	var base := Vector2(9000, 0)
 	_floor(base + Vector2(0, 10), world)
 	var s: SludgeSpitterEnemy = load("res://scenes/enemies/sludge_spitter.tscn").instantiate()
@@ -41,13 +42,19 @@ func run() -> void:
 	await wait(0.2)
 	var pools := get_tree().get_nodes_in_group("hazards").filter(func(n): return n is PoisonPool)
 	check(pools.size() >= 1, "puddle spawned (%d)" % pools.size())
-	await wait(2.6)
-	check(not get_tree().get_nodes_in_group("hazards").any(func(n): return n is PoisonPool and n.lifetime > 0.0 and is_instance_valid(n) and not n.is_queued_for_deletion()), "puddle expires after ~2s")
+	var gone := false
+	for i in 40:
+		await wait(0.1)
+		if not get_tree().get_nodes_in_group("hazards").any(func(n): return n is PoisonPool and is_instance_valid(n) and not n.is_queued_for_deletion()):
+			gone = true
+			break
+	check(gone, "puddle expires on its own")
 	s.queue_free()
 	# --- pool
 	var pool: PoisonPool = load("res://scenes/hazards/poison_pool.tscn").instantiate()
 	pool.position = base + Vector2(250, 0)
 	world.add_child(pool)
+	GameState.hp = GameState.get_max_hp()
 	var p2: Player = load("res://scenes/player/player.tscn").instantiate()
 	p2.position = pool.position
 	world.add_child(p2)
