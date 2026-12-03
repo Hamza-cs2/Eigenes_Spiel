@@ -21,6 +21,8 @@ ItemDB="*res://scripts/autoload/item_db.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 MetaState="*res://scripts/autoload/meta_state.gd"
 
+Audio="*res://scripts/autoload/audio.gd"
+
 [display]
 
 window/size/viewport_width=640
@@ -131,3 +133,7 @@ inventory={
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"

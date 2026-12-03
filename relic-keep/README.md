@@ -253,3 +253,11 @@ Autoload `MetaState` (`scripts/autoload/meta_state.gd`), saved to `user://meta.j
 - API: `add_shards(n)`, `spend_shards(n) -> bool`, `is_unlocked(id)`, `unlock(id)`, `get_perm_level(id)`, `set_perm_level`, `set_flag/get_flag`, `set_setting`, `record_run({kills, coins, level, loop, time, died})`, `save()`, `load_data()`.
 - Tests override `save_path` / `legacy_path`.
 - Hook points (not wired yet): `GameState` game over / run end -> `record_run`; boss kill / run end -> `add_shards`; hub/shop -> `spend_shards`, `get_perm_level`; menus -> `settings`; hard-region portal -> flags.
+
+## F2 – Audio
+Autoload `Audio` (`scripts/autoload/audio.gd`, no scene): pool of 12 `AudioStreamPlayer` + 12 `AudioStreamPlayer2D` for SFX, two `AudioStreamPlayer` on bus Music for crossfading.
+- `Audio.sfx("id")` or `Audio.sfx("id", world_pos)` (positional), `Audio.music("id", fade := 1.0)`, `Audio.stop_music(fade)`, `Audio.set_bus_volume(bus, linear)`.
+- Buses (`default_bus_layout.tres`): Master, Music, SFX, UI.
+- Bank `data/audio/sound_bank.json`: `{"sfx": {id: {file, bus, volume_db, pitch_rand}}, "music": {id: {file, volume_db}}}`. Unknown id or missing file = one warning, silence. Add music by dropping a file in `assets/audio/music/` and adding an entry under `"music"`.
+- Placeholders: `python3 tools/gen_placeholder_sfx.py` regenerates the 15 wavs in `assets/audio/sfx/` and rewrites the bank's sfx part (it resets `music` to empty; edit it if you add music). Replace a sound by overwriting the file.
+- Not hooked into gameplay yet (task A1).
