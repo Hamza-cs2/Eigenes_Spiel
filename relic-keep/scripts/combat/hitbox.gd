@@ -61,7 +61,7 @@ func make_info() -> DamageInfo:
 	info.is_crit = is_crit
 	info.is_heavy = heavy
 	info.knockback = knockback
-	info.source = source
+	info.source = source if is_instance_valid(source) else null
 	info.origin = origin()
 	info.statuses = statuses.duplicate()
 	info.element = element
