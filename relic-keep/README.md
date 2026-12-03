@@ -396,3 +396,6 @@ Input `offhand` = F / gamepad LT. `OffHand` virtuals: `on_press/on_release/on_ho
 - Drops: elites (`EliteModifier._drop_shards`), mini-boss/boss (`BossArena._on_boss_died`); amounts in Balance "Shards".
 - On death `GameState.end_run()`: `MetaState.add_shards(floor(run_shards * shard_keep_pct()))`; game over shows collected/kept (`data/text/shards.csv`).
 - HUD widget `scenes/ui/hud_widgets/20_shards.tscn`.
+
+## A2 – Music
+`tools/gen_placeholder_music.py` renders 14 seamless ~15-30 s loops (22 kHz mono, ~13 MB total) to `assets/audio/music/<id>.wav` and fills the `"music"` section of `data/audio/sound_bank.json` (sfx entries kept; `gen_placeholder_sfx.py` preserves `music` too). Ids: menu, hub, 9 region ids, boss, final_boss, ending. Looping is set in code (`Audio._load_stream` -> `AudioStreamWAV.LOOP_FORWARD`), not via .import. Hooks (1 line each): main_menu/hub/ending_screen `_ready`, `Level._instantiate` (`RegionData.music_id`, fallback region id), `BossArena.start_fight` (`boss` / `final_boss` in the last act). Replace a track = overwrite the wav. Test: tools/tests/test_a2.gd.

@@ -17,6 +17,7 @@ const HARD_FLAG := &"hard_act1_unlocked"
 
 
 func _ready() -> void:
+	Audio.music("hub")
 	GameState.run_active = false
 	RenderingServer.set_default_clear_color(background)
 	player.teleport(spawn.global_position, Rect2(0, 0, 640, 224))

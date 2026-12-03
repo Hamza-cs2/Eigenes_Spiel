@@ -141,6 +141,11 @@ func _load_stream(key: String, path: String) -> AudioStream:
 		_warn(key, "missing audio file '%s'" % path)
 		return null
 	var s := load(path) as AudioStream
+	if key.begins_with("music:") and s is AudioStreamWAV:
+		var w := s as AudioStreamWAV # loop in code: independent of .import settings
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_begin = 0
+		w.loop_end = w.data.size() / 2
 	_streams[key] = s
 	return s
 
