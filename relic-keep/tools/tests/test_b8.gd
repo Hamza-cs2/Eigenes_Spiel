@@ -35,10 +35,12 @@ func run() -> void:
 	var p := _walker()
 	await wait(0.1)
 	EliteModifier.make_elite(p, &"splitting")
-	var before := get_tree().get_nodes_in_group("enemies").size()
+	# Count only this test's children (a game running elsewhere spawns/kills its own enemies).
+	var before := get_children().filter(func(n: Node) -> bool: return n is Enemy).size()
 	p.apply_status_damage(p.hp, Color.WHITE)
 	await wait(0.2)
-	check(get_tree().get_nodes_in_group("enemies").size() == before + 2, "splitting spawns 2")
+	var after := get_children().filter(func(n: Node) -> bool: return n is Enemy).size()
+	check(after == before + 2, "splitting spawns 2 (%d -> %d)" % [before, after])
 	for n in get_tree().get_nodes_in_group("enemies"):
 		n.queue_free()
 

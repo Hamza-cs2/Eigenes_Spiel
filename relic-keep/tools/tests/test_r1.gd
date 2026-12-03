@@ -48,6 +48,9 @@ func run() -> void:
 	p2.position = t.position
 	add_child(p2)
 	p2.set_physics_process(false) # no floor here: keep the test player on the trap
+	# Count hits on this test player (GameState.hp is shared with any run going on elsewhere).
+	var hits := [0]
+	p2.hurtbox.hurt.connect(func(_i: DamageInfo) -> void: hits[0] += 1)
 	var e: Enemy = load("res://scenes/enemies/walker.tscn").instantiate()
 	e.position = t.position + Vector2(0, 0)
 	add_child(e)
@@ -58,16 +61,16 @@ func run() -> void:
 	t._t = 100.0
 	var hp1 := GameState.hp
 	await wait(0.4)
-	check(GameState.hp == hp1 and e.hp == e.max_hp, "hidden trap does no damage")
+	check(hits[0] == 0 and e.hp == e.max_hp, "hidden trap does no damage")
 	t._set_state(SpikeTrap.State.WARNING)
 	t._t = 100.0
 	await wait(0.4)
-	check(GameState.hp == hp1, "warning trap does no damage")
+	check(hits[0] == 0, "warning trap does no damage")
 	if p2.invincible_timer: p2.invincible_timer.stop()
 	t._set_state(SpikeTrap.State.UP)
 	t._t = 100.0
 	await wait(0.3)
-	check(GameState.hp == hp1 - 12 or GameState.hp < hp1, "up trap hurts player")
+	check(hits[0] > 0, "up trap hurts player")
 	check(e.hp < e.max_hp, "up trap hurts enemies (%d/%d, %s)" % [e.hp, e.max_hp, e.position])
 	p2.queue_free()
 	e.queue_free()
