@@ -278,7 +278,7 @@ func swap_backpack(index: int) -> void:
 
 
 ## Selling a relic gives this share of its shop price.
-const SELL_SHARE := 0.4
+static var SELL_SHARE: float = Balance.get_default().sell_share
 
 
 ## `count` DIFFERENT random upgrades, weighted by rarity (for the scroll choice menu).
@@ -353,12 +353,12 @@ func use_key() -> bool:
 
 ## Prices scale with the level.
 func price_for(rarity: ItemData.Rarity) -> int:
-	var base: int = [60, 140, 300][rarity]
-	return roundi(base * (1.0 + 0.15 * maxi(depth - 1, 0)) / 5.0) * 5
+	var base: int = Balance.get_default().price_base[rarity]
+	return roundi(base * (1.0 + Balance.get_default().price_per_level * maxi(depth - 1, 0)) / 5.0) * 5
 
 
 func vault_coin_cost() -> int:
-	return 100 + 25 * maxi(depth - 1, 0)
+	return Balance.get_default().vault_cost_base + Balance.get_default().vault_cost_per_level * maxi(depth - 1, 0)
 
 
 # ---------------------------------------------------------------- health
@@ -390,16 +390,16 @@ func on_player_dealt_damage(amount: int) -> void:
 
 const ACTS := 3
 const ACT_LENGTH := 3 # levels per act, the last one is a boss stage
-const LOOP_HP_MULT := 1.5 # per loop (C3 moves this to balance.tres)
-const LOOP_DMG_MULT := 1.3
+static var LOOP_HP_MULT: float = Balance.get_default().loop_hp_mult
+static var LOOP_DMG_MULT: float = Balance.get_default().loop_dmg_mult
 
 
 func enemy_hp_mult() -> float:
-	return (1.0 + maxi(depth - 1, 0) * 0.3) * pow(LOOP_HP_MULT, loop)
+	return (1.0 + maxi(depth - 1, 0) * Balance.get_default().enemy_hp_per_depth) * pow(Balance.get_default().loop_hp_mult, loop)
 
 
 func enemy_damage_mult() -> float:
-	return (1.0 + maxi(depth - 1, 0) * 0.2) * pow(LOOP_DMG_MULT, loop)
+	return (1.0 + maxi(depth - 1, 0) * Balance.get_default().enemy_dmg_per_depth) * pow(Balance.get_default().loop_dmg_mult, loop)
 
 
 # ---------------------------------------------------------------- effects

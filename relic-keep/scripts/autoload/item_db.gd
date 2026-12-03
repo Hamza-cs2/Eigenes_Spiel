@@ -76,7 +76,7 @@ func roll_upgrades(count: int, level: int, rng: RandomNumberGenerator) -> Array[
 		var weights: Array[float] = []
 		var total := 0.0
 		for up in pool:
-			var w: float = up.weight * (1.0 + 0.25 * level * up.rarity)
+			var w: float = up.weight * (1.0 + Balance.get_default().upgrade_weight_per_level * level * up.rarity)
 			weights.append(w)
 			total += w
 		var roll := rng.randf() * total

@@ -361,3 +361,10 @@ Enemy
    └─ EliteAura (CPUParticles2D, scenes/effects/elite_aura.tscn, tinted per affix)
 ```
 Elite: x2.5 HP, scale 1.25, 3x coins, 25% key. Affixes: `fast` (x1.4 speed), `shielded` (first 3 hits deal 0), `burning` (adds `burn` to enemy hitboxes), `splitting` (2 walkers on death). Chance `0.05 + 0.02*depth + 0.05*loop`, max 1 per room (rolled in `RoomTemplate._spawn_enemies`), never bosses. `GameState.force_elite = true` forces it. `_drop_shards()` is an empty TODO for M1. Test: tools/tests/test_b8.gd.
+
+
+## C3 – Balance config
+`scripts/data/balance.gd` (`class_name Balance`, Resource) + `data/balance.tres`. Access: `Balance.get_default()` (cached, no autoload).
+Holds enemy scaling (depth/loop/hard region), prices, sell share, vault cost/chance, enemies per room, elites, drop chances, upgrade weight growth, defense room durability/waves, and placeholders for flask and shard keep %.
+
+**How to balance:** open `data/balance.tres` in the Godot inspector and edit the grouped values; no code changes needed. New tunables: add an `@export` (with a comment) to `Balance` and read it via `Balance.get_default().x`.

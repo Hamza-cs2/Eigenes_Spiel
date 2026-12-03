@@ -32,7 +32,7 @@ const SCROLL_SCENE := preload("res://scenes/items/upgrade_scroll.tscn")
 ## Every Nth level is a boss stage.
 const BOSS_EVERY := 3
 ## Chance that a treasure side room is locked.
-const VAULT_CHANCE := 0.7
+static var VAULT_CHANCE: float = Balance.get_default().vault_chance
 const MAX_ATTEMPTS := 60
 ## Max rooms connected to each other only by up/down exits (one vertical "column").
 const MAX_VERTICAL_GROUP := 3

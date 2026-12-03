@@ -6,16 +6,16 @@ extends Node
 const AURA := preload("res://scenes/effects/elite_aura.tscn")
 const WALKER := preload("res://scenes/enemies/walker.tscn")
 const FLYER := preload("res://scenes/enemies/flyer.tscn")
-const ELITE_CHANCE := 0.05
-const CHANCE_PER_DEPTH := 0.02
-const CHANCE_PER_LOOP := 0.05
-const HP_MULT := 2.5
-const SCALE_MULT := 1.25
-const FAST_MULT := 1.4
-const SHIELD_HITS := 3
-const COIN_MULT := 3
-const KEY_CHANCE := 0.25
-const SPLIT_COUNT := 2
+static var ELITE_CHANCE: float = Balance.get_default().elite_chance
+static var CHANCE_PER_DEPTH: float = Balance.get_default().elite_chance_per_depth
+static var CHANCE_PER_LOOP: float = Balance.get_default().elite_chance_per_loop
+static var HP_MULT: float = Balance.get_default().elite_hp_mult
+static var SCALE_MULT: float = Balance.get_default().elite_scale_mult
+static var FAST_MULT: float = Balance.get_default().elite_fast_mult
+static var SHIELD_HITS: int = Balance.get_default().elite_shield_hits
+static var COIN_MULT: int = Balance.get_default().elite_coin_mult
+static var KEY_CHANCE: float = Balance.get_default().elite_key_chance
+static var SPLIT_COUNT: int = Balance.get_default().elite_split_count
 const AFFIXES: Array[StringName] = [&"fast", &"shielded", &"burning", &"splitting"]
 const AFFIX_COLORS := {
 	&"fast": Color(0.4, 0.9, 1.0), &"shielded": Color(0.6, 0.6, 1.0),

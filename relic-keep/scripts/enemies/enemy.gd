@@ -40,12 +40,12 @@ const HEALTH_ORB := preload("res://scenes/items/health_orb.tscn")
 ## (Bosses turn this off in boss_enemy.gd.)
 @export var heavy_staggers := true
 @export var uses_gravity := true
-@export_range(0.0, 1.0) var health_orb_chance := 0.15
+@export_range(0.0, 1.0) var health_orb_chance: float = Balance.get_default().health_orb_chance
 @export var health_bar_offset := -26.0
 @export_group("Loot")
 ## Coins dropped on death (random between x and y).
 @export var coin_drop := Vector2i(2, 4)
-@export_range(0.0, 1.0) var key_drop_chance := 0.03
+@export_range(0.0, 1.0) var key_drop_chance: float = Balance.get_default().enemy_key_chance
 
 var hp := 0
 var target: Node2D = null

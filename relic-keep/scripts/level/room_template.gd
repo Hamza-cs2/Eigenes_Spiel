@@ -129,10 +129,10 @@ func enemy_count() -> int:
 		RoomType.START, RoomType.DEFENSE, RoomType.SHOP, RoomType.MINIBOSS, RoomType.BOSS:
 			return 0
 		RoomType.BRANCH:
-			return 0 if vault else rng.randi_range(0, 2)
+			return 0 if vault else rng.randi_range(Balance.get_default().branch_enemies_min, Balance.get_default().branch_enemies_max)
 		RoomType.END:
-			return rng.randi_range(2, 2 + level_index / 2)
-	return rng.randi_range(2 + level_index / 2, 4 + level_index)
+			return rng.randi_range(Balance.get_default().end_enemies_min, Balance.get_default().end_enemies_min + level_index / 2)
+	return rng.randi_range(Balance.get_default().room_enemies_min + level_index / 2, Balance.get_default().room_enemies_max + level_index)
 
 
 func _spawn_enemies() -> void:
