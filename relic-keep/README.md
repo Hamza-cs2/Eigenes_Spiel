@@ -329,3 +329,9 @@ Write a dialog: create `data/text/dialog/<id>.json`:
 {"lines":[{"speaker":"KEY_NAME","text":"KEY_TEXT"}], "choices":[{"id":"buy","text":"KEY_CHOICE"}]}
 ```
 `choices` is optional (empty = closes after last line; finished("") ). All strings are keys in `data/text/dialog.csv` (`keys,en,de`; re-run `godot --headless --import`). New NPC: inherit `npc.tscn`, set `dialog_id`, `npc_name`, `texture`; connect `dialog_finished`. Test: `tools/tests/test_m3.gd`.
+
+## R0 – RegionData
+
+`scripts/level/region_data.gd` (`RegionData`, Resource): id, order, name_key, tint, clear_color, icon, tileset, background_scene, enemy_weights (kind -> weight), hazards, music_id, is_hard, twist_script. 9 files in `data/regions/*.tres` (6 normal + sunken_catacombs, collapsing_mine, cursed_cathedral = `is_hard`, not routed yet - task B1). Loaded by the static `RegionData.load_all()` / `normal_regions()` / `by_id()` (no autoload; adding a region = adding a .tres).
+`Level.regions()` = normal regions; `level.region` = `{name (translated), tint, bg, data}`. Level applies `tint` to room tiles and passes `enemy_weights` to rooms (`RoomTemplate.enemy_weights`; empty = old default mix; brute only from level 2, x3 from level 4). Names: keys `REGION_<ID>` in `data/text/regions.csv`; HUD/map/exit prompts show `tr(name_key)`.
+Room template marker `HazardSpawns` (Node2D of Marker2D, optional, unused): for region hazard tasks. Test: `tools/tests/test_r0.gd`.

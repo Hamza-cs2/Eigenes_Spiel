@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RegionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "collapsing_mine"
+order = 7
+name_key = "REGION_COLLAPSING_MINE"
+tint = Color(0.65, 0.5, 0.4, 1)
+clear_color = Color(0.05, 0.03, 0.02, 1)
+enemy_weights = {
+"archer": 2,
+"brute": 2,
+"flyer": 1,
+"walker": 2
+}
+music_id = "collapsing_mine"
+is_hard = true
