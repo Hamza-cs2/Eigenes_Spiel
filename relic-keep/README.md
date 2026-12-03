@@ -407,3 +407,13 @@ Input `offhand` = F / gamepad LT. `OffHand` virtuals: `on_press/on_release/on_ho
 
 ## B1 – Act route
 `RouteData` (`scripts/level/route_data.gd`, `data/run/route.tres`) holds one `ActRoute` per act: `first_region`, `normal_pool`, `hard_region`, `boss_scene` (placeholder Keeper). `GameState`: `region_id`, `next_region_id`, `visited_regions` (cleared each act), `hard_taken`, `region_hard`; `enter_region(id)`; `start_new_run(hard)`. Level exits offer 2 unvisited pool regions (`RouteData.exit_options`); the boss exit offers the next act's 2 options plus its hard region (skull door, prompt `"[E] ☠ " + ROUTE_HARD`, `data/text/route.csv`). Taking a hard region makes it the act's only normal level (`advance_level` skips to the boss). Hard regions scale `Balance.hard_region_scaling_levels` deeper. Hub HardPortal -> `start_run(true)` -> Sunken Catacombs when MetaState flag `hard_act1_unlocked` (set on reaching the Act 1 boss). Level: `region_id`, `exit_options`, signal `route_exit_entered(id)`; BossArena: `exit_doors` (3 `ExitDoor`s spaced 28 px around `LevelExit`). Hard-region twists are not built yet.
+
+## K2 – Skill pack A
+- Skills (`data/skills/*.tres` + `scenes/skills/*.tscn` + `scripts/skills/*_skill.gd`), all numbers `@export` on the scene root:
+  - **Fire Bomb** (COMMON, cd 8): `Node2D[Hitbox r40, Sprite2D]`; arcs in facing direction (`throw_speed`, `gravity`), ray-checks World+Enemies, explodes on contact or after `fuse` 1.2 s: 20 dmg + burn.
+  - **Bear Trap** (COMMON, cd 10): `Node2D[Hitbox rect, Sprite2D]`; placed at feet, arms after 0.3 s, first hit: 15 dmg + `root` + `bleed`, one-shot; expires after 15 s.
+  - **Frost Nova** (RARE, cd 12): `Node2D[Hitbox r56, Ring Sprite2D]`; 10 dmg + 2 freeze stacks.
+- New status `data/statuses/root.tres` (3 s, `stuns = true`, no damage).
+- `SkillData.lootable` (default true); `test_pulse` = false; `ItemDB.random_skill` skips non-lootable.
+- Effects (one-shot `BurstEffect`): `scenes/effects/fire_bomb_explosion|bear_trap_snap|frost_nova_burst.tscn`.
+- Assets: `assets/sprites/skills/fire_bomb|bear_trap|frost_nova.png` 16x16 placeholders (pulse_ring.png reused for the nova ring).

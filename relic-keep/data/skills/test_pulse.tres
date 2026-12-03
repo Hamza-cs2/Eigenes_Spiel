@@ -14,3 +14,4 @@ rarity = 0
 cooldown = 5.0
 scene = ExtResource("2_sc")
 price = 40
+lootable = false

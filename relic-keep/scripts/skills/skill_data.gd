@@ -12,3 +12,5 @@ extends Resource
 ## Scene with a Skill script on the root; instanced on activation.
 @export var scene: PackedScene
 @export var price := 40
+## false = never rolled by ItemDB.random_skill (debug/test skills).
+@export var lootable := true
