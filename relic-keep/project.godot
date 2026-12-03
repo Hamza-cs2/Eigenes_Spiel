@@ -20,7 +20,6 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 ItemDB="*res://scripts/autoload/item_db.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 MetaState="*res://scripts/autoload/meta_state.gd"
-
 Audio="*res://scripts/autoload/audio.gd"
 
 [display]
@@ -142,6 +141,10 @@ offhand={
 , Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":4,"axis_value":1.0,"script":null)
 ]
 }
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://data/text/ui.en.translation", "res://data/text/ui.de.translation", "res://data/text/run.en.translation", "res://data/text/run.de.translation", "res://data/text/settings.en.translation", "res://data/text/settings.de.translation", "res://data/text/dialog.en.translation", "res://data/text/dialog.de.translation", "res://data/text/regions.en.translation", "res://data/text/regions.de.translation", "res://data/text/hub.en.translation", "res://data/text/hub.de.translation")
 
 [layer_names]
 
