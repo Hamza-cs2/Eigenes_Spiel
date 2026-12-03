@@ -1,0 +1,6 @@
+keys,en,de
+HUD_ACT,Act %d,Akt %d
+HUD_ACT_LOOP,Act %d · Loop %d,Akt %d · Schleife %d
+END_TITLE,The Keep falls silent…,Die Festung verstummt…
+END_LOOP,Loop %d begins,Schleife %d beginnt
+END_CONTINUE,Continue,Weiter

@@ -107,3 +107,8 @@ func fade_to(alpha: float, time: float) -> Signal:
 	var tw := create_tween()
 	tw.tween_property(fade, "modulate:a", alpha, time)
 	return tw.finished
+
+
+## "Act X · Loop N" appended to the level label (loop only when > 0).
+func set_act(act: int, loop: int) -> void:
+	depth_label.text += "  " + (tr("HUD_ACT_LOOP") % [act, loop] if loop > 0 else tr("HUD_ACT") % act)

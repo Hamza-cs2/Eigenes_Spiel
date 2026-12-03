@@ -282,3 +282,10 @@ InputPrompt (HBoxContainer, input_prompt.gd)
 └─ After (Label)
 ```
 Labels: keyboard = OS key name, mouse = LMB/RMB/MMB, gamepad = A/B/X/Y/LB/RB/Back/Start/D-pad/LS/RS/LT/RT. `InputPrompt.label_for(action, gamepad)` is static. No autoload. Test: `tools/tests/test_u3.gd`.
+
+## C4 – Acts + loop
+- `GameState.advance_level()` replaces `depth += 1`: `depth` stays the global counter; `act` (1..3), `act_level` (1..3), `loop` (0 = first playthrough). Boss when `is_boss_level()` (act_level 3). `start_next_loop()` after the act-3 boss: loop+1, everything kept.
+- `LOOP_HP_MULT` 1.5 / `LOOP_DMG_MULT` 1.3 per loop multiply `enemy_hp_mult()`/`enemy_damage_mult()` (C3 moves them to balance.tres).
+- `scenes/ui/ending_screen.tscn` (Control > Background, Box[Title, LoopLabel, ContinueButton]; signal `continue_pressed`) is shown by Run when the act-3 boss exit is used; Continue builds Act 1.
+- HUD level label appends "Act X" / "Act X · Loop N" (`hud.set_act`). Texts: `data/text/run.csv`.
+- `end_run()` calls `MetaState.record_run(...)`.

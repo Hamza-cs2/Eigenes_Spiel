@@ -28,6 +28,11 @@ const BASE_STATS := {
 var run_active := false
 ## Current level (region) number, starts at 1.
 var depth := 0
+## Act 1..3 (3 levels each, last level of an act = boss), level inside the act (1..3), loop (0 = first playthrough).
+var act := 1
+var act_level := 0
+var loop := 0
+var run_start_msec := 0
 var levels_since_defense := 0
 var kills := 0
 var defenses_won := 0
@@ -76,6 +81,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func start_new_run() -> void:
 	run_active = true
 	depth = 0
+	act = 1
+	act_level = 0
+	loop = 0
+	run_start_msec = Time.get_ticks_msec()
 	levels_since_defense = 0
 	kills = 0
 	defenses_won = 0
@@ -96,10 +105,29 @@ func start_new_run() -> void:
 	keys_changed.emit(keys)
 
 
+## Moves to the next level: depth counts endlessly, act/act_level derive from it.
+func advance_level() -> void:
+	depth += 1
+	act = ((depth - 1) / ACT_LENGTH) % ACTS + 1
+	act_level = (depth - 1) % ACT_LENGTH + 1
+
+
+func is_boss_level() -> bool:
+	return act_level == ACT_LENGTH
+
+
+## After the act-3 boss: Act 1 again, everything is kept, enemies get stronger.
+func start_next_loop() -> void:
+	loop += 1
+	depth = ACTS * ACT_LENGTH * loop # next advance_level() gives act 1, level 1
+
+
 func end_run() -> void:
 	if not run_active:
 		return
 	run_active = false
+	MetaState.record_run({"kills": kills, "coins": coins_collected, "level": depth, "loop": loop,
+		"time": (Time.get_ticks_msec() - run_start_msec) / 1000.0, "died": true})
 	runs_played += 1
 	var new_best := depth > best_depth
 	best_depth = maxi(best_depth, depth)
@@ -334,12 +362,18 @@ func on_player_dealt_damage(amount: int) -> void:
 
 # ---------------------------------------------------------------- difficulty
 
+const ACTS := 3
+const ACT_LENGTH := 3 # levels per act, the last one is a boss stage
+const LOOP_HP_MULT := 1.5 # per loop (C3 moves this to balance.tres)
+const LOOP_DMG_MULT := 1.3
+
+
 func enemy_hp_mult() -> float:
-	return 1.0 + maxi(depth - 1, 0) * 0.3
+	return (1.0 + maxi(depth - 1, 0) * 0.3) * pow(LOOP_HP_MULT, loop)
 
 
 func enemy_damage_mult() -> float:
-	return 1.0 + maxi(depth - 1, 0) * 0.2
+	return (1.0 + maxi(depth - 1, 0) * 0.2) * pow(LOOP_DMG_MULT, loop)
 
 
 # ---------------------------------------------------------------- effects
