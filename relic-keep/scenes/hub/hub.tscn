@@ -20,10 +20,10 @@ position = Vector2(320, 190)
 position = Vector2(320, 190)
 
 [node name="RunPortal" parent="." instance=ExtResource("4_po")]
-position = Vector2(560, 192)
+position = Vector2(448, 192)
 
 [node name="HardPortal" parent="." instance=ExtResource("4_po")]
-position = Vector2(600, 192)
+position = Vector2(584, 192)
 title_key = "HUB_PORTAL_HARD"
 tint = Color(0.9, 0.3, 0.3, 1)
 
