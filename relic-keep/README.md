@@ -246,3 +246,10 @@ Player (CharacterBody2D, player.gd, group "player", Layer 2, Mask 1+7)
 - `DamageInfo` (`scripts/combat/damage_info.gd`, RefCounted): `amount, is_crit, is_heavy, knockback, source, origin, statuses, element`.
 - `Hitbox.make_info()` builds it (new Hitbox vars `statuses`, `element`). `Hurtbox.hurt(info: DamageInfo)` now emits it.
 - `_on_hurt(info)` in player, `Enemy` (+ subclasses, `_can_interrupt(info)`), defense relic. Tests call `_on_hurt(hitbox.make_info())`.
+
+## C2 – MetaState (meta progression + save v2)
+Autoload `MetaState` (`scripts/autoload/meta_state.gd`), saved to `user://meta.json` (pretty JSON, `version` + `migrate()` hook; written to `.tmp` then renamed). On first run the best level is imported from the old `user://save.cfg`.
+- Fields: `shards`, `unlocked`, `perm_upgrades` (id → level), `stats` (runs, deaths, kills, best_level, best_loop, total_coins, play_time), `settings` (volumes, fullscreen, screen_shake, damage_numbers, locale, keybinds), `flags`. Signal `changed`.
+- API: `add_shards(n)`, `spend_shards(n) -> bool`, `is_unlocked(id)`, `unlock(id)`, `get_perm_level(id)`, `set_perm_level`, `set_flag/get_flag`, `set_setting`, `record_run({kills, coins, level, loop, time, died})`, `save()`, `load_data()`.
+- Tests override `save_path` / `legacy_path`.
+- Hook points (not wired yet): `GameState` game over / run end -> `record_run`; boss kill / run end -> `add_shards`; hub/shop -> `spend_shards`, `get_perm_level`; menus -> `settings`; hard-region portal -> flags.
