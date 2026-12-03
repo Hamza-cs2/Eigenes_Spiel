@@ -282,3 +282,24 @@ InputPrompt (HBoxContainer, input_prompt.gd)
 └─ After (Label)
 ```
 Labels: keyboard = OS key name, mouse = LMB/RMB/MMB, gamepad = A/B/X/Y/LB/RB/Back/Start/D-pad/LS/RS/LT/RT. `InputPrompt.label_for(action, gamepad)` is static. No autoload. Test: `tools/tests/test_u3.gd`.
+
+## M3 – NPC + dialog
+
+Scenes: `scenes/npc/npc.tscn` (`Npc`), `scenes/npc/old_keeper.tscn` (example instance), `scenes/ui/dialog_box.tscn` (`DialogBox`).
+```
+Npc (Area2D, npc.gd; layer 6 / mask 2)       exports: npc_name (key), dialog_id, texture; signal dialog_finished(choice_id)
+├─ Sprite2D            (16x32 placeholder assets/sprites/npcs/old_keeper.png)
+├─ CollisionShape2D    (48x32 talk range)
+├─ NameLabel (Label)
+└─ InputPrompt         (action "interact", shown when player near)
+
+DialogBox (CanvasLayer 60, process_mode always, dialog_box.gd)   signal finished(choice_id)
+└─ Panel (PanelContainer) / Margin / VBox: NameLabel, TextLabel (typewriter), Choices (VBox of Buttons), Hint
+```
+E pressed near an NPC -> Npc spawns a DialogBox at root, `open(dialog_id)`, game paused until closed (previous pause state restored). interact / attack / ui_accept: skip typewriter, then next line; after the last line choices appear (or it closes if none). `DialogBox.open_data(dict)` also works from code.
+
+Write a dialog: create `data/text/dialog/<id>.json`:
+```json
+{"lines":[{"speaker":"KEY_NAME","text":"KEY_TEXT"}], "choices":[{"id":"buy","text":"KEY_CHOICE"}]}
+```
+`choices` is optional (empty = closes after last line; finished("") ). All strings are keys in `data/text/dialog.csv` (`keys,en,de`; re-run `godot --headless --import`). New NPC: inherit `npc.tscn`, set `dialog_id`, `npc_name`, `texture`; connect `dialog_finished`. Test: `tools/tests/test_m3.gd`.

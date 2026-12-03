@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/old_keeper.png" id="2"]
+
+[node name="OldKeeper" instance=ExtResource("1")]
+npc_name = "DLG_OLD_KEEPER_NAME"
+dialog_id = "old_keeper_intro"
+texture = ExtResource("2")
