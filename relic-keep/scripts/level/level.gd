@@ -390,6 +390,8 @@ func _shuffle(arr: Array) -> void:
 
 func _instantiate(plan: Array) -> void:
 	RenderingServer.set_default_clear_color(region.bg)
+	var rd: RegionData = region.data
+	Audio.music(rd.music_id if rd.music_id != "" else rd.id)
 	var exit_regions := _pick_exit_regions(plan.filter(func(e: Dictionary) -> bool:
 		return e.meta.type == RoomTemplate.RoomType.END).size())
 	for entry in plan:

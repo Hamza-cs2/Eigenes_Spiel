@@ -51,6 +51,7 @@ func start_fight() -> void:
 	for ex in get_exits():
 		if ex.connected:
 			ex.seal(get_tiles(), size_tiles)
+	Audio.music("final_boss" if GameState.act == GameState.ACTS and GameState.is_boss_level() else "boss")
 	boss.activate()
 	boss_started.emit(boss, boss.boss_title)
 	message.emit("%s awakens!" % boss.boss_title)

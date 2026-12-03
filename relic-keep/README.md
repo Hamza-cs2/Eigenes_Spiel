@@ -368,3 +368,6 @@ Elite: x2.5 HP, scale 1.25, 3x coins, 25% key. Affixes: `fast` (x1.4 speed), `sh
 Holds enemy scaling (depth/loop/hard region), prices, sell share, vault cost/chance, enemies per room, elites, drop chances, upgrade weight growth, defense room durability/waves, and placeholders for flask and shard keep %.
 
 **How to balance:** open `data/balance.tres` in the Godot inspector and edit the grouped values; no code changes needed. New tunables: add an `@export` (with a comment) to `Balance` and read it via `Balance.get_default().x`.
+
+## A2 – Music
+`tools/gen_placeholder_music.py` renders 14 seamless ~15-30 s loops (22 kHz mono, ~13 MB total) to `assets/audio/music/<id>.wav` and fills the `"music"` section of `data/audio/sound_bank.json` (sfx entries kept; `gen_placeholder_sfx.py` preserves `music` too). Ids: menu, hub, 9 region ids, boss, final_boss, ending. Looping is set in code (`Audio._load_stream` -> `AudioStreamWAV.LOOP_FORWARD`), not via .import. Hooks (1 line each): main_menu/hub/ending_screen `_ready`, `Level._instantiate` (`RegionData.music_id`, fallback region id), `BossArena.start_fight` (`boss` / `final_boss` in the last act). Replace a track = overwrite the wav. Test: tools/tests/test_a2.gd.

@@ -63,8 +63,13 @@ def main():
     for name, (samples, vol, pr) in SOUNDS.items():
         save(name, samples)
         bank[name] = {"file": "res://assets/audio/sfx/%s.wav" % name, "bus": "SFX" if not name.startswith("ui_") else "UI", "volume_db": vol, "pitch_rand": pr}
-    with open(os.path.join(ROOT, "data", "audio", "sound_bank.json"), "w") as f:
-        json.dump({"sfx": bank, "music": {}}, f, indent=1)
+    path = os.path.join(ROOT, "data", "audio", "sound_bank.json")
+    music = {}
+    if os.path.exists(path):
+        with open(path) as f:
+            music = json.load(f).get("music", {})
+    with open(path, "w") as f:
+        json.dump({"sfx": bank, "music": music}, f, indent=1)
     print("wrote", len(bank), "sounds")
 
 main()
