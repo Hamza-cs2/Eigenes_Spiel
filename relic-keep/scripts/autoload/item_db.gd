@@ -4,9 +4,11 @@ extends Node
 
 const RELIC_DIR := "res://data/relics"
 const UPGRADE_DIR := "res://data/upgrades"
+const WEAPON_DIR := "res://data/weapons"
 
 var relics: Array[ItemData] = []
 var upgrades: Array[UpgradeData] = []
+var weapons: Array[WeaponData] = []
 
 
 func _ready() -> void:
@@ -16,6 +18,10 @@ func _ready() -> void:
 func reload() -> void:
 	relics.clear()
 	upgrades.clear()
+	weapons.clear()
+	for w in _load_folder(WEAPON_DIR):
+		if w is WeaponData:
+			weapons.append(w)
 	for r in _load_folder(RELIC_DIR):
 		if r is ItemData:
 			relics.append(r)
@@ -35,6 +41,22 @@ func _load_folder(dir_path: String) -> Array[Resource]:
 			if res:
 				out.append(res)
 	return out
+
+
+func weapon_by_id(id: String) -> WeaponData:
+	for w in weapons:
+		if w.id == id:
+			return w
+	return null
+
+
+## Random weapon of that rarity (null if none exist).
+func random_weapon(rarity: ItemData.Rarity, rng: RandomNumberGenerator = null) -> WeaponData:
+	var options := weapons.filter(func(w: WeaponData) -> bool: return w.rarity == rarity)
+	if options.is_empty():
+		return null
+	var i := rng.randi_range(0, options.size() - 1) if rng else randi_range(0, options.size() - 1)
+	return options[i]
 
 
 func relics_of_rarity(rarity: ItemData.Rarity) -> Array[ItemData]:

@@ -38,6 +38,10 @@ var items: Array[ItemData] = []
 const MAX_RELICS := 3
 ## One spare relic (gives no stats).
 var backpack: ItemData = null
+## C5 weapons: main hand (default Rusty Sword, kept on loop) and off hand (null = empty).
+const DEFAULT_WEAPON_ID := "rusty_sword"
+var main_hand: WeaponData = null
+var off_hand: WeaponData = null
 ## Permanent upgrades from scrolls this run: stat -> bonus.
 var upgrades := {}
 var upgrade_count := 0
@@ -82,6 +86,8 @@ func start_new_run() -> void:
 	defenses_lost = 0
 	items.clear()
 	backpack = null
+	main_hand = ItemDB.weapon_by_id(DEFAULT_WEAPON_ID)
+	off_hand = null
 	upgrades.clear()
 	upgrade_count = 0
 	coins = 0
@@ -94,6 +100,23 @@ func start_new_run() -> void:
 	hp_changed.emit(hp, get_max_hp())
 	coins_changed.emit(coins)
 	keys_changed.emit(keys)
+
+
+## Equips a weapon: OFF_HAND type goes to off_hand (refused while a 2H is held), others to main_hand
+## (a two-handed weapon clears off_hand). Returns the replaced weapon.
+func equip_weapon(w: WeaponData) -> WeaponData:
+	var old: WeaponData
+	if w.type == WeaponData.Type.OFF_HAND:
+		if main_hand != null and main_hand.is_two_handed():
+			return w
+		old = off_hand
+		off_hand = w
+	else:
+		old = main_hand
+		main_hand = w
+		if w.is_two_handed():
+			off_hand = null
+	return old
 
 
 func end_run() -> void:

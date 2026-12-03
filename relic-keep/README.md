@@ -282,3 +282,8 @@ InputPrompt (HBoxContainer, input_prompt.gd)
 └─ After (Label)
 ```
 Labels: keyboard = OS key name, mouse = LMB/RMB/MMB, gamepad = A/B/X/Y/LB/RB/Back/Start/D-pad/LS/RS/LT/RT. `InputPrompt.label_for(action, gamepad)` is static. No autoload. Test: `tools/tests/test_u3.gd`.
+
+## C5 – Weapon data framework
+- `scripts/weapons/attack_data.gd` (`AttackData`: windup/active/recovery, damage_mult, hitbox_size/offset, lunge, knockback, anim, statuses) and `weapon_data.gd` (`WeaponData`: id, weapon_name, type ONE_HANDED/TWO_HANDED/OFF_HAND/RANGED, rarity, icon, sprite, light_combo, heavy, statuses, price, attack_speed_mult, description).
+- **Add a weapon:** create `data/weapons/<id>.tres` (Resource, script `WeaponData`, inline `AttackData` sub-resources; copy `rusty_sword.tres`) + 16x16 icon in `assets/sprites/weapons/`. `ItemDB` auto-loads it: `ItemDB.weapons`, `weapon_by_id(id)`, `random_weapon(rarity, rng)`.
+- `GameState.main_hand` (default rusty_sword, reset on new run, kept on loop), `off_hand` (null); `equip_weapon(w)` (two-handed clears off_hand; off-hand refused while 2H). Player does not use them yet (W1).
