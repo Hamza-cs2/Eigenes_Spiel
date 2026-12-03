@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/slash.png" id="5_sl"]
 
+[ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
 [sub_resource type="RectangleShape2D" id="Body"]
 size = Vector2(20, 26)
 
@@ -72,3 +73,5 @@ texture = ExtResource("5_sl")
 
 [editable path="Hurtbox"]
 [editable path="AttackPivot/Hitbox"]
+
+[node name="StatusComponent" parent="." instance=ExtResource("99_status")]

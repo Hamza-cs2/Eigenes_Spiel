@@ -83,6 +83,7 @@ const AIM_MAX_DOWN := 14.0
 const AIM_TURN_RANGE := 28.0
 
 @onready var sprite: Sprite2D = $Sprite
+@onready var status: StatusComponent = get_node_or_null("StatusComponent")
 @onready var attack_pivot: Node2D = $AttackPivot
 @onready var hitbox: Hitbox = $AttackPivot/Hitbox
 @onready var slash: Sprite2D = $AttackPivot/Slash
@@ -155,7 +156,8 @@ func _physics_process(delta: float) -> void:
 		coyote_timer.start()
 		air_jumps_left = int(GameState.get_stat("extra_jumps"))
 
-	var dir := 0.0 if input_locked else Input.get_axis("move_left", "move_right")
+	var stunned := status != null and status.is_stunned()
+	var dir := 0.0 if input_locked or stunned else Input.get_axis("move_left", "move_right")
 	if not input_locked and Input.is_action_just_pressed("jump"):
 		jump_buffer_timer.start()
 
@@ -172,6 +174,8 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, 400.0 * delta)
 		else:
 			var speed := RUN_SPEED * GameState.get_stat("move_speed")
+			if status:
+				speed *= status.speed_multiplier()
 			if attacking and on_floor:
 				speed *= 0.3
 			elif heavy_attacking and on_floor:
@@ -189,7 +193,7 @@ func _physics_process(delta: float) -> void:
 		if not input_locked and Input.is_action_just_pressed("dash") and dash_cooldown_timer.is_stopped():
 			_start_dash(dir)
 
-	if not input_locked and not is_dashing and not is_slamming:
+	if not input_locked and not stunned and not is_dashing and not is_slamming:
 		if Input.is_action_just_pressed("heavy_attack"):
 			_request_heavy()
 		elif Input.is_action_just_pressed("attack") and not heavy_attacking:
@@ -518,6 +522,8 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 func _on_hurt(info: DamageInfo) -> void:
 	if dead:
 		return
+	if status:
+		status.apply_all(info.statuses)
 	var armor := GameState.get_stat("armor")
 	var dmg := maxi(1, roundi(info.amount * (1.0 - armor)))
 	GameState.damage_player(dmg)
@@ -530,6 +536,16 @@ func _on_hurt(info: DamageInfo) -> void:
 	knockback_time = KNOCKBACK_TIME
 	invincible_timer.start(HURT_INVINCIBILITY)
 	shake(5.0)
+	if GameState.hp <= 0:
+		_die()
+
+
+## Damage over time (StatusComponent): no knockback or i-frames.
+func apply_status_damage(amount: int, tint: Color) -> void:
+	if dead:
+		return
+	GameState.damage_player(amount)
+	GameState.spawn_damage_number(global_position + Vector2(0, -24), amount, tint)
 	if GameState.hp <= 0:
 		_die()
 

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/slash.png" id="5_sl"]
 
+[ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
 [sub_resource type="CapsuleShape2D" id="Body"]
 radius = 5.0
 height = 20.0
@@ -191,3 +192,5 @@ one_shot = true
 [editable path="Hurtbox"]
 [editable path="SlamHitbox"]
 [editable path="SlamFallHitbox"]
+
+[node name="StatusComponent" parent="." instance=ExtResource("99_status")]

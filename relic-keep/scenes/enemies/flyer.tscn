@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/combat/hitbox.tscn" id="3_hb"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
 
+[ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
 [sub_resource type="CircleShape2D" id="Body"]
 radius = 5.0
 
@@ -55,3 +56,5 @@ shape = SubResource("Contact")
 
 [editable path="Hurtbox"]
 [editable path="ContactHitbox"]
+
+[node name="StatusComponent" parent="." instance=ExtResource("99_status")]

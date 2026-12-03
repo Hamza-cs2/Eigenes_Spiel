@@ -63,6 +63,7 @@ var _patrol_walk := 0.0
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var hurtbox: Hurtbox = $Hurtbox
+@onready var status: StatusComponent = get_node_or_null("StatusComponent")
 
 
 ## Call BEFORE add_child to scale the enemy with the level.
@@ -92,8 +93,8 @@ func _physics_process(delta: float) -> void:
 	if uses_gravity:
 		velocity.y = minf(velocity.y + GRAVITY * delta, 500.0)
 	attack_timer = maxf(attack_timer - delta, 0.0)
-	if stun_time > 0.0:
-		stun_time -= delta
+	if stun_time > 0.0 or (status and status.is_stunned()):
+		stun_time = maxf(stun_time - delta, 0.0)
 		velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
 		if not uses_gravity:
 			velocity.y = move_toward(velocity.y, 0.0, 500.0 * delta)
@@ -101,6 +102,8 @@ func _physics_process(delta: float) -> void:
 		_patrol(delta)
 	else:
 		_ai(delta)
+	if status:
+		velocity.x *= status.speed_multiplier()
 	move_and_slide()
 	sprite.flip_h = facing < 0
 
@@ -192,6 +195,8 @@ func _on_hurt(info: DamageInfo) -> void:
 		return
 	aggroed = true
 	hp -= info.amount
+	if status:
+		status.apply_all(info.statuses)
 	GameState.spawn_damage_number(global_position + Vector2(0, health_bar_offset),
 			info.amount, Color(1, 0.85, 0.2) if info.is_crit else Color.WHITE)
 	sprite.modulate = Color(4, 4, 4)
@@ -208,6 +213,18 @@ func _on_hurt(info: DamageInfo) -> void:
 	elif info.is_heavy and heavy_staggers:
 		stun_time = 0.35
 		_interrupt()
+	queue_redraw()
+	health_changed.emit(maxi(hp, 0), max_hp)
+	if hp <= 0:
+		_die()
+
+
+## Damage over time (StatusComponent): no knockback, crits or hit flash.
+func apply_status_damage(amount: int, tint: Color) -> void:
+	if dead:
+		return
+	hp -= amount
+	GameState.spawn_damage_number(global_position + Vector2(0, health_bar_offset), amount, tint)
 	queue_redraw()
 	health_changed.emit(maxi(hp, 0), max_hp)
 	if hp <= 0:
