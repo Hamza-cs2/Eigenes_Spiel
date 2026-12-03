@@ -21,6 +21,9 @@ const MAX_FALL_SPEED := 480.0
 const RUN_SPEED := 140.0
 const GROUND_ACCEL := 1200.0
 const GROUND_FRICTION := 1600.0
+## B3: IcePatch overlaps; accel/friction multiplier while > 0 and on the floor.
+const ICE_MULT := 0.2
+var ice_contacts := 0
 const AIR_ACCEL := 900.0
 const JUMP_VELOCITY := -330.0
 const AIR_JUMP_VELOCITY := -300.0
@@ -188,12 +191,14 @@ func _physics_process(delta: float) -> void:
 			elif heavy_attacking and on_floor:
 				speed *= 0.15
 			var accel := GROUND_ACCEL if on_floor else AIR_ACCEL
+			if on_floor and ice_contacts > 0:
+				accel *= ICE_MULT
 			if dir != 0.0:
 				velocity.x = move_toward(velocity.x, dir * speed, accel * delta)
 				# Turning is always allowed, also mid-combo: the attack follows your direction keys.
 				facing = 1 if dir > 0.0 else -1
 			else:
-				velocity.x = move_toward(velocity.x, 0.0, (GROUND_FRICTION if on_floor else AIR_ACCEL) * delta)
+				velocity.x = move_toward(velocity.x, 0.0, (GROUND_FRICTION * (ICE_MULT * 0.4 if ice_contacts > 0 else 1.0) if on_floor else AIR_ACCEL) * delta)
 		_handle_jump()
 		if Input.is_action_just_released("jump") and velocity.y < 0.0:
 			velocity.y *= JUMP_CUT

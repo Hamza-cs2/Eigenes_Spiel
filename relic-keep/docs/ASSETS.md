@@ -51,3 +51,7 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/enemies/ghoul.png` 16x32, single frame, placeholder
 - `assets/sprites/hazards/spike_trap.png` 16x8, single frame, placeholder
 - `assets/sprites/skills/{fire_bomb,bear_trap,frost_nova}.png` 16x16 single frame, placeholders
+
+- `assets/sprites/bosses/frost_colossus.png` 64x64, single frame, placeholder light blue
+- `assets/sprites/hazards/ice_patch.png` 32x8, single frame, placeholder
+- `assets/sprites/hazards/icicle.png` 8x16, single frame, placeholder
