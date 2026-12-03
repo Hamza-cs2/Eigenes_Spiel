@@ -47,3 +47,6 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/skills/test_pulse.png` 16x16 (skill icon placeholder), `assets/sprites/skills/pulse_ring.png` 64x64 (pulse ring effect)
 
 | `assets/sprites/items/shard.png` | 8x8 | placeholder, cyan, single frame |
+
+- `assets/sprites/enemies/ghoul.png` 16x32, single frame, placeholder
+- `assets/sprites/hazards/spike_trap.png` 16x8, single frame, placeholder

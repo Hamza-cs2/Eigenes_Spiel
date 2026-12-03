@@ -447,6 +447,7 @@ func _instantiate(plan: Array) -> void:
 				exit_markers.append({"position": door.global_position, "region": region_name(next_region)})
 	for room in rooms:
 		room.enemy_weights = (region.data as RegionData).enemy_weights
+		room.hazards = (region.data as RegionData).hazards
 		room.populate(level_index, _rng)
 	_place_upgrade_scrolls()
 

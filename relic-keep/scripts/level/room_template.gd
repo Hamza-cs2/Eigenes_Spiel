@@ -26,6 +26,7 @@ const ENEMY_SCENES := {
 	"archer": preload("res://scenes/enemies/archer.tscn"),
 	"flyer": preload("res://scenes/enemies/flyer.tscn"),
 	"brute": preload("res://scenes/enemies/brute.tscn"),
+	"ghoul": preload("res://scenes/enemies/ghoul.tscn"),
 }
 const ITEM_PICKUP := preload("res://scenes/items/item_pickup.tscn")
 ## Enemies never spawn closer than this to each other.
@@ -113,6 +114,8 @@ func populate(p_level: int, p_rng: RandomNumberGenerator) -> void:
 	level_index = p_level
 	rng = p_rng
 	_spawn_enemies()
+	if room_type == RoomType.NORMAL:
+		HazardPlacer.place(self, hazards, rng) # R1
 	_spawn_items()
 	_populate_extra()
 
@@ -187,6 +190,8 @@ func _spawn_guarded_key() -> void:
 
 ## Set by the level from RegionData.enemy_weights (empty = default mix below).
 var enemy_weights: Dictionary = {}
+## Set by the level from RegionData.hazards.
+var hazards: Array[PackedScene] = []
 
 
 func pick_ground_kind() -> String:
