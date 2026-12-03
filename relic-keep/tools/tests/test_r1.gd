@@ -47,6 +47,7 @@ func run() -> void:
 	var p2: Player = load("res://scenes/player/player.tscn").instantiate()
 	p2.position = t.position
 	add_child(p2)
+	p2.set_physics_process(false) # no floor here: keep the test player on the trap
 	var e: Enemy = load("res://scenes/enemies/walker.tscn").instantiate()
 	e.position = t.position + Vector2(0, 0)
 	add_child(e)
@@ -62,6 +63,7 @@ func run() -> void:
 	t._t = 100.0
 	await wait(0.4)
 	check(GameState.hp == hp1, "warning trap does no damage")
+	if p2.invincible_timer: p2.invincible_timer.stop()
 	t._set_state(SpikeTrap.State.UP)
 	t._t = 100.0
 	await wait(0.3)
