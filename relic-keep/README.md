@@ -237,3 +237,11 @@ Player (CharacterBody2D, player.gd, group "player", Layer 2, Mask 1+7)
   ```
   In the Inspector, pick the **Attacks** (`slash`, `charge`, `slam`, `volley`, `summon`), **Summon Kinds**, **Phase 2 Ratio**, **Attack Pause**, and the projectile/shockwave scenes.
 - **Rebuild the TileSet:** `godot --headless --path . -s res://tools/build_tileset.gd`
+
+## F2 – Audio
+Autoload `Audio` (`scripts/autoload/audio.gd`, no scene): pool of 12 `AudioStreamPlayer` + 12 `AudioStreamPlayer2D` for SFX, two `AudioStreamPlayer` on bus Music for crossfading.
+- `Audio.sfx("id")` or `Audio.sfx("id", world_pos)` (positional), `Audio.music("id", fade := 1.0)`, `Audio.stop_music(fade)`, `Audio.set_bus_volume(bus, linear)`.
+- Buses (`default_bus_layout.tres`): Master, Music, SFX, UI.
+- Bank `data/audio/sound_bank.json`: `{"sfx": {id: {file, bus, volume_db, pitch_rand}}, "music": {id: {file, volume_db}}}`. Unknown id or missing file = one warning, silence. Add music by dropping a file in `assets/audio/music/` and adding an entry under `"music"`.
+- Placeholders: `python3 tools/gen_placeholder_sfx.py` regenerates the 15 wavs in `assets/audio/sfx/` and rewrites the bank's sfx part (it resets `music` to empty; edit it if you add music). Replace a sound by overwriting the file.
+- Not hooked into gameplay yet (task A1).
