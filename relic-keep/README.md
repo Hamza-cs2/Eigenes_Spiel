@@ -368,3 +368,8 @@ Elite: x2.5 HP, scale 1.25, 3x coins, 25% key. Affixes: `fast` (x1.4 speed), `sh
 Holds enemy scaling (depth/loop/hard region), prices, sell share, vault cost/chance, enemies per room, elites, drop chances, upgrade weight growth, defense room durability/waves, and placeholders for flask and shard keep %.
 
 **How to balance:** open `data/balance.tres` in the Godot inspector and edit the grouped values; no code changes needed. New tunables: add an `@export` (with a comment) to `Balance` and read it via `Balance.get_default().x`.
+
+## R1 – Prison Depths
+**Ghoul** (`scenes/enemies/ghoul.tscn`, `GhoulEnemy extends MeleeEnemy`): same tree as Walker + `Chain` (Line2D). 40 HP / 8 dmg. Chain throw (`@export` chain_range 120, windup 0.6 green glow, cooldown 4): needs line of sight; on hit deals `chain_damage` and pulls the player `pull_distance` (60 px) toward it; otherwise melee. Kind `ghoul` in `RoomTemplate.ENEMY_SCENES`, weight in `prison_depths.tres`. Sprite `assets/sprites/enemies/ghoul.png` 16x32.
+**Spike trap** (`scenes/hazards/spike_trap.tscn`, `SpikeTrap`): Node2D (origin = feet) with `Sprite`, `PlayerHitbox` (layer 5, hurts player) and `EnemyHitbox` (layer 4, hurts enemies), 12 dmg. Cycle hidden 1.6 / warning 0.4 (flash) / up 0.6 (`state`, exports). Sprite `assets/sprites/hazards/spike_trap.png` 16x8.
+**HazardPlacer** (`scripts/level/hazard_placer.gd`): `place(room, hazards, rng)` puts 0-2 of `RegionData.hazards` on floor cells (solid, 2 free above) at least 2 tiles from exits, enemy/item spawns, PlayerSpawn, LevelExit; called for NORMAL rooms in `populate()`; `Level` copies `RegionData.hazards` to `room.hazards`. Test: `tools/tests/test_r1.gd`.

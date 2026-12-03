@@ -42,3 +42,5 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 | `assets/sprites/warden.png` | 32x64 | padded from 28x34 |
 | `assets/tiles/tiles.png` | 64x16 | ok |
 - `assets/sprites/weapons/rusty_sword.png` 16x16, single frame, placeholder
+- `assets/sprites/enemies/ghoul.png` 16x32, single frame, placeholder
+- `assets/sprites/hazards/spike_trap.png` 16x8, single frame, placeholder
