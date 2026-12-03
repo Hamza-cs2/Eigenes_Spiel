@@ -446,3 +446,12 @@ ParryDagger (Node2D, scripts/weapons/parry_dagger.gd, extends OffHand)
    └─ StabHitbox (Hitbox, layer 4)
 ```
 `data/weapons/parry_dagger.tres` (RARE). Tap `offhand`: 0.25 s parry window; a hit in it is negated (amount 0, Player._on_hurt returns early), attacker gets stun 1 s, player i-frames 0.4 s, riposte hitbox (x3 damage stat, crit) + `scenes/effects/riposte_flash.tscn`. No hit: stab (0.6x) at the window's end. Cooldown 0.6 s. All numbers `@export` on the scene root. Test: tools/tests/test_w4.gd.
+
+## W5 – Projectiles + Bow
+```
+Player
+└─ BowHandler (Node2D, scripts/weapons/bow_handler.gd, scenes/weapons/bow_handler.tscn)
+   └─ ChargeBar (Node2D, charge_bar.gd – placeholder bar above head)
+Projectile (Area2D/Hitbox, scenes/combat/projectile.tscn, scripts/combat/projectile.gd)
+```
+`projectile.tscn` (was arrow.tscn) is shared: default layer 16 (EnemyAttack, archer); BowHandler sets layer 8 (PlayerAttack). `max_hits` = Hurtboxes hit before it vanishes. Bow = `WeaponData.Type.RANGED` (counts as two-handed); `player.gd` skips melee while `bow.is_active()`. Hold `attack` to charge (0.25/0.5/0.8 s = x0.6/1.0/1.6, release before 0.25 s cancels), full charge pierces 2 enemies (max_hits 3 counts one stop); `heavy_attack` = 3-arrow spread. Aim = held direction (left/right/down/`jump`=up, 8 dirs), default facing. All tunables are @export on BowHandler. Test: tools/tests/test_w5.gd.

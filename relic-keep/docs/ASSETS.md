@@ -63,3 +63,6 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/weapons/shield.png` 16x16, single frame, placeholder (shield + icon)
 
 - `assets/sprites/weapons/parry_dagger.png` – 16x16, single frame (W4 placeholder, weapon icon/sprite).
+
+- `assets/sprites/weapons/hunting_bow.png` 16x16, single frame, placeholder
+- `assets/sprites/arrow.png` 8x4 (shared projectile sprite)

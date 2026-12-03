@@ -6,7 +6,7 @@
 [sub_resource type="RectangleShape2D" id="Shape"]
 size = Vector2(8, 3)
 
-[node name="Arrow" type="Area2D"]
+[node name="Projectile" type="Area2D"]
 collision_layer = 16
 collision_mask = 1
 script = ExtResource("1_s")
