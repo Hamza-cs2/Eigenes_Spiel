@@ -5,10 +5,12 @@ extends Node
 const RELIC_DIR := "res://data/relics"
 const UPGRADE_DIR := "res://data/upgrades"
 const WEAPON_DIR := "res://data/weapons"
+const SKILL_DIR := "res://data/skills"
 
 var relics: Array[ItemData] = []
 var upgrades: Array[UpgradeData] = []
 var weapons: Array[WeaponData] = []
+var skills: Array[SkillData] = []
 
 
 func _ready() -> void:
@@ -19,6 +21,10 @@ func reload() -> void:
 	relics.clear()
 	upgrades.clear()
 	weapons.clear()
+	skills.clear()
+	for k in _load_folder(SKILL_DIR):
+		if k is SkillData:
+			skills.append(k)
 	for w in _load_folder(WEAPON_DIR):
 		if w is WeaponData:
 			weapons.append(w)
@@ -52,7 +58,7 @@ func weapon_by_id(id: String) -> WeaponData:
 
 ## Random weapon of that rarity (null if none exist).
 func random_weapon(rarity: ItemData.Rarity, rng: RandomNumberGenerator = null) -> WeaponData:
-	var options := weapons.filter(func(w: WeaponData) -> bool: return w.rarity == rarity)
+	var options := weapons.filter(func(w: WeaponData) -> bool: return w.lootable and w.rarity == rarity)
 	if options.is_empty():
 		return null
 	var i := rng.randi_range(0, options.size() - 1) if rng else randi_range(0, options.size() - 1)
@@ -76,7 +82,7 @@ func roll_upgrades(count: int, level: int, rng: RandomNumberGenerator) -> Array[
 		var weights: Array[float] = []
 		var total := 0.0
 		for up in pool:
-			var w: float = up.weight * (1.0 + 0.25 * level * up.rarity)
+			var w: float = up.weight * (1.0 + Balance.get_default().upgrade_weight_per_level * level * up.rarity)
 			weights.append(w)
 			total += w
 		var roll := rng.randf() * total
@@ -89,3 +95,19 @@ func roll_upgrades(count: int, level: int, rng: RandomNumberGenerator) -> Array[
 		out.append(pool[pick])
 		pool.remove_at(pick)
 	return out
+
+
+func skill_by_id(id: String) -> SkillData:
+	for k in skills:
+		if k.id == id:
+			return k
+	return null
+
+
+## Random skill of that rarity (null if none exist).
+func random_skill(rarity: ItemData.Rarity, rng: RandomNumberGenerator = null) -> SkillData:
+	var options := skills.filter(func(k: SkillData) -> bool: return k.rarity == rarity and k.lootable)
+	if options.is_empty():
+		return null
+	var i := rng.randi_range(0, options.size() - 1) if rng else randi_range(0, options.size() - 1)
+	return options[i]

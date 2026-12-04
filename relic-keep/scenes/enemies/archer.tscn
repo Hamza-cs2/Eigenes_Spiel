@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/archer_enemy.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/sprites/archer.png" id="2_t"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
-[ext_resource type="PackedScene" path="res://scenes/combat/arrow.tscn" id="5_ar"]
+[ext_resource type="PackedScene" path="res://scenes/combat/projectile.tscn" id="5_ar"]
 
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
 [sub_resource type="RectangleShape2D" id="Body"]

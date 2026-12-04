@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/bow_handler.gd" id="1_b"]
+[ext_resource type="Script" path="res://scripts/weapons/charge_bar.gd" id="2_c"]
+
+[node name="BowHandler" type="Node2D"]
+script = ExtResource("1_b")
+
+[node name="ChargeBar" type="Node2D" parent="."]
+position = Vector2(0, -34)
+script = ExtResource("2_c")

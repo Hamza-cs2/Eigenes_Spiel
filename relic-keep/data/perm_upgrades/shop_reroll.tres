@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PermUpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/perm_upgrade_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+id = &"shop_reroll"
+name_key = "PU_SHOP_REROLL"
+desc_key = "PU_SHOP_REROLL_DESC"
+max_level = 1
+costs = PackedInt32Array(80)
+effect_per_level = "PU_SHOP_REROLL_FX"
+amount_per_level = 1

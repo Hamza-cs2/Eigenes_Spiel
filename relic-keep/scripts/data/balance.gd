@@ -1,0 +1,98 @@
+class_name Balance
+extends Resource
+## All gameplay tunables in one place (data/balance.tres). Read via Balance.get_default().
+
+const DEFAULT_PATH := "res://data/balance.tres"
+static var _default: Balance
+
+
+static func get_default() -> Balance:
+	if _default == null:
+		_default = load(DEFAULT_PATH) as Balance
+		if _default == null:
+			_default = Balance.new()
+	return _default
+
+
+@export_group("Enemy scaling")
+## HP multiplier added per level beyond the first.
+@export var enemy_hp_per_depth := 0.3
+## Damage multiplier added per level beyond the first.
+@export var enemy_dmg_per_depth := 0.2
+## HP multiplier per loop (compounding).
+@export var loop_hp_mult := 1.5
+## Damage multiplier per loop (compounding).
+@export var loop_dmg_mult := 1.3
+## Extra loop-like scaling levels for hard regions (placeholder).
+@export var hard_region_scaling_levels := 1
+
+@export_group("Economy")
+## Base shop price per rarity (common, rare, legendary).
+@export var price_base: Array[int] = [60, 140, 300]
+## Price increase per level beyond the first (0.15 = +15%).
+@export var price_per_level := 0.15
+## Share of the shop price paid when selling a relic.
+@export var sell_share := 0.4
+## Vault coin cost on level 1.
+@export var vault_cost_base := 100
+## Vault coin cost increase per level beyond the first.
+@export var vault_cost_per_level := 25
+
+@export_group("Rooms")
+## Enemies in BRANCH rooms (min, max).
+@export var branch_enemies_min := 0
+@export var branch_enemies_max := 2
+## END rooms: min enemies, extra max per 2 levels.
+@export var end_enemies_min := 2
+## Normal rooms: base min/max enemies (level_index / 2 added to min, level_index to max).
+@export var room_enemies_min := 2
+@export var room_enemies_max := 4
+## Chance that a treasure side room is locked (vault).
+@export_range(0.0, 1.0) var vault_chance := 0.7
+
+@export_group("Elites")
+@export_range(0.0, 1.0) var elite_chance := 0.05
+@export var elite_chance_per_depth := 0.02
+@export var elite_chance_per_loop := 0.05
+@export var elite_hp_mult := 2.5
+@export var elite_scale_mult := 1.25
+@export var elite_fast_mult := 1.4
+@export var elite_shield_hits := 3
+@export var elite_coin_mult := 3
+@export_range(0.0, 1.0) var elite_key_chance := 0.25
+@export var elite_split_count := 2
+
+@export_group("Drops")
+## Chance an enemy drops a health orb.
+@export_range(0.0, 1.0) var health_orb_chance := 0.15
+## Chance a normal enemy drops a key.
+@export_range(0.0, 1.0) var enemy_key_chance := 0.03
+## Upgrade roll weight growth per level * rarity.
+@export var upgrade_weight_per_level := 0.25
+
+@export_group("Defense room")
+## Relic durability = base + level_index * per_level.
+@export var defense_durability_base := 120
+@export var defense_durability_per_level := 20
+@export var defense_waves_base := 2
+@export var defense_waves_min := 3
+@export var defense_waves_max := 6
+
+@export_group("Flask (placeholder)")
+@export var flask_charges := 2
+## Fraction of max HP healed per flask.
+@export var flask_heal := 0.4
+
+@export_group("Shards (placeholder)")
+@export var shard_keep_base := 0.5
+@export var shard_keep_per_level := 0.1
+@export var shard_keep_max := 0.9
+
+@export_group("Flask M7")
+@export var flask_drink_time := 0.8
+@export var flask_drink_speed := 0.4
+@export_group("Shards")
+@export var shards_elite := 3
+@export var shards_miniboss := 10
+@export var shards_boss := 25
+@export var hard_region_shard_mult := 2.0

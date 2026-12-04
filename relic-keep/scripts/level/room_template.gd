@@ -26,6 +26,8 @@ const ENEMY_SCENES := {
 	"archer": preload("res://scenes/enemies/archer.tscn"),
 	"flyer": preload("res://scenes/enemies/flyer.tscn"),
 	"brute": preload("res://scenes/enemies/brute.tscn"),
+	"ghoul": preload("res://scenes/enemies/ghoul.tscn"),
+	"sludge_spitter": preload("res://scenes/enemies/sludge_spitter.tscn"),
 }
 const ITEM_PICKUP := preload("res://scenes/items/item_pickup.tscn")
 ## Enemies never spawn closer than this to each other.
@@ -113,6 +115,8 @@ func populate(p_level: int, p_rng: RandomNumberGenerator) -> void:
 	level_index = p_level
 	rng = p_rng
 	_spawn_enemies()
+	if room_type == RoomType.NORMAL:
+		HazardPlacer.place(self, hazards, rng) # R1
 	_spawn_items()
 	_populate_extra()
 
@@ -129,10 +133,10 @@ func enemy_count() -> int:
 		RoomType.START, RoomType.DEFENSE, RoomType.SHOP, RoomType.MINIBOSS, RoomType.BOSS:
 			return 0
 		RoomType.BRANCH:
-			return 0 if vault else rng.randi_range(0, 2)
+			return 0 if vault else rng.randi_range(Balance.get_default().branch_enemies_min, Balance.get_default().branch_enemies_max)
 		RoomType.END:
-			return rng.randi_range(2, 2 + level_index / 2)
-	return rng.randi_range(2 + level_index / 2, 4 + level_index)
+			return rng.randi_range(Balance.get_default().end_enemies_min, Balance.get_default().end_enemies_min + level_index / 2)
+	return rng.randi_range(Balance.get_default().room_enemies_min + level_index / 2, Balance.get_default().room_enemies_max + level_index)
 
 
 func _spawn_enemies() -> void:
@@ -187,6 +191,8 @@ func _spawn_guarded_key() -> void:
 
 ## Set by the level from RegionData.enemy_weights (empty = default mix below).
 var enemy_weights: Dictionary = {}
+## Set by the level from RegionData.hazards.
+var hazards: Array[PackedScene] = []
 
 
 func pick_ground_kind() -> String:

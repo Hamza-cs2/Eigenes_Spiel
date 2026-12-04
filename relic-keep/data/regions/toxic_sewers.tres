@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
 
+[ext_resource type="PackedScene" path="res://scenes/hazards/poison_pool.tscn" id="2"]
+
 [resource]
 script = ExtResource("1")
 id = "toxic_sewers"
@@ -12,7 +14,9 @@ clear_color = Color(0.04, 0.09, 0.06, 1)
 enemy_weights = {
 "archer": 2,
 "brute": 1,
+"sludge_spitter": 2,
 "walker": 3
 }
+hazards = Array[PackedScene]([ExtResource("2")])
 music_id = "toxic_sewers"
 is_hard = false

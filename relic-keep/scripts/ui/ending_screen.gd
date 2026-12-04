@@ -8,6 +8,7 @@ signal continue_pressed
 
 
 func _ready() -> void:
+	Audio.music("ending")
 	loop_label.text = tr("END_LOOP") % (GameState.loop + 1)
 	continue_button.pressed.connect(continue_pressed.emit)
 	continue_button.grab_focus()

@@ -6,7 +6,12 @@
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/slash.png" id="5_sl"]
 
+[ext_resource type="PackedScene" path="res://scenes/player/flask.tscn" id="98_flask"]
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
+[ext_resource type="Script" path="res://scripts/player/skill_caster.gd" id="99_sc"]
+[ext_resource type="Script" path="res://scripts/player/offhand_user.gd" id="98_oh"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/bow_handler.tscn" id="97_bow"]
+
 [sub_resource type="CapsuleShape2D" id="Body"]
 radius = 5.0
 height = 20.0
@@ -187,6 +192,11 @@ one_shot = true
 wait_time = 0.8
 one_shot = true
 
+[node name="BowHandler" parent="." instance=ExtResource("97_bow")]
+
+[node name="SkillCaster" type="Node" parent="."]
+script = ExtResource("99_sc")
+
 [editable path="AttackPivot/Hitbox"]
 [editable path="AttackPivot/HeavyHitbox"]
 [editable path="Hurtbox"]
@@ -194,3 +204,8 @@ one_shot = true
 [editable path="SlamFallHitbox"]
 
 [node name="StatusComponent" parent="." instance=ExtResource("99_status")]
+
+[node name="Flask" parent="." instance=ExtResource("98_flask")]
+
+[node name="OffHandUser" type="Node" parent="."]
+script = ExtResource("98_oh")

@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/hub/portal.tscn" id="4_po"]
 [ext_resource type="PackedScene" path="res://scenes/npc/old_keeper.tscn" id="5_ok"]
 
+[ext_resource type="PackedScene" path="res://scenes/hub/blacksmith.tscn" id="6_bs"]
+
 [node name="Hub" type="Node2D"]
 script = ExtResource("1_s")
 
@@ -20,10 +22,10 @@ position = Vector2(320, 190)
 position = Vector2(320, 190)
 
 [node name="RunPortal" parent="." instance=ExtResource("4_po")]
-position = Vector2(560, 192)
+position = Vector2(448, 192)
 
 [node name="HardPortal" parent="." instance=ExtResource("4_po")]
-position = Vector2(600, 192)
+position = Vector2(584, 192)
 title_key = "HUB_PORTAL_HARD"
 tint = Color(0.9, 0.3, 0.3, 1)
 
@@ -35,3 +37,6 @@ position = Vector2(180, 192)
 
 [node name="CollectorSpot" type="Marker2D" parent="."]
 position = Vector2(260, 192)
+
+[node name="Blacksmith" parent="." instance=ExtResource("6_bs")]
+position = Vector2(180, 192)

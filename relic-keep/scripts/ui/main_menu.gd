@@ -10,6 +10,7 @@ signal start_pressed
 
 
 func _ready() -> void:
+	Audio.music("menu")
 	start_button.pressed.connect(start_pressed.emit)
 	settings_button.pressed.connect(func() -> void: settings.show())
 	settings.closed.connect(settings_button.grab_focus)

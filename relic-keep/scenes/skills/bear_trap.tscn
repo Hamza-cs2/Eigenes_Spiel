@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/bear_trap_skill.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://scenes/combat/hitbox.tscn" id="2_hb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/skills/bear_trap.png" id="3_t"]
+[ext_resource type="Resource" path="res://data/statuses/root.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/statuses/bleed.tres" id="5_b"]
+[ext_resource type="PackedScene" path="res://scenes/effects/bear_trap_snap.tscn" id="6_fx"]
+
+[sub_resource type="RectangleShape2D" id="Rect"]
+size = Vector2(14, 8)
+
+[node name="BearTrap" type="Node2D"]
+script = ExtResource("1_s")
+statuses = Array[Resource]([ExtResource("4_r"), ExtResource("5_b")])
+snap_fx = ExtResource("6_fx")
+
+[node name="Hitbox" parent="." instance=ExtResource("2_hb")]
+collision_layer = 8
+
+[node name="CollisionShape2D" parent="Hitbox" index="0"]
+position = Vector2(0, -4)
+shape = SubResource("Rect")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -4)
+texture = ExtResource("3_t")
+
+[editable path="Hitbox"]

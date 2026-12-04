@@ -14,7 +14,7 @@ func run() -> void:
 	var base := e.max_hp
 	EliteModifier.make_elite(e, &"fast")
 	check(e.max_hp == roundi(base * 2.5) and e.hp == e.max_hp, "elite hp x2.5")
-	check(is_equal_approx(e.scale.x, 1.25), "elite scale 1.25")
+	check(is_equal_approx(e.scale.x, 1.0) and is_equal_approx(e.get_node("Sprite").scale.x, 1.25), "elite: sprite x1.25, body not scaled")
 	e.queue_free()
 
 	var s := _walker()
@@ -35,10 +35,12 @@ func run() -> void:
 	var p := _walker()
 	await wait(0.1)
 	EliteModifier.make_elite(p, &"splitting")
-	var before := get_tree().get_nodes_in_group("enemies").size()
+	# Count only this test's children (a game running elsewhere spawns/kills its own enemies).
+	var before := get_children().filter(func(n: Node) -> bool: return n is Enemy).size()
 	p.apply_status_damage(p.hp, Color.WHITE)
 	await wait(0.2)
-	check(get_tree().get_nodes_in_group("enemies").size() == before + 2, "splitting spawns 2")
+	var after := get_children().filter(func(n: Node) -> bool: return n is Enemy).size()
+	check(after == before + 2, "splitting spawns 2 (%d -> %d)" % [before, after])
 	for n in get_tree().get_nodes_in_group("enemies"):
 		n.queue_free()
 
@@ -48,3 +50,4 @@ func run() -> void:
 	check(EliteModifier.roll(b, RandomNumberGenerator.new()) == null, "bosses never roll even forced")
 	GameState.force_elite = false
 	b.free()
+

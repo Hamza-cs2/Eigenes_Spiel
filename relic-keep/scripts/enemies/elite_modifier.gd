@@ -5,16 +5,17 @@ extends Node
 
 const AURA := preload("res://scenes/effects/elite_aura.tscn")
 const WALKER := preload("res://scenes/enemies/walker.tscn")
-const ELITE_CHANCE := 0.05
-const CHANCE_PER_DEPTH := 0.02
-const CHANCE_PER_LOOP := 0.05
-const HP_MULT := 2.5
-const SCALE_MULT := 1.25
-const FAST_MULT := 1.4
-const SHIELD_HITS := 3
-const COIN_MULT := 3
-const KEY_CHANCE := 0.25
-const SPLIT_COUNT := 2
+const FLYER := preload("res://scenes/enemies/flyer.tscn")
+static var ELITE_CHANCE: float = Balance.get_default().elite_chance
+static var CHANCE_PER_DEPTH: float = Balance.get_default().elite_chance_per_depth
+static var CHANCE_PER_LOOP: float = Balance.get_default().elite_chance_per_loop
+static var HP_MULT: float = Balance.get_default().elite_hp_mult
+static var SCALE_MULT: float = Balance.get_default().elite_scale_mult
+static var FAST_MULT: float = Balance.get_default().elite_fast_mult
+static var SHIELD_HITS: int = Balance.get_default().elite_shield_hits
+static var COIN_MULT: int = Balance.get_default().elite_coin_mult
+static var KEY_CHANCE: float = Balance.get_default().elite_key_chance
+static var SPLIT_COUNT: int = Balance.get_default().elite_split_count
 const AFFIXES: Array[StringName] = [&"fast", &"shielded", &"burning", &"splitting"]
 const AFFIX_COLORS := {
 	&"fast": Color(0.4, 0.9, 1.0), &"shielded": Color(0.6, 0.6, 1.0),
@@ -45,18 +46,27 @@ static func make_elite(e: Enemy, p_affix: StringName) -> EliteModifier:
 	m.affix = p_affix
 	e.max_hp = roundi(e.max_hp * HP_MULT)
 	e.hp = e.max_hp
-	e.scale *= SCALE_MULT
+	# Visual only: never scale a physics body (CharacterBody2D) – it breaks collisions (enemies sank into floors).
+	var spr := e.get_node_or_null("Sprite") as Node2D
+	if spr:
+		spr.scale *= SCALE_MULT
+		spr.position.y *= SCALE_MULT
 	e.coin_drop *= COIN_MULT
 	e.key_drop_chance = KEY_CHANCE
 	var aura := AURA.instantiate() as CPUParticles2D
 	aura.color = AFFIX_COLORS.get(p_affix, Color.WHITE)
 	e.add_child(m)
-	m.add_child(aura)
+	# The modifier is a plain Node (no transform) -> the aura must hang on the enemy itself,
+	# otherwise every aura is drawn at world (0, 0).
+	aura.name = "EliteAura"
+	aura.position = spr.position if spr else Vector2(0, -12)
+	e.add_child(aura)
 	m._apply()
 	return m
 
 
 func _apply() -> void:
+	enemy.died.connect(func(_e: Enemy) -> void: _drop_shards())
 	match affix:
 		&"fast":
 			enemy.move_speed *= FAST_MULT
@@ -85,12 +95,30 @@ func _on_hurt_first(info: DamageInfo) -> void:
 
 func _on_died(_e: Enemy) -> void:
 	var parent := enemy.get_parent()
+	var space := enemy.get_world_2d().direct_space_state
+	# Flyers split into flyers, ground enemies into walkers. Never spawn inside a wall/floor:
+	# fall back to the dead enemy's own spot if the side offset is blocked.
+	var scene := FLYER if not enemy.uses_gravity else WALKER
 	for i in SPLIT_COUNT:
-		var w := WALKER.instantiate() as Enemy
-		w.position = enemy.position + Vector2((i * 2 - 1) * 10, -4)
+		var w := scene.instantiate() as Enemy
+		var pos := enemy.position + Vector2((i * 2 - 1) * 10, -4)
+		if _blocked(space, parent, pos):
+			pos = enemy.position + Vector2(0, -4)
+		w.position = pos
 		parent.call_deferred("add_child", w)
 
 
-## TODO: Shards (M1) – drop shards once they exist.
+## True if a small box (body-sized) at local_pos overlaps world tiles.
+func _blocked(space: PhysicsDirectSpaceState2D, parent: Node, local_pos: Vector2) -> bool:
+	var q := PhysicsShapeQueryParameters2D.new()
+	var box := RectangleShape2D.new()
+	box.size = Vector2(10, 14)
+	q.shape = box
+	var world_pos: Vector2 = parent.to_global(local_pos) if parent is Node2D else local_pos
+	q.transform = Transform2D(0, world_pos + Vector2(0, -9))
+	q.collision_mask = 1
+	return not space.intersect_shape(q, 1).is_empty()
+
+
 func _drop_shards() -> void:
-	pass
+	LootPickup.spawn_shards(enemy.get_parent(), enemy.position + Vector2(0, -12), Balance.get_default().shards_elite)

@@ -1,0 +1,30 @@
+keys,en,de
+BS_NAME,Blacksmith,Schmied
+BS_TITLE,Blacksmith,Schmied
+BS_SHARDS,Shards: %d,Splitter: %d
+BS_BUY,Buy (%d),Kaufen (%d)
+BS_MAX,Maxed,Maximal
+BS_LEVEL,Lv %d/%d,Stufe %d/%d
+BS_CLOSE,Close,Schliessen
+BS_TALK,Blacksmith,Schmied
+PU_MAX_HP,Vitality,Vitalität
+PU_MAX_HP_DESC,Start every run with more health.,Starte jeden Run mit mehr Leben.
+PU_MAX_HP_FX,+10 max HP,+10 max. LP
+PU_FLASK_CHARGES,Deeper Flask,Tieferer Flakon
+PU_FLASK_CHARGES_DESC,The flask holds more charges.,Der Flakon fasst mehr Ladungen.
+PU_FLASK_CHARGES_FX,+1 charge,+1 Ladung
+PU_FLASK_HEAL,Potent Brew,Starkes Gebräu
+PU_FLASK_HEAL_DESC,The flask heals more.,Der Flakon heilt mehr.
+PU_FLASK_HEAL_FX,+10% heal,+10% Heilung
+PU_SHARD_KEEP,Shard Ward,Splitterschutz
+PU_SHARD_KEEP_DESC,Keep more shards after death.,Behalte mehr Splitter nach dem Tod.
+PU_SHARD_KEEP_FX,+10% kept,+10% behalten
+PU_START_COINS,Pocket Change,Startgeld
+PU_START_COINS_DESC,Start every run with coins.,Starte jeden Run mit Münzen.
+PU_START_COINS_FX,+50 coins,+50 Münzen
+PU_SHOP_REROLL,Haggler,Feilscher
+PU_SHOP_REROLL_DESC,One free reroll per shop.,Ein Gratis-Reroll pro Shop.
+PU_SHOP_REROLL_FX,1 free reroll,1 Gratis-Reroll
+PU_STARTING_RELIC,Heirloom,Erbstück
+PU_STARTING_RELIC_DESC,Start with a random common relic.,Starte mit einem zufälligen gewöhnlichen Relikt.
+PU_STARTING_RELIC_FX,Random common relic,Zufälliges gewöhnliches Relikt

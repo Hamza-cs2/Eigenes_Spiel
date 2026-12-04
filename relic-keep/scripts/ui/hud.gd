@@ -23,7 +23,11 @@ var _boss: Enemy
 var _toast_tween: Tween
 
 
+const WIDGETS_DIR := "res://scenes/ui/hud_widgets/"
+
+
 func _ready() -> void:
+	_load_widgets()
 	GameState.hp_changed.connect(_on_hp_changed)
 	GameState.items_changed.connect(_on_items_changed)
 	GameState.item_picked_up.connect(func(item: ItemData) -> void:
@@ -112,3 +116,21 @@ func fade_to(alpha: float, time: float) -> Signal:
 ## "Act X · Loop N" appended to the level label (loop only when > 0).
 func set_act(act: int, loop: int) -> void:
 	depth_label.text += "  " + (tr("HUD_ACT_LOOP") % [act, loop] if loop > 0 else tr("HUD_ACT") % act)
+
+
+## Every scene in scenes/ui/hud_widgets/ is added to TopLeft/Widgets (sorted by file name).
+## Features add HUD elements by dropping a scene there – no hud.tscn edits needed.
+func _load_widgets() -> void:
+	var box := get_node_or_null("TopLeft/Widgets")
+	if box == null:
+		return
+	var files: Array[String] = []
+	for f in DirAccess.get_files_at(WIDGETS_DIR):
+		f = f.trim_suffix(".remap")
+		if f.ends_with(".tscn") and not f in files:
+			files.append(f)
+	files.sort()
+	for f in files:
+		var scene := load(WIDGETS_DIR + f) as PackedScene
+		if scene:
+			box.add_child(scene.instantiate())

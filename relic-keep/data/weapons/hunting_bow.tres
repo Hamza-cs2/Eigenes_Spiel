@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/hunting_bow.png" id="2_t"]
+
+[resource]
+script = ExtResource("1_w")
+id = "hunting_bow"
+weapon_name = "Hunting Bow"
+type = 3
+rarity = 0
+lootable = false
+icon = ExtResource("2_t")
+sprite = ExtResource("2_t")
+statuses = Array[String]([])
+price = 70
+attack_speed_mult = 1.0
+description = "Two-handed. Hold attack to charge, release to shoot. Heavy fires a 3-arrow spread."
