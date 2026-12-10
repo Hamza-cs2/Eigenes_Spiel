@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LoreNoteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/lore_note_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "rampart_watch"
+order = 9
+title_key = "LN_RAMPART_WATCH_TITLE"
+body_key = "LN_RAMPART_WATCH_BODY"
+region_id = "frozen_ramparts"

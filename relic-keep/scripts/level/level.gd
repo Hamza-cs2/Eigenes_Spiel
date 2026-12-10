@@ -478,6 +478,14 @@ func _instantiate(plan: Array) -> void:
 	if rd.decorator_script: # R3: region tile decorator (RegionData.decorator_script)
 		rd.decorator_script.new().decorate(self, rooms, _rng)
 	_place_upgrade_scrolls()
+	LoreNotePickup.place_in_level(rooms, rd, _lore_rng()) # L2
+
+
+## L2: own RNG (derived from the level RNG's seed) so lore notes don't shift later level generation.
+func _lore_rng() -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([_rng.seed, level_index, region_id])
+	return r
 
 
 ## 2-3 scrolls of power per level, on random ground spots in normal rooms (Dead Cells style).

@@ -10,6 +10,7 @@ signal tutorial_pressed
 @onready var settings: SettingsMenu = %Settings
 @onready var quit_button: Button = %QuitButton
 @onready var best_label: Label = %BestLabel
+@onready var codex_button: Button = %CodexButton # M6
 
 
 func _ready() -> void:
@@ -27,4 +28,9 @@ func _ready() -> void:
 	tutorial_button.focus_neighbor_bottom = tutorial_button.get_path_to(settings_button)
 	var nav := MenuInput.attach(self, $Box, Callable(), func() -> bool: return not settings.visible)
 	settings.visibility_changed.connect(func() -> void: nav.prompts.visible = not settings.visible)
+	# M6: Codex sits right of Quit (A/D), like Tutorial next to Start.
+	codex_button.pressed.connect(func() -> void: CodexScreen.open(self).closed.connect(codex_button.grab_focus))
+	MenuNav.link([quit_button, codex_button], false)
+	codex_button.focus_neighbor_top = codex_button.get_path_to(settings_button)
+	codex_button.focus_neighbor_bottom = codex_button.get_path_to(start_button)
 	start_button.grab_focus()

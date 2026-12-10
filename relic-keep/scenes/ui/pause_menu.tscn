@@ -23,9 +23,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -300.0
-offset_top = -45.0
+offset_top = -56.0
 offset_right = -160.0
-offset_bottom = 45.0
+offset_bottom = 56.0
 theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="Box"]
@@ -44,6 +44,10 @@ text = "S_BUTTON"
 [node name="AbandonButton" type="Button" parent="Box"]
 unique_name_in_owner = true
 text = "PAUSE_ABANDON"
+
+[node name="CodexButton" type="Button" parent="Box"]
+unique_name_in_owner = true
+text = "CX_BUTTON"
 
 [node name="Inventory" parent="." instance=ExtResource("2_p")]
 unique_name_in_owner = true

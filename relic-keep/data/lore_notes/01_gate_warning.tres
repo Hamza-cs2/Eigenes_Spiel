@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LoreNoteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/lore_note_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "gate_warning"
+order = 1
+title_key = "LN_GATE_WARNING_TITLE"
+body_key = "LN_GATE_WARNING_BODY"
+region_id = ""

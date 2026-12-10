@@ -660,3 +660,19 @@ BossPresentation (Node, boss_presentation.gd) -> Card (CanvasLayer, layer 20) ->
 - Music: `Audio.music(id)` – `BossEnemy.music_id` wins, else arena default (`miniboss` / `boss` / `final_boss`). On death the previous track comes back.
 - Death: `Engine.time_scale = slowmo_scale` for `slowmo_time` real seconds (held against hit-stop, restored on free). `BossEnemy.presentation_slowmo = false` skips it (Ash King has its own).
 - Tunables: exports on the scene root (card fade/hold, camera times/zoom, slow-mo scale/time).
+
+## M6 – Codex screen, L2 – Lore notes
+`scenes/ui/codex_screen.tscn` (`CodexScreen`), opened with `CodexScreen.open(any_node)` (pauses, restores the pause state on close). Entry points: main menu `CodexButton` (appended after Quit), pause menu `CodexButton` (appended after Abandon), hub `CodexLectern` (E).
+```
+CodexScreen (CanvasLayer, layer 25, process always, codex_screen.gd)
+└─ Root (Control) > Dim (ColorRect), Box (VBox)
+   ├─ Title, TabRow (HBox: Weapons, Relics, Skills, Lore, Stats, Regions Labels), CountLabel
+   ├─ Body (HBox) > Scroll > List (VBox, one Button per entry) | Detail (VBox) > IconFrame (ColorRect) > Icon (TextureRect), NameLabel, DescLabel
+   └─ Hint   (+ MenuInput / MenuPrompts added at runtime)
+CodexLectern (hub, inherits npc.tscn, codex_lectern.gd): talk() opens the codex
+LoreNote (Area2D layer 6 mask 2, lore_note_pickup.gd `LoreNotePickup`) > Icon (Sprite2D), CollisionShape2D
+```
+- Keys: W/S entries, A/D tabs (wraps), E select, Q/Esc close. Unseen items/regions/notes = "???" + black silhouette of the icon, no text.
+- Data: `CodexScreen.entries_for(tab)`; progress in `CodexBook` (static, `scripts/meta/codex_book.gd`) = arrays in `MetaState.flags`: `codex_seen`, `lore_notes`, `regions_visited`. Hooks (one line each in GameState): `item_picked_up`, `equip_weapon`, `equip_skill`, start weapon, `enter_region`.
+- Lore notes: `LoreNoteData` .tres in `data/lore_notes/` (auto-loaded; id, order, title_key, body_key, optional region_id = preferred region). 20 notes, text in `data/text/lore_notes.csv`. Level calls `LoreNotePickup.place_in_level()` after the scrolls: chance `Balance.lore_note_chance` (0.35) / `lore_note_chance_hard` (0.75), one uncollected note on a normal-room spot.
+- Text: `data/text/codex.csv` (CX_*). Tests: `tools/tests/test_m6.gd`, `test_l2.gd`.

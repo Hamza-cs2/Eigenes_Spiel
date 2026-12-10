@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://ba1dts7ycmx2o"
+
+[deps]
+
+files=["res://data/text/lore_notes.en.translation", "res://data/text/lore_notes.de.translation"]
+
+source_file="res://data/text/lore_notes.csv"
+dest_files=["res://data/text/lore_notes.en.translation", "res://data/text/lore_notes.de.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

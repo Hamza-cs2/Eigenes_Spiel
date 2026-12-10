@@ -64,10 +64,20 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "S_BUTTON"
 
-[node name="QuitButton" type="Button" parent="Box"]
+[node name="QuitRow" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="QuitButton" type="Button" parent="Box/QuitRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "MENU_QUIT"
+
+[node name="CodexButton" type="Button" parent="Box/QuitRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "CX_BUTTON"
 
 [node name="BestLabel" type="Label" parent="Box"]
 unique_name_in_owner = true

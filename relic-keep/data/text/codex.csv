@@ -1,0 +1,32 @@
+keys,en,de
+CX_BUTTON,Codex,Kodex
+CX_TITLE,Codex,Kodex
+CX_TAB_WEAPONS,Weapons,Waffen
+CX_TAB_RELICS,Relics,Relikte
+CX_TAB_SKILLS,Skills,Fertigkeiten
+CX_TAB_LORE,Notes,Notizen
+CX_TAB_STATS,Stats,Statistik
+CX_TAB_REGIONS,Regions,Regionen
+CX_TAB_HINT,[A/D] Tab,[A/D] Reiter
+CX_COUNT,%d / %d found,%d / %d gefunden
+CX_UNKNOWN,???,???
+CX_UNSEEN_DESC,Not found yet.,Noch nicht gefunden.
+CX_NOTE_UNKNOWN,Undiscovered note,Unentdeckte Notiz
+CX_NOTE_UNSEEN_DESC,Somewhere in the Keep this note is waiting.,Irgendwo in der Festung wartet diese Notiz.
+CX_NOTE_FOUND,Lore note found: %s,Notiz gefunden: %s
+CX_REGION_UNVISITED,Not visited yet.,Noch nicht besucht.
+CX_REGION_VISITED,Visited.,Besucht.
+CX_REGION_HARD,Hard region.,Schwere Region.
+CX_STAT_RUNS,Runs,Durchläufe
+CX_STAT_DEATHS,Deaths,Tode
+CX_STAT_KILLS,Kills,Besiegte Feinde
+CX_STAT_BEST_LEVEL,Deepest level,Tiefste Ebene
+CX_STAT_BEST_LOOP,Highest loop,Höchster Zyklus
+CX_STAT_TOTAL_COINS,Coins collected,Gesammelte Münzen
+CX_STAT_PLAY_TIME,Time played,Spielzeit
+CX_STAT_CLEARS,Ash King defeated,Aschekönig besiegt
+CX_STAT_FASTEST_CLEAR,Fastest clear,Schnellster Sieg
+CX_STAT_SHARDS,Shards,Splitter
+CX_STAT_DESC,Lifetime statistics across all runs.,Statistik über alle Durchläufe.
+CX_LECTERN,Codex,Kodex
+CX_READ,Read,Lesen

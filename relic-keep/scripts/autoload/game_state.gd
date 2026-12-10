@@ -103,6 +103,7 @@ var _lifesteal_acc := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # so F11 also works in the pause menu
+	item_picked_up.connect(CodexBook.mark_seen) # M6: codex "seen"
 	_load_save()
 
 
@@ -164,6 +165,7 @@ func start_new_run(hard := false) -> void:
 	skill_cd = [0.0, 0.0]
 	skills_changed.emit()
 	main_hand = ItemDB.weapon_by_id(DEFAULT_WEAPON_ID)
+	CodexBook.mark_seen(main_hand) # M6
 	off_hand = null
 	upgrades.clear()
 	upgrade_count = 0
@@ -208,6 +210,7 @@ func enter_region(id: String) -> void:
 	no_health_orbs = false
 	flask_disabled = false
 	region_id = id
+	CodexBook.mark_region(id) # M6
 	if not visited_regions.has(id):
 		visited_regions.append(id)
 	var rd := RegionData.by_id(id)
@@ -239,6 +242,7 @@ func clear_loop() -> float:
 ## Equips a weapon: OFF_HAND type goes to off_hand (refused while a 2H is held), others to main_hand
 ## (a two-handed weapon clears off_hand). Returns the replaced weapon.
 func equip_weapon(w: WeaponData) -> WeaponData:
+	CodexBook.mark_seen(w) # M6
 	var old: WeaponData
 	if w.type == WeaponData.Type.OFF_HAND:
 		if main_hand != null and main_hand.is_two_handed():
@@ -341,6 +345,7 @@ func _process(delta: float) -> void:
 ## Puts a skill into slot 0/1 and returns the replaced one (null if empty). Resets that slot's cooldown.
 func equip_skill(slot: int, data: SkillData) -> SkillData:
 	var old := skills[slot] as SkillData
+	CodexBook.mark_seen(data) # M6
 	skills[slot] = data
 	skill_cd[slot] = 0.0
 	_skill_cd_total[slot] = 0.0
