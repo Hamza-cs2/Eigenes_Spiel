@@ -4,7 +4,7 @@ extends TestCase
 
 func run() -> void:
 	var all := PermUpgradeData.load_all()
-	check(all.size() == 7, "7 perm upgrades loaded")
+	check(all.size() == 8, "8 perm upgrades loaded")
 	for u in all:
 		check(u.costs.size() >= u.max_level and tr(u.name_key) != u.name_key, "data+text ok " + String(u.id))
 	var saved_shards := MetaState.shards
@@ -45,7 +45,7 @@ func run() -> void:
 	get_tree().root.add_child.call_deferred(menu)
 	await wait(0.1)
 	check(get_tree().paused, "menu pauses")
-	check(menu.buttons.size() == 7, "7 rows")
+	check(menu.buttons.size() == 8, "8 rows")
 	check(menu.buttons[&"shop_reroll"].disabled and not menu.buttons[&"max_hp"].disabled, "affordability disables")
 	menu.buttons[&"max_hp"].pressed.emit()
 	await wait(0.1)

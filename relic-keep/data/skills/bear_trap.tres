@@ -15,3 +15,4 @@ cooldown = 10.0
 scene = ExtResource("2_sc")
 price = 40
 lootable = true
+mp_cost = 10.0
