@@ -134,3 +134,5 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/skills/crossbow_turret.png` 16x16 (skill icon + turret sprite), `crossbow_bolt.png` 8x4 (bolt, set on projectile.tscn's Sprite), `relic_barrier.png` 16x16 (icon), `shadow_step.png` 16x16 (icon); barrier bubble reuses `pulse_ring.png` 64x64 at x0.5
 - `scenes/effects/shadow_step_puff.tscn`, `relic_barrier_break.tscn` (CPUParticles2D one-shot)
 - `assets/audio/sfx/skill_turret_shot.wav`, `skill_barrier.wav`, `skill_barrier_break.wav`, `skill_shadow_step.wav` (tools/gen_placeholder_sfx.py)
+- `assets/sprites/hazards/ice_spike.png` 16x32, single frame, placeholder (B4)
+- `assets/sprites/hazards/frost_nova_ring.png` 64x64, single frame, placeholder ring (B4)

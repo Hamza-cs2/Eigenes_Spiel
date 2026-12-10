@@ -143,3 +143,29 @@ static func get_default() -> Balance:
 ## L2: chance per level that one uncollected lore note is placed (normal / hard regions).
 @export var lore_note_chance := 0.35
 @export var lore_note_chance_hard := 0.75
+@export_group("Frost Colossus (B4)")
+## Act 2 boss base HP (level/loop scaling on top).
+@export var frost_colossus_hp := 1100
+## Phase 2 transition: invulnerable roar (s).
+@export var frost_colossus_roar_time := 1.2
+## Boss drops: shards (instead of shards_boss) and blueprint chance (instead of blueprint_chance_boss).
+@export var frost_colossus_shards := 35
+@export_range(0.0, 1.0) var frost_colossus_blueprint_chance := 1.0
+## Ice spikes: count, spacing (px), delay between spikes (s), telegraph (s), damage share of attack_damage.
+@export var ice_spike_count := 6
+@export var ice_spike_spacing := 26.0
+@export var ice_spike_step := 0.09
+@export var ice_spike_telegraph := 0.7
+@export var ice_spike_damage_mult := 0.7
+## Frost nova: radius (px), telegraph (s), damage share, freeze stacks.
+@export var frost_nova_radius := 84.0
+@export var frost_nova_telegraph := 0.9
+@export var frost_nova_damage_mult := 0.9
+@export var frost_nova_freeze_stacks := 2
+## Phase 2 arena: blizzard drops `blizzard_icicles` telegraphed icicles every `blizzard_interval` s; arena edges freeze.
+@export var blizzard_interval := 4.0
+@export var blizzard_icicles := 2
+@export var blizzard_damage := 10
+@export var blizzard_telegraph := 0.9
+## Width (px) of permanent ice at each arena edge in phase 2.
+@export var frozen_edge_width := 96.0

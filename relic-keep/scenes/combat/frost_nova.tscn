@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hazards/frost_nova.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hazards/frost_nova_ring.png" id="2_t"]
+[ext_resource type="Resource" path="res://data/statuses/freeze.tres" id="3_f"]
+[ext_resource type="PackedScene" path="res://scenes/effects/frost_nova_burst.tscn" id="4_fx"]
+
+[sub_resource type="CircleShape2D" id="Shape"]
+radius = 84.0
+
+[node name="FrostNova" type="Area2D"]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("1_s")
+damage = 18
+knockback = 180.0
+status = ExtResource("3_f")
+burst_effect = ExtResource("4_fx")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_t")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape")

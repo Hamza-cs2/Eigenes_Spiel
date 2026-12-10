@@ -9,6 +9,9 @@
 [ext_resource type="PackedScene" path="res://scenes/combat/shockwave.tscn" id="7_sw"]
 [ext_resource type="PackedScene" path="res://scenes/combat/icicle.tscn" id="8_ic"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/ice_patch.tscn" id="9_ip"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/ice_spike.tscn" id="10_is"]
+[ext_resource type="PackedScene" path="res://scenes/combat/frost_nova.tscn" id="11_fn"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/frost_blizzard.tscn" id="12_bz"]
 
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
 [sub_resource type="RectangleShape2D" id="Body"]
@@ -29,8 +32,10 @@ collision_mask = 193
 script = ExtResource("1_s")
 icicle_scene = ExtResource("8_ic")
 ice_patch_scene = ExtResource("9_ip")
+ice_spike_scene = ExtResource("10_is")
+frost_nova_scene = ExtResource("11_fn")
+blizzard_scene = ExtResource("12_bz")
 shockwave_scene = ExtResource("7_sw")
-max_hp = 1100
 move_speed = 60.0
 attack_damage = 22
 aggro_range = 600.0
