@@ -240,7 +240,7 @@ func _die() -> void:
 	for child in find_children("*", "Area2D"):
 		child.set_deferred("monitorable", false)
 	collision_layer = 0
-	if randf() < health_orb_chance:
+	if not GameState.no_health_orbs and randf() < health_orb_chance: # R11 curse
 		var orb := HEALTH_ORB.instantiate()
 		orb.position = position + Vector2(0, -8)
 		get_parent().call_deferred("add_child", orb)

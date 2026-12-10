@@ -117,3 +117,5 @@ static func get_default() -> Balance:
 @export var collapse_speed := 38.0
 @export var collapse_damage := 25
 @export var collapse_tick := 0.5
+@export_group("Curse")
+@export var curse_shard_mult := 3.0
