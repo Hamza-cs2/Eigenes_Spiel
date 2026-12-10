@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/ember_knight_enemy.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/ember_knight.png" id="2_t"]
+[ext_resource type="PackedScene" path="res://scenes/combat/hitbox.tscn" id="3_hb"]
+[ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/slash.png" id="5_sl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/ember_shield.png" id="6_sh"]
+[ext_resource type="Resource" path="res://data/statuses/burn.tres" id="7_b"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/floor_fire.tscn" id="8_ff"]
+[ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
+
+[sub_resource type="RectangleShape2D" id="Body"]
+size = Vector2(12, 30)
+
+[sub_resource type="RectangleShape2D" id="Hurt"]
+size = Vector2(16, 32)
+
+[sub_resource type="RectangleShape2D" id="Attack"]
+size = Vector2(24, 30)
+
+[node name="EmberKnight" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 193
+script = ExtResource("1_s")
+slam_status = ExtResource("7_b")
+floor_fire_scene = ExtResource("8_ff")
+max_hp = 70
+move_speed = 28.0
+attack_damage = 14
+aggro_range = 140.0
+attack_range = 26.0
+attack_cooldown = 2.4
+knockback_resist = 0.9
+interruptible = false
+health_bar_offset = -40.0
+windup = 0.8
+attack_active_time = 0.18
+lunge = 40.0
+jump_velocity = -260.0
+patrol_radius = 70.0
+coin_drop = Vector2i(5, 9)
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+texture = ExtResource("2_t")
+
+[node name="Shield" type="Sprite2D" parent="."]
+editor_description = "Front shield (blocks light frontal hits). x mirrors with facing."
+position = Vector2(9, -14)
+texture = ExtResource("6_sh")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -15)
+shape = SubResource("Body")
+
+[node name="Hurtbox" parent="." instance=ExtResource("4_hu")]
+collision_mask = 8
+rehit_delay = 0.1
+
+[node name="CollisionShape2D" parent="Hurtbox" index="0"]
+position = Vector2(0, -16)
+shape = SubResource("Hurt")
+
+[node name="AttackPivot" type="Node2D" parent="."]
+
+[node name="Hitbox" parent="AttackPivot" instance=ExtResource("3_hb")]
+collision_layer = 16
+
+[node name="CollisionShape2D" parent="AttackPivot/Hitbox" index="0"]
+position = Vector2(14, -15)
+shape = SubResource("Attack")
+
+[node name="Slash" type="Sprite2D" parent="AttackPivot"]
+modulate = Color(1, 0.55, 0.2, 1)
+position = Vector2(14, -15)
+rotation = 1.5708
+texture = ExtResource("5_sl")
+
+[editable path="Hurtbox"]
+[editable path="AttackPivot/Hitbox"]
+
+[node name="StatusComponent" parent="." instance=ExtResource("99_status")]

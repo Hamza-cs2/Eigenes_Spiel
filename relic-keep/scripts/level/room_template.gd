@@ -34,6 +34,7 @@ const ENEMY_SCENES := {
 	"bone_revenant": preload("res://scenes/enemies/bone_revenant.tscn"),
 	"frost_archer": preload("res://scenes/enemies/frost_archer.tscn"), # R4
 	"clockwork_sentry": preload("res://scenes/enemies/clockwork_sentry.tscn"), # R5
+	"ember_knight": preload("res://scenes/enemies/ember_knight.tscn"), # R6
 }
 const ITEM_PICKUP := preload("res://scenes/items/item_pickup.tscn")
 ## Enemies never spawn closer than this to each other.

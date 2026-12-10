@@ -99,3 +99,7 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/hazards/gear_platform.png` 16x8 (tiled to width via region + texture_repeat), `gear_cog.png` 16x16 (R5)
 - `assets/sprites/hazards/pendulum_mount.png` 16x8, `pendulum_rod.png` 4x32 (scaled to `length`), `pendulum_blade.png` 16x16 (shown rotated 45°, x0.75) (R5)
 - `assets/audio/sfx/clock_tick.wav` sfx id `clock_tick` (tools/gen_placeholder_sfx.py) (R5)
+- `assets/sprites/enemies/ember_knight.png` 16x32, single frame, placeholder (R6)
+- `assets/sprites/enemies/ember_shield.png` 4x16, single frame, front shield placeholder (R6)
+- `assets/sprites/hazards/fire_vent.png` 16x4, single frame, vent grate placeholder (R6)
+- `assets/sprites/hazards/fire_vent_column.png` 16x32, single frame, flame column placeholder (scaled to column_height) (R6)

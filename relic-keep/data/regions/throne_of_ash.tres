@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="RegionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/fire_vent.tscn" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -12,7 +13,9 @@ clear_color = Color(0.12, 0.04, 0.05, 1)
 enemy_weights = {
 "archer": 2,
 "brute": 1,
+"ember_knight": 2,
 "walker": 3
 }
+hazards = Array[PackedScene]([ExtResource("2")])
 music_id = "throne_of_ash"
 is_hard = false
