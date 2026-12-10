@@ -116,7 +116,8 @@ func populate(p_level: int, p_rng: RandomNumberGenerator) -> void:
 	rng = p_rng
 	_spawn_enemies()
 	if room_type == RoomType.NORMAL:
-		HazardPlacer.place(self, hazards, rng) # R1
+		var lvl_rooms: Array = get_parent().get("rooms") if get_parent() and get_parent().get("rooms") != null else []
+		HazardPlacer.place(self, hazards, rng, lvl_rooms) # R1
 	_spawn_items()
 	_populate_extra()
 

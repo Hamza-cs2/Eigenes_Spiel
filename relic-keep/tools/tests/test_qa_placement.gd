@@ -10,6 +10,11 @@ func run() -> void:
 	var stuck := 0
 	var outside := 0
 	var bad_auras := 0
+	var buried := 0
+	var floating := 0
+	var float_examples: Array[String] = []
+	var hazards := 0
+	var hazard_examples: Array[String] = []
 	var total := 0
 	var examples: Array[String] = []
 	for i in SEEDS:
@@ -33,11 +38,25 @@ func run() -> void:
 					stuck += 1
 					if examples.size() < 5:
 						examples.append("%s in %s at %s%s vel=%s floor=%s proc=%s" % [e.name, room.name, e.global_position.round(), " (elite)" if e.has_node("EliteModifier") else "", e.velocity.round(), e.is_on_floor(), e.can_process()])
+				if e.uses_gravity and not e.is_on_floor() and absf(e.velocity.y) < 5.0:
+					floating += 1
+					if float_examples.size() < 4:
+						float_examples.append("%s in %s at %s vel=%s" % [e.name, room.name, e.global_position.round(), e.velocity.round()])
 				var aura := e.get_node_or_null("EliteAura") as Node2D
 				if e.has_node("EliteModifier") and (aura == null or aura.global_position.distance_to(e.global_position) > 40.0):
 					bad_auras += 1
 				if not room_rect.grow(8).has_point(e.global_position):
 					outside += 1
+		# Floor hazards (spike traps, poison pools): origin = floor surface -> solid just below, air just above.
+		for h in get_tree().get_nodes_in_group("hazards"):
+			if not lvl.is_ancestor_of(h) or not (h is Node2D) or not _is_floor_hazard(h):
+				continue
+			hazards += 1
+			var p: Vector2 = (h as Node2D).global_position
+			if _solid(space, p + Vector2(0, -3), lvl) or not _solid(space, p + Vector2(0, 3), lvl):
+				buried += 1
+				if hazard_examples.size() < 4:
+					hazard_examples.append("%s at %s above=%s below=%s" % [h.name, p.round(), _what(space, p + Vector2(0, -3), lvl), _what(space, p + Vector2(0, 3), lvl)])
 		if i == 0:
 			await _split_next_to_wall(lvl, space)
 		lvl.queue_free()
@@ -46,6 +65,8 @@ func run() -> void:
 	check(total > 100, "QA: placement test saw %d enemies" % total)
 	check(stuck == 0, "QA: no enemy stuck in walls/floor after settling (%d stuck) %s" % [stuck, examples])
 	check(bad_auras == 0, "QA: every elite aura sits on its enemy (%d misplaced)" % bad_auras)
+	check(floating == 0, "QA: no ground enemy hangs in the air (%d floating) %s" % [floating, float_examples])
+	check(buried == 0, "QA: %d floor hazards sit on the floor surface (%d buried/floating) %s" % [hazards, buried, hazard_examples])
 	check(outside == 0, "QA: no enemy left its room (%d outside)" % outside)
 
 
@@ -86,3 +107,29 @@ func _overlaps_world(space: PhysicsDirectSpaceState2D, e: Enemy, lvl: Node) -> b
 					if lvl.is_ancestor_of(hit.get("collider")):
 						return true
 	return false
+
+
+func _is_floor_hazard(h: Node) -> bool:
+	var path: String = h.get_script().resource_path if h.get_script() else ""
+	return path.ends_with("spike_trap.gd") or path.ends_with("poison_pool.gd")
+
+
+func _solid(space: PhysicsDirectSpaceState2D, p: Vector2, lvl: Node) -> bool:
+	var q := PhysicsPointQueryParameters2D.new()
+	q.position = p
+	q.collision_mask = 1
+	for hit in space.intersect_point(q, 8):
+		if lvl.is_ancestor_of(hit.get("collider")):
+			return true
+	return false
+
+
+func _what(space: PhysicsDirectSpaceState2D, p: Vector2, lvl: Node) -> String:
+	var q := PhysicsPointQueryParameters2D.new()
+	q.position = p
+	q.collision_mask = 1
+	for hit in space.intersect_point(q, 8):
+		var c: Node = hit.get("collider")
+		if lvl.is_ancestor_of(c):
+			return str(lvl.get_path_to(c))
+	return "-"

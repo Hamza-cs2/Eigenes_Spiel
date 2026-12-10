@@ -7,8 +7,31 @@ const MIN_DIST_TILES := 2
 const MAX_HAZARDS := 2
 
 
-## Floor cells (tile coords): solid cell with 2 free cells above, far from exits and spawn markers.
-static func candidate_cells(room: RoomTemplate) -> Array[Vector2i]:
+## Tile kinds in the shared tileset (atlas x): 0/1 = solid world, 2 = one-way platform, 3 = ledge.
+const WORLD_ATLAS_MAX := 1
+
+
+## What occupies a world position across ALL rooms of the level (neighbouring rooms and
+## corridors can fill cells that look empty in this room's own TileMapLayer):
+## 0 = nothing, 1 = solid world tile, 2 = platform/ledge.
+static func tile_kind_at(rooms: Array, world_pos: Vector2) -> int:
+	for r in rooms:
+		var room := r as RoomTemplate
+		if room == null or not room.get_rect_px().grow(1).has_point((room.get_parent() as Node2D).to_local(world_pos) if room.get_parent() is Node2D else world_pos):
+			continue
+		var t := room.get_tiles()
+		var cell := t.local_to_map(t.to_local(world_pos))
+		if t.get_cell_source_id(cell) == -1:
+			continue
+		return 1 if t.get_cell_atlas_coords(cell).x <= WORLD_ATLAS_MAX else 2
+	return 0
+
+
+## Floor cells (tile coords): a SOLID world tile (not a platform/ledge) whose 2 cells above are empty
+## in the finished level (all rooms), far from exits and spawn markers.
+static func candidate_cells(room: RoomTemplate, all_rooms: Array = []) -> Array[Vector2i]:
+	if all_rooms.is_empty():
+		all_rooms = [room]
 	var tiles := room.get_tiles()
 	var avoid: Array[Vector2] = []
 	var min_px := float(MIN_DIST_TILES * TILE)
@@ -23,7 +46,10 @@ static func candidate_cells(room: RoomTemplate) -> Array[Vector2i]:
 			avoid.append(m.position)
 	var out: Array[Vector2i] = []
 	for cell in tiles.get_used_cells():
-		if tiles.get_cell_source_id(cell + Vector2i(0, -1)) != -1 or tiles.get_cell_source_id(cell + Vector2i(0, -2)) != -1:
+		if tiles.get_cell_atlas_coords(cell).x > WORLD_ATLAS_MAX:
+			continue # platforms / ledges are not floor for hazards
+		var top := tiles.to_global(tiles.map_to_local(cell)) # cell centre in world space
+		if tile_kind_at(all_rooms, top + Vector2(0, -TILE)) != 0 or tile_kind_at(all_rooms, top + Vector2(0, -2 * TILE)) != 0:
 			continue
 		var p := spot(tiles, cell)
 		var ok := true
@@ -47,11 +73,11 @@ static func spot(tiles: TileMapLayer, cell: Vector2i) -> Vector2:
 
 
 ## Adds hazards under room.enemies_root's sibling "Hazards" node. Returns the spawned nodes.
-static func place(room: RoomTemplate, hazards: Array[PackedScene], rng: RandomNumberGenerator) -> Array[Node2D]:
+static func place(room: RoomTemplate, hazards: Array[PackedScene], rng: RandomNumberGenerator, all_rooms: Array = []) -> Array[Node2D]:
 	var out: Array[Node2D] = []
 	if hazards.is_empty():
 		return out
-	var cells := candidate_cells(room)
+	var cells := candidate_cells(room, all_rooms)
 	var count := mini(rng.randi_range(0, MAX_HAZARDS), cells.size())
 	var used: Array[Vector2] = []
 	var holder := Node2D.new()
