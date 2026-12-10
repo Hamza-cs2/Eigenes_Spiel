@@ -56,6 +56,8 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/bosses/frost_colossus.png` 64x64, single frame, placeholder light blue
 - `assets/sprites/hazards/ice_patch.png` 32x8, single frame, placeholder
 - `assets/sprites/hazards/icicle.png` 8x16, single frame, placeholder
+- `assets/sprites/bosses/ash_king.png` 64x64, single frame, placeholder dark red/black with ember orange
+- `assets/sprites/hazards/fire_pillar.png` 32x64, single frame, placeholder
 
 - `assets/sprites/enemies/sludge_spitter.png` 16x16, single frame, placeholder
 - `assets/sprites/enemies/sludge_glob.png` 8x8, single frame, placeholder
@@ -79,3 +81,16 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/hazards/falling_rock.png` 8x8, single frame, placeholder (R10)
 
 - `assets/sprites/enemies/penitent.png` 16x32, single frame, placeholder (R11)
+
+- `assets/sprites/bosses/warden_chain.png` 128x16, single frame, placeholder (B10 chain sweep, shown at 112x10)
+- `assets/sprites/bosses/warden_shield.png` 16x32, single frame, placeholder (B10 shield bash)
+
+- `assets/sprites/hazards/fire_wave.png` 16x32, single frame, placeholder (B6 fire wave)
+
+- `assets/sprites/enemies/bone_revenant.png` 16x32, single frame, placeholder (R3)
+- `assets/sprites/enemies/bone_pile.png` 16x8, single frame, placeholder (R3)
+- `assets/sprites/hazards/crumbling_platform.png` 16x8, single frame, placeholder (R3)
+
+- `assets/sprites/enemies/frost_archer.png` 16x32, single frame, pale-blue placeholder (figure 10x18 at bottom) (R4)
+- `assets/sprites/hazards/ice_floor.png` 16x8, single frame, tiled x3 (texture_repeat) by ice_floor.tscn (R4)
+- `assets/sprites/hazards/ceiling_icicle.png` 8x16, single frame, placeholder (R4)

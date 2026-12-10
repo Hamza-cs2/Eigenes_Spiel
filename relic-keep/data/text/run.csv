@@ -4,3 +4,7 @@ HUD_ACT_LOOP,Act %d · Loop %d,Akt %d · Schleife %d
 END_TITLE,The Keep falls silent…,Die Festung verstummt…
 END_LOOP,Loop %d begins,Schleife %d beginnt
 END_CONTINUE,Continue,Weiter
+END_CONTINUE_LOOP,Continue to Loop %d,Weiter zu Schleife %d
+END_HUB,Return to hub,Zurück zum Lager
+END_NEXT,Continue,Weiter
+END_CLEAR_TIME,Clear time %s · Fastest %s,Zeit %s · Bestzeit %s

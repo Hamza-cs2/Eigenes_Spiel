@@ -20,6 +20,14 @@ func _ready() -> void:
 					total += 1
 					if total <= 6:
 						print("OVERLAP seed%d %s %s  <->  %s %s  area=%s" % [i, rects[a][0], ra, rects[b][0], rb, inter.size])
+		for r in lvl.rooms:
+			var en: Array = r.enemies_root.get_children()
+			for x in en.size():
+				for y in range(x + 1, en.size()):
+					if en[x].position.distance_to(en[y].position) < RoomTemplate.MIN_ENEMY_SPACING - 1:
+						total += 1
+						if total <= 8:
+							print("CLOSE %s: %s %s / %s %s" % [r.name, en[x].name, en[x].position, en[y].name, en[y].position])
 		lvl.free()
 	print("OVERLAPS TOTAL ", total)
 	get_tree().quit()

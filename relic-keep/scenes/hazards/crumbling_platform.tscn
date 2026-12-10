@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hazards/crumbling_platform.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hazards/crumbling_platform.png" id="2_t"]
+
+[sub_resource type="RectangleShape2D" id="Body"]
+size = Vector2(16, 6)
+
+[sub_resource type="RectangleShape2D" id="Sense"]
+size = Vector2(16, 4)
+
+[node name="CrumblingPlatform" type="StaticBody2D"]
+collision_layer = 64
+collision_mask = 0
+script = ExtResource("1_s")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, 4)
+texture = ExtResource("2_t")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 3)
+shape = SubResource("Body")
+one_way_collision = true
+
+[node name="Sensor" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Sensor"]
+position = Vector2(0, -2)
+shape = SubResource("Sense")

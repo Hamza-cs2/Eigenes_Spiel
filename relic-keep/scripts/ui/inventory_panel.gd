@@ -34,6 +34,7 @@ func is_swapping() -> bool:
 
 
 func _build() -> void:
+	var focus_idx := MenuNav.focused_index(self) # U9: keep keyboard focus on the same slot after a rebuild
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
@@ -73,12 +74,42 @@ func _build() -> void:
 	if is_swapping():
 		var cancel := _button(tr("INV_CANCEL"), _cancel_swap)
 		add_child(cancel)
-		return
-	_header(tr("INV_UPGRADES") % GameState.upgrade_count)
-	if GameState.upgrades.is_empty():
-		_text(tr("INV_NO_UPGRADES"), DIM)
-	for stat in GameState.upgrades:
-		_text("  " + GameState.format_stat(stat, GameState.upgrades[stat]), Color(0.8, 0.65, 1))
+	else:
+		_header(tr("INV_UPGRADES") % GameState.upgrade_count)
+		if GameState.upgrades.is_empty():
+			_text(tr("INV_NO_UPGRADES"), DIM)
+		for stat in GameState.upgrades:
+			_text("  " + GameState.format_stat(stat, GameState.upgrades[stat]), Color(0.8, 0.65, 1))
+	_link_rows()
+	if focus_idx >= 0:
+		MenuNav.focus_index(self, focus_idx)
+
+
+## U9: W/S moves between rows (wrapping, keeping the column), A/D moves inside a row.
+func _link_rows() -> void:
+	var rows: Array = [] # Array of Array[Button]
+	for c in get_children():
+		if c is Button:
+			rows.append([c])
+		elif c is HBoxContainer:
+			var r: Array = []
+			for b in c.get_children():
+				if b is Button:
+					r.append(b)
+			if not r.is_empty():
+				rows.append(r)
+	for i in rows.size():
+		var row: Array = rows[i]
+		var up: Array = rows[(i - 1 + rows.size()) % rows.size()]
+		var down: Array = rows[(i + 1) % rows.size()]
+		for j in row.size():
+			var b: Button = row[j]
+			b.focus_neighbor_top = b.get_path_to(up[mini(j, up.size() - 1)])
+			b.focus_neighbor_bottom = b.get_path_to(down[mini(j, down.size() - 1)])
+			if j > 0:
+				b.focus_neighbor_left = b.get_path_to(row[j - 1])
+			if j < row.size() - 1:
+				b.focus_neighbor_right = b.get_path_to(row[j + 1])
 
 
 ## First button in the list (for keyboard / gamepad focus).

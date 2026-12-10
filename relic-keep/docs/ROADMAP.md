@@ -31,6 +31,16 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - Flask: 2 charges, heals 40% max HP, 0.8 s drink (interruptible), refills at each level exit.
 - Shard keep %: base 50%, Blacksmith +10% per level, max 90%.
 
+## Wave 7 (2026-12-10, user feedback)
+- [x] D1 **Feel/density (coordinator):** player z_index above world objects, longer jumps (AIR_SPEED_MULT 1.3 + floaty apex), enemy count scales with room area + generated spawn points on real floor, template weights favour small rooms (Balance "Density"), hazards/spawns only inside rooms between exits, run dust from the trailing foot.
+- [x] FIX1 **Close enemy spawns in generated corridors** (core test "no enemies spawn inside each other").
+- [ ] U9 **Keyboard-only menus (Dark Souls style):** every menu navigable with WASD/arrows (+ D-pad), E = confirm, Q = back (+ gamepad A/B), first button focused on open, no Enter/mouse needed.
+- [ ] B10 **Warden rework:** more HP and attack variety (user: too little HP, too few attacks).
+- [x] R8b **Small dense room pack:** many small, complex rooms with verticality and plenty of spawn markers. (14 rooms, 6 open rooms → weight 0.4)
+
+- [x] B10 **Warden rework:** more HP and attack variety (user: too little HP, too few attacks).
+- [ ] R8b **Small dense room pack:** many small, complex rooms with verticality and plenty of spawn markers.
+
 ## Wave 0 – Setup (coordinator, no agents)
 - [x] S0.1 Clone GitHub repo, install Godot 4.7.2 headless, run tests. Found + fixed 2 failures (`Enemy._can_interrupt` hook missing in `enemy.gd` → archer shot was cancelled by normal hits).
 - [x] S0.2 Deleted the 6 old placeholder files; test runner now also runs every `tools/tests/test_*.gd` (`TestCase`), `-- --only=` filter; added `.gitignore` (`.godot/`), `docs/AGENT_RULES.md`, `docs/ROADMAP.md`.
@@ -75,8 +85,8 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] B3 **Boss 2 – attacks:** scene + ice slam (slippery floor), icicle rain, charge via BossEnemy exports. (+ B4 phase 2; B4 drops/arena art open)
 - [ ] B4 **Boss 2 – phase 2 + arena + drops** (shards, blueprint, legendary).
 - [x] B5 **Final boss – phase 1:** scene, sword combo, fire pillars, dive.
-- [ ] B6 **Final boss – phase 2/3:** burning floor sections, summons, desperation attack, death sequence.
-- [ ] B7 **Ending + Loop polish:** ending screen (CSV text), "Continue to Loop N", loop counter in HUD, best loop + fastest clear in MetaState.
+- [x] B6 **Final boss – phase 2/3:** burning floor sections, summons, desperation attack, death sequence.
+- [x] B7 **Ending + Loop polish:** ending screen (CSV text), "Continue to Loop N", loop counter in HUD, best loop + fastest clear in MetaState.
 - [x] B8 **Elite enemies:** any enemy may roll elite (×2.5 HP, bigger, aura, 1 affix: fast / shielded / burning / splitting); drop shards; `force_elite` flag for Cursed Cathedral. (shard drop hook empty until M1)
 - [ ] B9 **Boss presentation (shared):** intro name card, camera zoom, music switch, death slow-mo.
 
@@ -92,8 +102,11 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] R0 **RegionData:** name key, icon, tileset, background, tint, enemy weights, hazards, music, ambient particles, `is_hard`, twist script; generator uses it instead of color tints; 9 placeholder .tres; template marker `HazardSpawns`. (no tilesets/backgrounds yet; enemy mix now weighted per region)
 - [x] R1 **Prison Depths:** Shackled Ghoul (chain pull), timed spike traps.
 - [x] R2 **Toxic Sewers:** Sludge Spitter (poison lob), poison pools.
-- [ ] R3 **Ossuary:** Bone Revenant (reassembles once unless killed by heavy), crumbling platforms.
+- [x] R3 **Ossuary:** Bone Revenant (reassembles once unless killed by heavy), crumbling platforms.
 - [ ] R4 **Frozen Ramparts:** Frost Archer (freeze arrows), ice floor.
+
+- [ ] R3 **Ossuary:** Bone Revenant (reassembles once unless killed by heavy), crumbling platforms.
+- [x] R4 **Frozen Ramparts:** Frost Archer (freeze arrows), ice floor.
 - [ ] R5 **Clock Tower:** Clockwork Sentry (stationary burst turret), moving gear platforms + pendulums.
 - [ ] R6 **Throne of Ash:** Ember Knight (front shield, burn), fire vents.
 - [ ] R7 **Tilesets + parallax backgrounds** for all 9 regions: pow2 placeholder sheets, identical atlas layout so artists just repaint.

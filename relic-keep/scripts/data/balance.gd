@@ -64,7 +64,7 @@ static func get_default() -> Balance:
 
 @export_group("Drops")
 ## Chance an enemy drops a health orb.
-@export_range(0.0, 1.0) var health_orb_chance := 0.15
+@export_range(0.0, 1.0) var health_orb_chance := 0.04
 ## Chance a normal enemy drops a key.
 @export_range(0.0, 1.0) var enemy_key_chance := 0.03
 ## Upgrade roll weight growth per level * rarity.
@@ -119,3 +119,20 @@ static func get_default() -> Balance:
 @export var collapse_tick := 0.5
 @export_group("Curse")
 @export var curse_shard_mult := 3.0
+
+@export_group("Density")
+## Extra enemies per room tile (w*h) in normal rooms, added to the base count (0.006 ≈ +5 in a 40x22 room).
+@export var enemies_per_tile := 0.006
+## Hard cap of enemies in one normal room.
+@export var room_enemies_cap := 12
+## Template choice: room area (tiles) that keeps its normal weight; smaller rooms are picked more often.
+@export var small_room_area := 600.0
+## Strength of the small-room preference (0 = off, 1 = weight ∝ small_room_area / area).
+@export var room_size_bias := 1.0
+
+@export_group("Bosses")
+## B10: Warden mini boss base HP (level/loop scaling is applied on top by the arena).
+@export var warden_hp := 550
+@export_group("Ossuary")
+## Share of one-way platform tiles in Ossuary normal rooms replaced by crumbling platforms.
+@export var crumble_ratio := 0.3

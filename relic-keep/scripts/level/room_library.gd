@@ -38,7 +38,7 @@ static func _load_all() -> void:
 			continue
 		var room := inst as RoomTemplate
 		var meta := {
-			"scene": scene, "path": path, "type": room.room_type, "weight": room.weight,
+			"scene": scene, "path": path, "type": room.room_type, "weight": _size_weight(room),
 			"min_level": room.min_level, "size": room.size_tiles, "exits": [],
 		}
 		for ex in room.get_exits():
@@ -93,3 +93,13 @@ static func _validate(room: RoomTemplate) -> Array[String]:
 			if room.room_type == RoomTemplate.RoomType.BOSS and room.get_node_or_null("LevelExit") == null:
 				out.append("BOSS room needs a Marker2D called 'LevelExit'.")
 	return out
+
+
+## Smaller, denser rooms feel better (user feedback 2026-12-10): normal/branch rooms get a weight
+## factor that favours small areas (Balance.small_room_area = neutral size).
+static func _size_weight(room: RoomTemplate) -> float:
+	if room.room_type != RoomTemplate.RoomType.NORMAL and room.room_type != RoomTemplate.RoomType.BRANCH:
+		return room.weight
+	var area := float(room.size_tiles.x * room.size_tiles.y)
+	var b := Balance.get_default()
+	return room.weight * clampf(pow(b.small_room_area / area, b.room_size_bias), 0.25, 2.0)

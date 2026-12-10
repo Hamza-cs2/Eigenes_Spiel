@@ -21,6 +21,10 @@ func _ready() -> void:
 		get_tree().paused = false
 		visible = false
 		abandon_requested.emit())
+	# U9: W/S cycles the column, D jumps into the inventory buttons, Q/Esc resumes.
+	MenuNav.link([resume_button, settings_button, abandon_button])
+	var nav := MenuInput.attach(self, self, _toggle, func() -> bool: return not settings.visible)
+	settings.visibility_changed.connect(func() -> void: nav.prompts.visible = not settings.visible)
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -20,7 +20,7 @@ boss_scene = "res://scenes/enemies/frost_colossus.tscn"
 script = ExtResource("2")
 normal_pool = Array[String](["frozen_ramparts", "clock_tower", "throne_of_ash"])
 hard_region = "cursed_cathedral"
-boss_scene = "res://scenes/enemies/keeper.tscn"
+boss_scene = "res://scenes/enemies/ash_king.tscn"
 
 [resource]
 script = ExtResource("1")

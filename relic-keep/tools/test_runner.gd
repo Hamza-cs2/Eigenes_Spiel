@@ -178,6 +178,8 @@ func _check_level_generation() -> void:
 				for y in range(x + 1, enemies.size()):
 					if enemies[x].position.distance_to(enemies[y].position) < RoomTemplate.MIN_ENEMY_SPACING - 1:
 						close_enemies += 1
+						if close_enemies <= 3:
+							print("    close: %s %s %s / %s %s" % [ra.name, enemies[x].name, enemies[x].position, enemies[y].name, enemies[y].position])
 		lvl.free()
 		await get_tree().process_frame
 	check(missing == 0, "every level has START + END (+ DEFENSE when asked)")
@@ -286,7 +288,8 @@ func _play_test() -> void:
 		if is_instance_valid(far[i]) and far[i].global_position.distance_to(start_pos[i]) > 8:
 			moved += 1
 	check(far.size() > 0 and moved >= far.size() / 2, "idle enemies patrol (%d/%d moved)" % [moved, far.size()])
-	check(far.all(func(e: Enemy) -> bool: return not is_instance_valid(e) or not e.aggroed), "far enemies are not aggroed")
+	var woke := far.filter(func(e) -> bool: return is_instance_valid(e) and e.aggroed).map(func(e) -> String: return "%s d=%d" % [e.name, int(e.global_position.distance_to(player.global_position))])
+	check(woke.is_empty(), "far enemies are not aggroed %s" % [woke])
 
 	# Aggro needs closeness: put a walker next to the player
 	var w: Enemy = lvl.rooms[0].spawn_enemy("walker", lvl.rooms[0].to_local(player.global_position) + Vector2(60, 0))

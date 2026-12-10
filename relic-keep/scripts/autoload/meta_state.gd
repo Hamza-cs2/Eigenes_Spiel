@@ -25,7 +25,8 @@ func _ready() -> void:
 
 
 static func default_stats() -> Dictionary:
-	return {"runs": 0, "deaths": 0, "kills": 0, "best_level": 0, "best_loop": 0, "total_coins": 0, "play_time": 0.0}
+	return {"runs": 0, "deaths": 0, "kills": 0, "best_level": 0, "best_loop": 0, "total_coins": 0, "play_time": 0.0,
+		"clears": 0, "fastest_clear": 0.0}
 
 
 static func default_settings() -> Dictionary:
@@ -199,4 +200,21 @@ func record_run(run: Dictionary) -> void:
 	stats["play_time"] += float(run.get("time", 0.0))
 	stats["best_level"] = maxi(int(stats["best_level"]), int(run.get("level", 0)))
 	stats["best_loop"] = maxi(int(stats["best_loop"]), int(run.get("loop", 0)))
+	_changed()
+
+
+## B7: reached loop n (after the ending). Updates best_loop and saves.
+func record_loop(n: int) -> void:
+	if n <= int(stats.get("best_loop", 0)):
+		return
+	stats["best_loop"] = n
+	_changed()
+
+
+## B7: act-3 boss beaten in `loop` after `time` s (time of that loop). Counts clears, keeps the fastest.
+func record_clear(_loop: int, time: float) -> void:
+	stats["clears"] = int(stats.get("clears", 0)) + 1
+	var best := float(stats.get("fastest_clear", 0.0))
+	if time > 0.0 and (best <= 0.0 or time < best):
+		stats["fastest_clear"] = time
 	_changed()

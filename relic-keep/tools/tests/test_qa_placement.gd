@@ -45,7 +45,7 @@ func run() -> void:
 				var aura := e.get_node_or_null("EliteAura") as Node2D
 				if e.has_node("EliteModifier") and (aura == null or aura.global_position.distance_to(e.global_position) > 40.0):
 					bad_auras += 1
-				if not room_rect.grow(8).has_point(e.global_position):
+				if not lvl.rooms.any(func(r: RoomTemplate) -> bool: return Rect2(r.global_position, Vector2(r.size_tiles * 16)).grow(8).has_point(e.global_position)):
 					outside += 1
 		# Floor hazards (spike traps, poison pools): origin = floor surface -> solid just below, air just above.
 		for h in get_tree().get_nodes_in_group("hazards"):
@@ -53,10 +53,12 @@ func run() -> void:
 				continue
 			hazards += 1
 			var p: Vector2 = (h as Node2D).global_position
-			if _solid(space, p + Vector2(0, -3), lvl) or not _solid(space, p + Vector2(0, 3), lvl):
+			var home := h.get_parent().get_parent() as RoomTemplate # Room/Hazards/<hazard>
+			var inside := home != null and home.get_rect_px().grow(-32).has_point(lvl.to_local(p + Vector2(0, -8)))
+			if not inside or _solid(space, p + Vector2(0, -3), lvl) or not _solid(space, p + Vector2(0, 3), lvl):
 				buried += 1
 				if hazard_examples.size() < 4:
-					hazard_examples.append("%s at %s above=%s below=%s" % [h.name, p.round(), _what(space, p + Vector2(0, -3), lvl), _what(space, p + Vector2(0, 3), lvl)])
+					hazard_examples.append("%s at %s inside=%s above=%s below=%s" % [h.name, p.round(), inside, _what(space, p + Vector2(0, -3), lvl), _what(space, p + Vector2(0, 3), lvl)])
 		if i == 0:
 			await _split_next_to_wall(lvl, space)
 		lvl.queue_free()

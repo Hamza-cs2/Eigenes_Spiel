@@ -14,12 +14,14 @@ const RARITY_COLORS := [Color(0.85, 0.85, 0.85), Color(0.4, 0.65, 1.0), Color(1.
 func _ready() -> void:
 	add_to_group("upgrade_choice")
 	visible = false
+	MenuInput.attach(self) # U9: focus recovery + "[E] Confirm" prompt; no back (you must pick one)
 
 
 ## Shows OPTIONS different random upgrades (weighted by rarity, GameState.roll_upgrade_options)
 ## and pauses the game.
 func open() -> void:
 	for c in options_box.get_children():
+		options_box.remove_child(c)
 		c.queue_free()
 	var first: Button = null
 	for up in GameState.roll_upgrade_options(OPTIONS):
@@ -38,6 +40,7 @@ func open() -> void:
 			first = b
 	visible = true
 	get_tree().paused = true
+	MenuNav.link(options_box.get_children(), false) # U9: A/D cycles the 3 cards
 	first.grab_focus()
 
 

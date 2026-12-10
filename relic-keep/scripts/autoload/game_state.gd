@@ -59,6 +59,8 @@ var force_elite := false
 ## R11: Cursed Cathedral twist; no enemy health orbs. Reset by enter_region()/start_new_run().
 var no_health_orbs := false
 var run_start_msec := 0
+## B7: when the current loop started (fastest clear = time of one loop).
+var loop_start_msec := 0
 var levels_since_defense := 0
 var kills := 0
 var defenses_won := 0
@@ -151,6 +153,7 @@ func start_new_run(hard := false) -> void:
 	act_level = 0
 	loop = 0
 	run_start_msec = Time.get_ticks_msec()
+	loop_start_msec = run_start_msec
 	levels_since_defense = 0
 	kills = 0
 	defenses_won = 0
@@ -220,8 +223,17 @@ func is_boss_level() -> bool:
 ## After the act-3 boss: Act 1 again, everything is kept, enemies get stronger.
 func start_next_loop() -> void:
 	loop += 1
+	loop_start_msec = Time.get_ticks_msec()
+	MetaState.record_loop(loop) # B7
 	depth = ACTS * ACT_LENGTH * loop # next advance_level() gives act 1, level 1
 	next_region_id = RouteData.get_default().first_region(1)
+
+
+## B7: the act-3 boss of this loop is dead. Records the clear in MetaState, returns the clear time (s).
+func clear_loop() -> float:
+	var t := (Time.get_ticks_msec() - loop_start_msec) / 1000.0
+	MetaState.record_clear(loop, t)
+	return t
 
 
 ## Equips a weapon: OFF_HAND type goes to off_hand (refused while a 2H is held), others to main_hand
@@ -256,14 +268,15 @@ func shard_keep_pct() -> float:
 	return minf(b.shard_keep_base + b.shard_keep_per_level * MetaState.get_perm_level(&"shard_keep"), b.shard_keep_max)
 
 
-func end_run() -> void:
+## died = false (B7: returned to the hub after the ending): all run shards are kept.
+func end_run(died := true) -> void:
 	if not run_active:
 		return
 	run_active = false
-	var kept := int(floor(run_shards * shard_keep_pct()))
+	var kept := int(floor(run_shards * shard_keep_pct())) if died else run_shards
 	MetaState.add_shards(kept)
 	MetaState.record_run({"kills": kills, "coins": coins_collected, "level": depth, "loop": loop,
-		"time": (Time.get_ticks_msec() - run_start_msec) / 1000.0, "died": true})
+		"time": (Time.get_ticks_msec() - run_start_msec) / 1000.0, "died": died})
 	runs_played += 1
 	var new_best := depth > best_depth
 	best_depth = maxi(best_depth, depth)

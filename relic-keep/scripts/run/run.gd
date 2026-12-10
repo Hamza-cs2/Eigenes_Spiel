@@ -4,6 +4,8 @@ extends Node2D
 ## load the next region (each door leads to a different one): the one place with a fade + teleport.
 
 signal run_finished
+## B7: the player chose "Return to hub" on the ending screen (run already ended as a win).
+signal hub_requested
 
 const ENDING := preload("res://scenes/ui/ending_screen.tscn")
 const LEVEL_SCRIPT := preload("res://scripts/level/level.gd")
@@ -82,7 +84,8 @@ func _go_to_next_level(region_index := -1) -> void:
 	if level.boss_stage and GameState.act == GameState.ACTS:
 		player.input_locked = true
 		await hud.fade_to(1.0, 0.35)
-		var screen := ENDING.instantiate()
+		var screen: EndingScreen = ENDING.instantiate()
+		screen.clear_time = GameState.clear_loop()
 		screen.continue_pressed.connect(func() -> void:
 			screen.queue_free()
 			GameState.start_next_loop()
@@ -91,6 +94,9 @@ func _go_to_next_level(region_index := -1) -> void:
 			await hud.fade_to(0.0, 0.35)
 			player.input_locked = false
 			_transitioning = false)
+		screen.hub_pressed.connect(func() -> void:
+			screen.queue_free()
+			_return_to_hub())
 		add_child(screen)
 		return
 	next_region = region_index if region_index >= 0 else (level.region_index + 1) % Level.regions().size()
@@ -106,6 +112,14 @@ func _on_player_died() -> void:
 	hud.show_toast("You died. Permadeath - this run is over.", 3.0)
 	await get_tree().create_timer(1.8).timeout
 	_end_run()
+
+
+func _return_to_hub() -> void:
+	if _over:
+		return
+	_over = true
+	GameState.end_run(false)
+	hub_requested.emit()
 
 
 func _end_run() -> void:

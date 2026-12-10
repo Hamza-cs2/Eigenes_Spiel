@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hazards/fire_wave.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hazards/fire_wave.png" id="2_t"]
+[ext_resource type="Resource" path="res://data/statuses/burn.tres" id="3_b"]
+
+[sub_resource type="RectangleShape2D" id="Shape"]
+size = Vector2(12, 24)
+
+[sub_resource type="Gradient" id="Ramp"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.95, 0.5, 1, 1, 0.4, 0.1, 0.9, 0.35, 0.05, 0.05, 0)
+
+[node name="FireWave" type="Area2D"]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("1_s")
+status = ExtResource("3_b")
+damage = 14
+knockback = 160.0
+start_active = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -12)
+shape = SubResource("Shape")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="Visual"]
+position = Vector2(0, -16)
+texture = ExtResource("2_t")
+
+[node name="Flames" type="CPUParticles2D" parent="Visual"]
+editor_description = "Trailing flames behind the wave."
+position = Vector2(-4, -2)
+amount = 18
+lifetime = 0.45
+emission_shape = 3
+emission_rect_extents = Vector2(4, 2)
+direction = Vector2(-1, -1)
+spread = 25.0
+gravity = Vector2(0, -60)
+initial_velocity_min = 20.0
+initial_velocity_max = 50.0
+scale_amount_min = 1.5
+scale_amount_max = 3.0
+color_ramp = SubResource("Ramp")

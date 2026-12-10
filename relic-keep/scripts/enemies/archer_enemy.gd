@@ -52,11 +52,20 @@ func _shoot() -> void:
 	if dead or my_id != _shot_id or target == null or not is_instance_valid(target):
 		return
 	muzzle.position.x = absf(muzzle.position.x) * facing
+	_release((target_center() - muzzle.global_position).normalized())
+
+
+## Fires the shot after the windup. Override for volleys (FrostArcher).
+func _release(dir: Vector2) -> void:
+	_spawn_arrow(dir)
+
+
+func _spawn_arrow(dir: Vector2) -> Projectile:
 	var arrow: Projectile = projectile_scene.instantiate()
 	arrow.position = get_parent().to_local(muzzle.global_position) # set before add_child -> must be local
-	var dir: Vector2 = (target_center() - muzzle.global_position).normalized()
 	arrow.launch(dir, projectile_speed, attack_damage, self)
 	get_parent().add_child(arrow)
+	return arrow
 
 
 func _can_interrupt(info: DamageInfo) -> bool:
