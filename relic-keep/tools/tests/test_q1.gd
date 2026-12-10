@@ -143,7 +143,9 @@ func _check_content() -> void:
 		for prop in NAME_PROPS:
 			if _has_prop(res, prop) and str(res.get(prop)).strip_edges() == "":
 				_fail("%s: %s is empty" % [path, prop])
-		if _has_prop(res, "id") and kind != "upgrades" and str(res.get("id")) != path.get_file().get_basename():
+		var base := path.get_file().get_basename()
+		var ordered := RegEx.create_from_string("^\\d+_").sub(base, "") # allow "NN_" ordering prefix (lore notes)
+		if _has_prop(res, "id") and kind != "upgrades" and str(res.get("id")) != base and str(res.get("id")) != ordered:
 			_fail("%s: id '%s' != file name" % [path, res.get("id")])
 
 
