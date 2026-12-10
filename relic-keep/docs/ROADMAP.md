@@ -45,14 +45,14 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] C2 **MetaState + save v2:** autoload `MetaState` (shards, unlocked ids, perm-upgrade levels, lifetime stats, settings, flags) → `user://meta.json` with version + migration of best level from `save.cfg`. (not wired into game over/run yet)
 - [x] C4 **Acts + loop:** `GameState.act`, `act_level`, `loop`; run = 3 acts ending in a boss (acts 2/3 temporarily reuse the Keeper); after the final boss → placeholder ending → Act 1 with loop+1, keeping the whole inventory/state; only loop scaling multipliers change. HUD shows "Act X – Region". (ending screen placeholder; LOOP_*_MULT consts → C3)
 - [x] C5 **Weapon data framework:** `WeaponData` (id, type 1H/2H/OFFHAND/RANGED, icon, sprite, light combo `AttackData[]`, heavy `AttackData`, statuses, price, rarity) + `AttackData` (windup, active, recovery, damage_mult, hitbox rect, lunge, anim); GameState slots `main_hand`, `off_hand`; "Rusty Sword" .tres = current combo. No player changes yet.
-- [ ] C3 **Balance config:** `data/balance.tres` with all tunables (scaling per level + loop + hard region, prices, sell %, drop chances, boss HP, enemies per room, upgrade weights, flask, shard keep %); replace constants. After C1/C2/C4/C5.
+- [x] C3 **Balance config:** `data/balance.tres` with all tunables (scaling per level + loop + hard region, prices, sell %, drop chances, boss HP, enemies per room, upgrade weights, flask, shard keep %); replace constants. After C1/C2/C4/C5.
 
 ## Wave 3 – Weapons (W1 first, then W2–W6, then W7–W10)
 - [x] W1 **Player uses weapons:** attacks read from equipped `WeaponData`; weapon sprite on AttackPivot; Rusty Sword default; old tests pass. (weapon sprite on AttackPivot still open)
-- [ ] W2 **Off-hand slot:** input `offhand`; 2H locks off-hand; equip/swap rules + tests.
-- [ ] W3 **Shield:** hold = front block (−70% dmg, slower), first 0.15 s = parry (negate, stun attacker 1.5 s, next hit crits, reflect projectiles).
-- [ ] W4 **Parry dagger:** tap = 0.25 s parry window → riposte (×3 crit) + short i-frames; miss = quick stab.
-- [ ] W5 **Projectiles + Bow (2H):** reusable `projectile.tscn`; hold-to-charge (3 levels, full charge pierces), aim with held direction.
+- [x] W2 **Off-hand slot:** input `offhand`; 2H locks off-hand; equip/swap rules + tests. (test_buckler off-hand only, not lootable)
+- [x] W3 **Shield:** hold = front block (−70% dmg, slower), first 0.15 s = parry (negate, stun attacker 1.5 s, next hit crits, reflect projectiles).
+- [x] W4 **Parry dagger:** tap = 0.25 s parry window → riposte (×3 crit) + short i-frames; miss = quick stab.
+- [x] W5 **Projectiles + Bow (2H):** reusable `projectile.tscn`; hold-to-charge (3 levels, full charge pierces), aim with held direction. (bow not lootable until W7)
 - [ ] W6 **Off-hand ranged:** throwing knives (3 charges, regen), hand crossbow (slow, heavy bolt, knockback).
 - [ ] W7 **Weapon loot integration:** `WeaponPickup` (tap take / hold sell), shop pedestals roll weapons, vault + mini-boss drops, swap menu, inventory weapon section with stat compare.
 - [ ] W8 **1H pack:** Broadsword, Hand Axe (bleed), Rapier (fast, crit), Mace (stun chance).
@@ -60,17 +60,17 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [ ] W10 **Status pack:** Ember Blade (burn), Venom Dagger off-hand (poison), Frost Spear (freeze), Serrated Bow (bleed).
 
 ## Wave 4 – Skills + flask (K1 first, then rest)
-- [ ] K1 **Skill framework:** `SkillData` + skill base scene, 2 slots (`skill_1`, `skill_2`), cooldowns (stat `skill_cooldown`), HUD skill widget with cooldown overlay.
-- [ ] K2 **Skill pack A:** Fire Bomb (burn AoE), Bear Trap (root 3 s + bleed), Frost Nova (freeze around player).
+- [x] K1 **Skill framework:** `SkillData` + skill base scene, 2 slots (`skill_1`, `skill_2`), cooldowns (stat `skill_cooldown`), HUD skill widget with cooldown overlay.
+- [x] K2 **Skill pack A:** Fire Bomb (burn AoE), Bear Trap (root 3 s + bleed), Frost Nova (freeze around player).
 - [ ] K3 **Skill pack B:** Crossbow Turret (8 s), Relic Barrier (absorbs 30 dmg), Shadow Step (teleport, next hit crits).
 - [ ] K4 **Skill loot integration:** `SkillPickup`, shop/drops, inventory section, swap menu.
 - [ ] K5 **Synergy content (data only):** relics/upgrades for new systems (status dmg, block, skill cooldown, "+20% dmg vs burning", parry heals, flask heal %).
-- [ ] M7 **Healing flask:** input `flask`, stats `flask_charges` + `flask_heal` (upgradable), drink anim slot, HUD charges widget, refill at level exit, disabled flag for Cursed Cathedral.
+- [x] M7 **Healing flask:** input `flask`, stats `flask_charges` + `flask_heal` (upgradable), drink anim slot, HUD charges widget, refill at level exit, disabled flag for Cursed Cathedral.
 
 ## Wave 5 – Route, bosses, elites (B1 first, then parallel; B7 after B5/B6)
-- [ ] B1 **Act route system:** `RouteData` (`data/run/route.tres`: per act normal pool, fixed first region, hard region, boss scene); level exits offer 2 unvisited regions; boss arenas get exit doors for the next act (normal + skull door); hub portal for Act 1 hard region (flag in MetaState).
+- [x] B1 **Act route system:** `RouteData` (`data/run/route.tres`: per act normal pool, fixed first region, hard region, boss scene); level exits offer 2 unvisited regions; boss arenas get exit doors for the next act (normal + skull door); hub portal for Act 1 hard region (flag in MetaState). (acts 2/3 still use the arena's boss until B3–B6)
 - [ ] B2 **Exit door scene:** shows region name + icon, skull + warning for hard regions, preview on the map.
-- [ ] B3 **Boss 2 – attacks:** scene + ice slam (slippery floor), icicle rain, charge via BossEnemy exports.
+- [x] B3 **Boss 2 – attacks:** scene + ice slam (slippery floor), icicle rain, charge via BossEnemy exports. (+ B4 phase 2; B4 drops/arena art open)
 - [ ] B4 **Boss 2 – phase 2 + arena + drops** (shards, blueprint, legendary).
 - [ ] B5 **Final boss – phase 1:** scene, sword combo, fire pillars, dive.
 - [ ] B6 **Final boss – phase 2/3:** burning floor sections, summons, desperation attack, death sequence.
@@ -79,17 +79,17 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [ ] B9 **Boss presentation (shared):** intro name card, camera zoom, music switch, death slow-mo.
 
 ## Wave 6 – Meta & hub (M1–M3 parallel, then M4–M6)
-- [ ] M1 **Shards:** pickup scene, HUD counter, `GameState.run_shards`; on death `MetaState.shards += floor(run_shards × shard_keep_pct)`; ×2 in hard regions; game-over shows collected / kept.
+- [x] M1 **Shards:** pickup scene, HUD counter, `GameState.run_shards`; on death `MetaState.shards += floor(run_shards × shard_keep_pct)`; ×2 in hard regions; game-over shows collected / kept.
 - [x] M2 **Hub scene:** hand-built walkable camp, run portal + locked hard portal, return here after death/menu, tutorial portal on first visit. (tutorial portal + hub settings/HUD open; hard portal starts a normal run until B1)
 - [x] M3 **NPC + dialog system:** `Npc` scene, `DialogBox` UI (typewriter, next, choices), dialogs in `data/text/dialog/*.json` referencing CSV keys.
-- [ ] M4 **Blacksmith (perm upgrades):** `PermUpgradeData` .tres (levels, cost per level, effect); default set: +max HP, flask charges, flask heal %, shard keep % (+10%/level, max 90%), start coins, shop reroll, starting relic; hub UI; applied at run start.
+- [x] M4 **Blacksmith (perm upgrades):** `PermUpgradeData` .tres (levels, cost per level, effect); default set: +max HP, flask charges, flask heal %, shard keep % (+10%/level, max 90%), start coins, shop reroll, starting relic; hub UI; applied at run start. (shop reroll flag unused until the shop has a reroll)
 - [ ] M5 **Collector (blueprints):** rare blueprint drops; pay shards in hub to unlock; ItemDB filters pools by `MetaState.unlocked`; default-unlocked list in data.
 - [ ] M6 **Codex screen:** weapons/relics/skills (locked = silhouette), lore notes, lifetime stats, regions visited.
 
 ## Wave 7 – Regions (R0 first, then R1–R11 parallel)
 - [x] R0 **RegionData:** name key, icon, tileset, background, tint, enemy weights, hazards, music, ambient particles, `is_hard`, twist script; generator uses it instead of color tints; 9 placeholder .tres; template marker `HazardSpawns`. (no tilesets/backgrounds yet; enemy mix now weighted per region)
-- [ ] R1 **Prison Depths:** Shackled Ghoul (chain pull), timed spike traps.
-- [ ] R2 **Toxic Sewers:** Sludge Spitter (poison lob), poison pools.
+- [x] R1 **Prison Depths:** Shackled Ghoul (chain pull), timed spike traps.
+- [x] R2 **Toxic Sewers:** Sludge Spitter (poison lob), poison pools.
 - [ ] R3 **Ossuary:** Bone Revenant (reassembles once unless killed by heavy), crumbling platforms.
 - [ ] R4 **Frozen Ramparts:** Frost Archer (freeze arrows), ice floor.
 - [ ] R5 **Clock Tower:** Clockwork Sentry (stationary burst turret), moving gear platforms + pendulums.
@@ -112,10 +112,10 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 
 ## Wave 9 – Audio (parallel)
 - [ ] A1 **SFX hooks** everywhere (player, combat, block/parry, flask, enemies, bosses, pickups, shop, UI, doors), every ID in sound_bank with a generated placeholder.
-- [ ] A2 **Music + ambience:** IDs per region / hard region / boss / hub / menu / ending, crossfade, placeholder loops via `tools/gen_placeholder_music.py`.
+- [x] A2 **Music + ambience:** IDs per region / hard region / boss / hub / menu / ending, crossfade, placeholder loops via `tools/gen_placeholder_music.py`.
 
 ## Wave 10 – Lore (L1 first)
-- [ ] L1 **Story bible** `docs/STORY.md` (premise, Keeper, relics, Ash King, why the loop exists, what the hard regions are) + `data/text/lore.csv`. Draft only, team rewrites.
+- [x] L1 **Story bible** `docs/STORY.md` (premise, Keeper, relics, Ash King, why the loop exists, what the hard regions are) + `data/text/lore.csv`. Draft only, team rewrites. (draft)
 - [ ] L2 **Lore notes:** pickup (chance per level, more in hard regions), shown in codex, 20 notes.
 - [ ] L3 **Dialog content:** hub NPCs (Blacksmith, Collector, Old Keeper guide), shopkeeper barks, boss intro lines, ending + loop texts.
 
@@ -126,6 +126,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [ ] G4 **VFX:** particle scenes for statuses, skills, parry, flask, elite auras, collapse dust.
 
 ## Wave 12 – QA, balance, release
+- [ ] Q0 **Known flaky:** core test "killing an enemy drops coins that fly to you" failed once in ~6 full runs; investigate.
 - [ ] Q1 **Content validation test:** every .tres has icon + text keys, all sound IDs exist, all PNGs pow2, all templates valid, route data consistent.
 - [ ] Q2 **Generator stress test:** 200 seeds × every region incl. hard + loop 1, no errors, exits reachable, collapse path valid.
 - [ ] Q3 **Performance pass** for Intel UHD 630 (lights in Catacombs, particle caps, off-screen enemies).

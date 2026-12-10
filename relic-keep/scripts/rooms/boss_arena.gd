@@ -18,13 +18,17 @@ var started := false
 var finished := false
 ## Set by the level for BOSS rooms.
 var exit_door: ExitDoor
+## B1: all boss exit doors (exit_door is the first); unlocked together.
+var exit_doors: Array[ExitDoor] = []
 
 
 func _populate_extra() -> void:
 	if boss_scene == null:
 		push_warning("BossArena '%s' has no boss_scene." % name)
 		return
-	boss = boss_scene.instantiate()
+	var route_boss: String = RouteData.get_default().act_route(GameState.act).boss_scene if RouteData.get_default() else ""
+	var scene: PackedScene = load(route_boss) if room_type == RoomType.BOSS and route_boss != "" else boss_scene
+	boss = scene.instantiate()
 	var mult := 1.0 if room_type == RoomType.MINIBOSS else 1.0
 	boss.setup(GameState.enemy_hp_mult() * mult, GameState.enemy_damage_mult())
 	var marker := get_node_or_null("BossSpawn") as Marker2D
@@ -51,6 +55,7 @@ func start_fight() -> void:
 	for ex in get_exits():
 		if ex.connected:
 			ex.seal(get_tiles(), size_tiles)
+	Audio.music("final_boss" if GameState.act == GameState.ACTS and GameState.is_boss_level() else "boss")
 	boss.activate()
 	boss_started.emit(boss, boss.boss_title)
 	message.emit("%s awakens!" % boss.boss_title)
@@ -73,6 +78,8 @@ func _on_boss_died(_e: Enemy) -> void:
 		if e is Enemy and not e.dead and e != boss:
 			e._die()
 	var drop_pos := boss.position + Vector2(0, -2)
+	var bal := Balance.get_default()
+	LootPickup.spawn_shards(self, drop_pos, bal.shards_boss if room_type == RoomType.BOSS else bal.shards_miniboss)
 	if room_type == RoomType.BOSS:
 		spawn_item(GameState.roll_item(ItemData.Rarity.LEGENDARY), drop_pos)
 		for i in 2:
@@ -80,8 +87,9 @@ func _on_boss_died(_e: Enemy) -> void:
 			orb.position = drop_pos + Vector2(-30 + 60 * i, -10)
 			add_child.call_deferred(orb)
 		if exit_door:
-			exit_door.set_locked(false)
-			exit_door.prompt.text = "[E] Leave: %s" % exit_door.get_meta("region_name", "next region")
+			for d in (exit_doors if not exit_doors.is_empty() else [exit_door]):
+				d.set_locked(false)
+				d.prompt.text = d.get_meta("open_text", "[E] %s: %s" % [tr("ROUTE_LEAVE"), d.get_meta("region_name", "next region")])
 		message.emit("%s is defeated! The way onward is open." % boss.boss_title)
 	else:
 		var rarity := ItemData.Rarity.LEGENDARY if rng.randf() < 0.2 else ItemData.Rarity.RARE

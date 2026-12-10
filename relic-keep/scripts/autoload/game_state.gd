@@ -8,6 +8,9 @@ signal item_picked_up(item: ItemData)
 signal coins_changed(coins: int)
 signal upgrades_changed
 signal keys_changed(keys: int)
+signal flask_changed(charges: int, max_charges: int)
+signal skills_changed
+signal shards_changed(run_shards: int)
 
 const SAVE_PATH := "user://save.cfg"
 const DAMAGE_NUMBER := preload("res://scenes/ui/damage_number.tscn")
@@ -23,7 +26,14 @@ const BASE_STATS := {
 	"crit_chance": 0.05,
 	"armor": 0.0, # fraction of damage blocked (max 0.6)
 	"heavy_damage": 1.0, # multiplier for the heavy attack (right mouse)
+	"skill_cooldown": 1.0, # multiplier, lower = faster skills
 }
+
+## K1 skills: 2 slots (null = empty), remaining cooldown per slot in seconds. Kept on loop.
+const SKILL_SLOTS := 2
+var skills: Array = [null, null]
+var skill_cd: Array[float] = [0.0, 0.0]
+var _skill_cd_total: Array[float] = [0.0, 0.0]
 
 var run_active := false
 ## Current level (region) number, starts at 1.
@@ -32,6 +42,12 @@ var depth := 0
 var act := 1
 var act_level := 0
 var loop := 0
+## B1 route: region of the current / next level, regions visited this act, hard region taken this act.
+var region_id := ""
+var next_region_id := ""
+var visited_regions: Array[String] = []
+var hard_taken := false
+var region_hard := false
 ## B8: force every room's elite roll to succeed (hard regions).
 var force_elite := false
 var run_start_msec := 0
@@ -51,11 +67,18 @@ var main_hand: WeaponData = null
 var off_hand: WeaponData = null
 ## Permanent upgrades from scrolls this run: stat -> bonus.
 var upgrades := {}
+## Set at run start by perm upgrade shop_reroll (M4); the shop should consume it for one free reroll.
+var shop_free_reroll := false
 var upgrade_count := 0
 ## Lost when you die (permadeath).
 var coins := 0
 var keys := 0
 var coins_collected := 0
+## M1: shards found this run (kept partly on death, fully on loop). Hard regions pay more.
+var run_shards := 0
+## True while in a hard twist region (same as region_hard, kept for M1 code).
+var in_hard_region: bool:
+	get: return region_hard
 var rng := RandomNumberGenerator.new()
 var last_run := {}
 
@@ -85,8 +108,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ---------------------------------------------------------------- run lifecycle
 
-func start_new_run() -> void:
+func start_new_run(hard := false) -> void:
 	run_active = true
+	region_id = ""
+	visited_regions.clear()
+	hard_taken = false
+	region_hard = false
+	var route := RouteData.get_default()
+	next_region_id = route.hard_region(1) if hard else route.first_region(1)
 	depth = 0
 	act = 1
 	act_level = 0
@@ -98,6 +127,9 @@ func start_new_run() -> void:
 	defenses_lost = 0
 	items.clear()
 	backpack = null
+	skills = [null, null]
+	skill_cd = [0.0, 0.0]
+	skills_changed.emit()
 	main_hand = ItemDB.weapon_by_id(DEFAULT_WEAPON_ID)
 	off_hand = null
 	upgrades.clear()
@@ -105,20 +137,45 @@ func start_new_run() -> void:
 	coins = 0
 	keys = 0
 	coins_collected = 0
+	run_shards = 0
 	_lifesteal_acc = 0.0
 	rng.randomize()
-	hp = get_max_hp()
+	PermEffects.apply_run_start() # M4 perm upgrades (max_hp, coins, relic)
+	flask_disabled = false
+	refill_flask()
 	items_changed.emit()
 	hp_changed.emit(hp, get_max_hp())
 	coins_changed.emit(coins)
 	keys_changed.emit(keys)
+	shards_changed.emit(run_shards)
 
 
 ## Moves to the next level: depth counts endlessly, act/act_level derive from it.
 func advance_level() -> void:
+	if hard_taken and act_level == 1:
+		depth += ACT_LENGTH - 2 # hard region is the act's only normal level: next is the boss
 	depth += 1
 	act = ((depth - 1) / ACT_LENGTH) % ACTS + 1
 	act_level = (depth - 1) % ACT_LENGTH + 1
+	refill_flask()
+
+
+	if act_level == 1:
+		visited_regions.clear()
+		hard_taken = false
+	if act_level == ACT_LENGTH and act == 1:
+		MetaState.set_flag(&"hard_act1_unlocked", true)
+
+
+## Marks `id` as the current region (visited this act; hard region skips to the boss).
+func enter_region(id: String) -> void:
+	region_id = id
+	if not visited_regions.has(id):
+		visited_regions.append(id)
+	var rd := RegionData.by_id(id)
+	region_hard = rd != null and rd.is_hard
+	if region_hard:
+		hard_taken = true
 
 
 func is_boss_level() -> bool:
@@ -129,6 +186,7 @@ func is_boss_level() -> bool:
 func start_next_loop() -> void:
 	loop += 1
 	depth = ACTS * ACT_LENGTH * loop # next advance_level() gives act 1, level 1
+	next_region_id = RouteData.get_default().first_region(1)
 
 
 ## Equips a weapon: OFF_HAND type goes to off_hand (refused while a 2H is held), others to main_hand
@@ -148,10 +206,26 @@ func equip_weapon(w: WeaponData) -> WeaponData:
 	return old
 
 
+## M1: adds shards found this run (x hard region multiplier if `scaled`).
+func add_shards(amount: int, scaled := true) -> void:
+	if scaled and in_hard_region:
+		amount = roundi(amount * Balance.get_default().hard_region_shard_mult)
+	run_shards += amount
+	shards_changed.emit(run_shards)
+
+
+## M1: share of run_shards kept on death.
+func shard_keep_pct() -> float:
+	var b := Balance.get_default()
+	return minf(b.shard_keep_base + b.shard_keep_per_level * MetaState.get_perm_level(&"shard_keep"), b.shard_keep_max)
+
+
 func end_run() -> void:
 	if not run_active:
 		return
 	run_active = false
+	var kept := int(floor(run_shards * shard_keep_pct()))
+	MetaState.add_shards(kept)
 	MetaState.record_run({"kills": kills, "coins": coins_collected, "level": depth, "loop": loop,
 		"time": (Time.get_ticks_msec() - run_start_msec) / 1000.0, "died": true})
 	runs_played += 1
@@ -165,8 +239,80 @@ func end_run() -> void:
 		"items": items.size(),
 		"coins": coins_collected,
 		"new_best": new_best,
+		"shards": run_shards,
+		"shards_kept": kept,
 	}
 	_save()
+
+
+# ---------------------------------------------------------------- healing flask (M7)
+
+## Current flask charges; refilled on run start and every level advance, kept on loop.
+var flask_charges := 0
+## Set by e.g. the Cursed Cathedral: the flask can't be used.
+var flask_disabled := false:
+	set(v):
+		flask_disabled = v
+		flask_changed.emit(flask_charges, flask_charges_max())
+
+
+func flask_charges_max() -> int:
+	return Balance.get_default().flask_charges + MetaState.get_perm_level("flask_charges") + int(get_stat("flask_charges"))
+
+
+## Fraction of max HP one flask heals.
+func flask_heal_pct() -> float:
+	return Balance.get_default().flask_heal + 0.1 * MetaState.get_perm_level("flask_heal") + get_stat("flask_heal")
+
+
+func refill_flask() -> void:
+	flask_charges = flask_charges_max()
+	flask_changed.emit(flask_charges, flask_charges_max())
+
+
+## Uses one charge; false if none left or disabled.
+func use_flask_charge() -> bool:
+	if flask_disabled or flask_charges <= 0:
+		return false
+	flask_charges -= 1
+	flask_changed.emit(flask_charges, flask_charges_max())
+	return true
+
+
+# ---------------------------------------------------------------- skills (K1)
+
+func _process(delta: float) -> void:
+	if get_tree().paused:
+		return
+	for i in SKILL_SLOTS:
+		if skill_cd[i] > 0.0:
+			skill_cd[i] = maxf(skill_cd[i] - delta, 0.0)
+
+
+## Puts a skill into slot 0/1 and returns the replaced one (null if empty). Resets that slot's cooldown.
+func equip_skill(slot: int, data: SkillData) -> SkillData:
+	var old := skills[slot] as SkillData
+	skills[slot] = data
+	skill_cd[slot] = 0.0
+	_skill_cd_total[slot] = 0.0
+	skills_changed.emit()
+	return old
+
+
+func skill_ready(slot: int) -> bool:
+	return skills[slot] != null and skill_cd[slot] <= 0.0
+
+
+func start_skill_cooldown(slot: int) -> void:
+	var d := skills[slot] as SkillData
+	if d == null:
+		return
+	_skill_cd_total[slot] = d.cooldown * get_stat("skill_cooldown")
+	skill_cd[slot] = _skill_cd_total[slot]
+
+
+func skill_cooldown_total(slot: int) -> float:
+	return _skill_cd_total[slot]
 
 
 # ---------------------------------------------------------------- stats & items
@@ -185,6 +331,8 @@ func get_stat(stat: String) -> float:
 			value = clampf(value, 0.5, 2.0)
 		"dash_cooldown":
 			value = maxf(value, 0.3)
+		"skill_cooldown":
+			value = maxf(value, 0.2)
 		"armor":
 			value = clampf(value, 0.0, 0.6)
 		"crit_chance":
@@ -278,7 +426,7 @@ func swap_backpack(index: int) -> void:
 
 
 ## Selling a relic gives this share of its shop price.
-const SELL_SHARE := 0.4
+static var SELL_SHARE: float = Balance.get_default().sell_share
 
 
 ## `count` DIFFERENT random upgrades, weighted by rarity (for the scroll choice menu).
@@ -288,7 +436,7 @@ func roll_upgrade_options(count: int) -> Array[UpgradeData]:
 
 ## Readable text for an upgrade total, e.g. "Crit Chance +11%" or "Damage +7".
 static func format_stat(stat: String, value: float) -> String:
-	var percent := stat in ["attack_speed", "move_speed", "dash_cooldown", "lifesteal", "crit_chance", "armor", "heavy_damage"]
+	var percent := stat in ["attack_speed", "move_speed", "dash_cooldown", "skill_cooldown", "lifesteal", "crit_chance", "armor", "heavy_damage"]
 	var num := "%d%%" % roundi(value * 100.0) if percent else str(snappedf(value, 0.01))
 	return "%s %s%s" % [stat.capitalize(), "+" if value >= 0.0 else "", num]
 
@@ -353,12 +501,12 @@ func use_key() -> bool:
 
 ## Prices scale with the level.
 func price_for(rarity: ItemData.Rarity) -> int:
-	var base: int = [60, 140, 300][rarity]
-	return roundi(base * (1.0 + 0.15 * maxi(depth - 1, 0)) / 5.0) * 5
+	var base: int = Balance.get_default().price_base[rarity]
+	return roundi(base * (1.0 + Balance.get_default().price_per_level * maxi(depth - 1, 0)) / 5.0) * 5
 
 
 func vault_coin_cost() -> int:
-	return 100 + 25 * maxi(depth - 1, 0)
+	return Balance.get_default().vault_cost_base + Balance.get_default().vault_cost_per_level * maxi(depth - 1, 0)
 
 
 # ---------------------------------------------------------------- health
@@ -390,16 +538,21 @@ func on_player_dealt_damage(amount: int) -> void:
 
 const ACTS := 3
 const ACT_LENGTH := 3 # levels per act, the last one is a boss stage
-const LOOP_HP_MULT := 1.5 # per loop (C3 moves this to balance.tres)
-const LOOP_DMG_MULT := 1.3
+static var LOOP_HP_MULT: float = Balance.get_default().loop_hp_mult
+static var LOOP_DMG_MULT: float = Balance.get_default().loop_dmg_mult
+
+
+## Hard regions scale as if deeper.
+func _scale_depth() -> int:
+	return depth + (Balance.get_default().hard_region_scaling_levels if region_hard else 0)
 
 
 func enemy_hp_mult() -> float:
-	return (1.0 + maxi(depth - 1, 0) * 0.3) * pow(LOOP_HP_MULT, loop)
+	return (1.0 + maxi(_scale_depth() - 1, 0) * Balance.get_default().enemy_hp_per_depth) * pow(Balance.get_default().loop_hp_mult, loop)
 
 
 func enemy_damage_mult() -> float:
-	return (1.0 + maxi(depth - 1, 0) * 0.2) * pow(LOOP_DMG_MULT, loop)
+	return (1.0 + maxi(_scale_depth() - 1, 0) * Balance.get_default().enemy_dmg_per_depth) * pow(Balance.get_default().loop_dmg_mult, loop)
 
 
 # ---------------------------------------------------------------- effects

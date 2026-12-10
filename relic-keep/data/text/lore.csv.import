@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://tjolyxmmenv3"
+
+[deps]
+
+files=["res://data/text/lore.en.translation", "res://data/text/lore.de.translation"]
+
+source_file="res://data/text/lore.csv"
+dest_files=["res://data/text/lore.en.translation", "res://data/text/lore.de.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

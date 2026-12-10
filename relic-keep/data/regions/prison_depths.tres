@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="RegionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/spike_trap.tscn" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -12,7 +13,9 @@ clear_color = Color(0.07, 0.06, 0.1, 1)
 enemy_weights = {
 "archer": 2,
 "brute": 1,
+"ghoul": 2,
 "walker": 3
 }
+hazards = Array[PackedScene]([ExtResource("2")])
 music_id = "prison_depths"
 is_hard = false

@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/icicle.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hazards/icicle.png" id="2_t"]
+[ext_resource type="Resource" path="res://data/statuses/freeze.tres" id="3_f"]
+
+[sub_resource type="RectangleShape2D" id="Shape"]
+size = Vector2(6, 14)
+
+[node name="Icicle" type="Area2D"]
+collision_layer = 16
+collision_mask = 1
+script = ExtResource("1_s")
+knockback = 60.0
+lifetime = 4.0
+status = ExtResource("3_f")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_t")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape")

@@ -21,6 +21,9 @@ const MAX_FALL_SPEED := 480.0
 const RUN_SPEED := 140.0
 const GROUND_ACCEL := 1200.0
 const GROUND_FRICTION := 1600.0
+## B3: IcePatch overlaps; accel/friction multiplier while > 0 and on the floor.
+const ICE_MULT := 0.2
+var ice_contacts := 0
 const AIR_ACCEL := 900.0
 const JUMP_VELOCITY := -330.0
 const AIR_JUMP_VELOCITY := -300.0
@@ -87,6 +90,7 @@ const AIM_TURN_RANGE := 28.0
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var status: StatusComponent = get_node_or_null("StatusComponent")
+@onready var flask: Flask = get_node_or_null("Flask")
 @onready var attack_pivot: Node2D = $AttackPivot
 @onready var hitbox: Hitbox = $AttackPivot/Hitbox
 @onready var slash: Sprite2D = $AttackPivot/Slash
@@ -103,6 +107,7 @@ const AIM_TURN_RANGE := 28.0
 @onready var heavy_hitbox: Hitbox = $AttackPivot/HeavyHitbox
 @onready var heavy_slash: Sprite2D = $AttackPivot/HeavySlash
 @onready var heavy_charge: CPUParticles2D = $HeavyCharge
+@onready var bow: BowHandler = $BowHandler
 @onready var run_dust: CPUParticles2D = $RunDust
 @onready var dash_trail: CPUParticles2D = $DashTrail
 
@@ -181,24 +186,29 @@ func _physics_process(delta: float) -> void:
 			var speed := RUN_SPEED * GameState.get_stat("move_speed")
 			if status:
 				speed *= status.speed_multiplier()
+			speed *= flask.speed_mult() if flask else 1.0
+			if has_node("OffHandUser"):
+				speed *= $OffHandUser.speed_mult()
 			if attacking and on_floor:
 				speed *= 0.3
 			elif heavy_attacking and on_floor:
 				speed *= 0.15
 			var accel := GROUND_ACCEL if on_floor else AIR_ACCEL
+			if on_floor and ice_contacts > 0:
+				accel *= ICE_MULT
 			if dir != 0.0:
 				velocity.x = move_toward(velocity.x, dir * speed, accel * delta)
 				# Turning is always allowed, also mid-combo: the attack follows your direction keys.
 				facing = 1 if dir > 0.0 else -1
 			else:
-				velocity.x = move_toward(velocity.x, 0.0, (GROUND_FRICTION if on_floor else AIR_ACCEL) * delta)
+				velocity.x = move_toward(velocity.x, 0.0, (GROUND_FRICTION * (ICE_MULT * 0.4 if ice_contacts > 0 else 1.0) if on_floor else AIR_ACCEL) * delta)
 		_handle_jump()
 		if Input.is_action_just_released("jump") and velocity.y < 0.0:
 			velocity.y *= JUMP_CUT
 		if not input_locked and Input.is_action_just_pressed("dash") and dash_cooldown_timer.is_stopped():
 			_start_dash(dir)
 
-	if not input_locked and not stunned and not is_dashing and not is_slamming:
+	if not input_locked and not stunned and not is_dashing and not is_slamming and not bow.is_active():
 		if Input.is_action_just_pressed("heavy_attack"):
 			_request_heavy()
 		elif Input.is_action_just_pressed("attack") and not heavy_attacking:
@@ -305,7 +315,7 @@ func _start_slam() -> void:
 	_squash(Vector2(0.7, 1.3))
 	# Hit everything we fall through.
 	var fall_dmg := GameState.get_stat("damage") * SLAM_FALL_DAMAGE_MULT
-	slam_fall_hitbox.is_crit = randf() < GameState.get_stat("crit_chance")
+	slam_fall_hitbox.is_crit = _roll_crit()
 	if slam_fall_hitbox.is_crit:
 		fall_dmg *= 2.0
 	slam_fall_hitbox.damage = roundi(fall_dmg)
@@ -319,7 +329,7 @@ func _land_slam() -> void:
 	set_collision_mask_value(7, true)
 	sprite.modulate = Color.WHITE
 	var dmg := GameState.get_stat("damage") * SLAM_DAMAGE_MULT
-	slam_hitbox.is_crit = randf() < GameState.get_stat("crit_chance")
+	slam_hitbox.is_crit = _roll_crit()
 	if slam_hitbox.is_crit:
 		dmg *= 2.0
 	slam_hitbox.damage = roundi(dmg)
@@ -411,7 +421,7 @@ func _swing() -> void:
 	if atk.lunge != 0.0 and is_on_floor() and knockback_time <= 0.0:
 		velocity.x = facing * atk.lunge
 	var dmg: float = GameState.get_stat("damage") * atk.damage_mult
-	hitbox.is_crit = randf() < GameState.get_stat("crit_chance")
+	hitbox.is_crit = _roll_crit()
 	if hitbox.is_crit:
 		dmg *= 2.0
 	hitbox.damage = roundi(dmg)
@@ -517,7 +527,7 @@ func _heavy_swing() -> void:
 	sprite.modulate = Color.WHITE
 	_apply_aim_assist(dir, heavy_slash)
 	var dmg := GameState.get_stat("damage") * atk.damage_mult * GameState.get_stat("heavy_damage")
-	heavy_hitbox.is_crit = randf() < GameState.get_stat("crit_chance")
+	heavy_hitbox.is_crit = _roll_crit()
 	if heavy_hitbox.is_crit:
 		dmg *= 2.0
 	heavy_hitbox.damage = roundi(dmg)
@@ -566,11 +576,26 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 	GameState.hitstop(0.03 if not hitbox.is_crit else 0.06)
 
 
+## Set by a shield parry: the next melee hit crits.
+var next_hit_crit := false
+
+
+func _roll_crit() -> bool:
+	if next_hit_crit:
+		next_hit_crit = false
+		return true
+	return randf() < GameState.get_stat("crit_chance")
+
+
 # ---------------------------------------------------------------- getting hurt
 
 func _on_hurt(info: DamageInfo) -> void:
 	if dead:
 		return
+	if has_node("OffHandUser"):
+		info = $OffHandUser.modify_incoming_damage(info)
+	if info.amount <= 0:
+		return  # parried
 	if status:
 		status.apply_all(info.statuses)
 	var armor := GameState.get_stat("armor")

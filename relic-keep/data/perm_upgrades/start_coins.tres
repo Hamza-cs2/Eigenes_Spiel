@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PermUpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/perm_upgrade_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+id = &"start_coins"
+name_key = "PU_START_COINS"
+desc_key = "PU_START_COINS_DESC"
+max_level = 3
+costs = PackedInt32Array(30, 70, 120)
+effect_per_level = "PU_START_COINS_FX"
+amount_per_level = 50

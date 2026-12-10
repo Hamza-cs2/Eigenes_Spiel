@@ -361,3 +361,97 @@ Enemy
    └─ EliteAura (CPUParticles2D, scenes/effects/elite_aura.tscn, tinted per affix)
 ```
 Elite: x2.5 HP, scale 1.25, 3x coins, 25% key. Affixes: `fast` (x1.4 speed), `shielded` (first 3 hits deal 0), `burning` (adds `burn` to enemy hitboxes), `splitting` (2 walkers on death). Chance `0.05 + 0.02*depth + 0.05*loop`, max 1 per room (rolled in `RoomTemplate._spawn_enemies`), never bosses. `GameState.force_elite = true` forces it. `_drop_shards()` is an empty TODO for M1. Test: tools/tests/test_b8.gd.
+
+
+## C3 – Balance config
+`scripts/data/balance.gd` (`class_name Balance`, Resource) + `data/balance.tres`. Access: `Balance.get_default()` (cached, no autoload).
+Holds enemy scaling (depth/loop/hard region), prices, sell share, vault cost/chance, enemies per room, elites, drop chances, upgrade weight growth, defense room durability/waves, and placeholders for flask and shard keep %.
+
+**How to balance:** open `data/balance.tres` in the Godot inspector and edit the grouped values; no code changes needed. New tunables: add an `@export` (with a comment) to `Balance` and read it via `Balance.get_default().x`.
+
+## M7 – Healing flask
+- Input `flask` (V / gamepad D-pad down). `GameState`: `flask_charges`, `flask_charges_max()` (Balance + perm level `flask_charges`), `flask_heal_pct()` (Balance + 0.1 x perm level `flask_heal` + run stat), `flask_disabled`, `refill_flask()` (run start + every `advance_level`, not on loop), signal `flask_changed`.
+- `Player/Flask` (`scenes/player/flask.tscn`, `scripts/player/flask.gd`): drink `Balance.flask_drink_time` (0.8 s), movement x `flask_drink_speed` (0.4), a hit cancels (charge lost), heals max HP x pct at the end + `scenes/effects/flask_heal.tscn`. Won't start at full HP.
+- HUD: `scenes/ui/hud_widgets/10_flask.tscn` ("Flask n/max", grey when empty/disabled). Text: `data/text/flask.csv`.
+
+## K1 – Skill framework
+- `SkillData` (`scripts/skills/skill_data.gd`: id, skill_name, description, icon, rarity, cooldown, scene, price) in `data/skills/*.tres`; `ItemDB.skills`, `skill_by_id(id)`, `random_skill(rarity, rng)`.
+- **Add a skill:** scene whose root extends `Skill` (`scripts/skills/skill.gd`, Node2D; override `activate(player)`, emit `finished` when done; base frees itself) + `.tres`. See `scenes/skills/skill_base.tscn` and `test_pulse.tscn` (Skill > Hitbox[CollisionShape2D circle r36], Ring Sprite2D; `pulse_skill.gd`).
+- `GameState.skills` (2 slots, null = empty), `equip_skill(slot, data)` (returns old), `skill_cd[slot]`, `skill_ready`, `start_skill_cooldown`; signal `skills_changed`. Reset on new run, kept on loop. Stat `skill_cooldown` (multiplier, default 1.0, min 0.2).
+- Player child `SkillCaster` (`scripts/player/skill_caster.gd`): inputs `skill_1` (Q / gamepad RT axis), `skill_2` (R / D-pad up); `cast(slot)`.
+- HUD widget `scenes/ui/hud_widgets/30_skills.tscn` (Control > Row[Slot1, Slot2: Icon, Initial, Cooldown overlay, Key]).
+- Assets: `assets/sprites/skills/test_pulse.png` 16x16, `pulse_ring.png` 64x64.
+
+## W2 – Off-hand framework
+```
+Player
+└─ OffHandUser (Node, scripts/player/offhand_user.gd)
+   └─ <WeaponData.offhand_scene root> (extends OffHand, scripts/weapons/offhand.gd)
+```
+Input `offhand` = F / gamepad LT. `OffHand` virtuals: `on_press/on_release/on_hold(player[, delta])`, `modify_incoming_damage(info)`, `is_busy()`. `OffHandUser` swaps the node when `GameState.off_hand` changes; `Player._on_hurt` passes DamageInfo through it. Equipping a 2H just unequips the off-hand (no weapon pickup scene exists yet; W7 may drop it). Test off-hand: `data/weapons/test_buckler.tres` (halves frontal damage while held). Test: tools/tests/test_w2.gd.
+
+## M1 – Shards
+- `scenes/items/shard.tscn`: same tree as coin (RigidBody2D + LootPickup, `kind = SHARD`, Sprite 8x8 `assets/sprites/items/shard.png`, PickupArea). `LootPickup.spawn_shards(parent, pos, amount)`.
+- `GameState.run_shards` (reset on new run, kept on loop), `add_shards()` (x`hard_region_shard_mult` if `in_hard_region`), `shards_changed`.
+- Drops: elites (`EliteModifier._drop_shards`), mini-boss/boss (`BossArena._on_boss_died`); amounts in Balance "Shards".
+- On death `GameState.end_run()`: `MetaState.add_shards(floor(run_shards * shard_keep_pct()))`; game over shows collected/kept (`data/text/shards.csv`).
+- HUD widget `scenes/ui/hud_widgets/20_shards.tscn`.
+
+## A2 – Music
+`tools/gen_placeholder_music.py` renders 14 seamless ~15-30 s loops (22 kHz mono, ~13 MB total) to `assets/audio/music/<id>.wav` and fills the `"music"` section of `data/audio/sound_bank.json` (sfx entries kept; `gen_placeholder_sfx.py` preserves `music` too). Ids: menu, hub, 9 region ids, boss, final_boss, ending. Looping is set in code (`Audio._load_stream` -> `AudioStreamWAV.LOOP_FORWARD`), not via .import. Hooks (1 line each): main_menu/hub/ending_screen `_ready`, `Level._instantiate` (`RegionData.music_id`, fallback region id), `BossArena.start_fight` (`boss` / `final_boss` in the last act). Replace a track = overwrite the wav. Test: tools/tests/test_a2.gd.
+
+## R1 – Prison Depths
+**Ghoul** (`scenes/enemies/ghoul.tscn`, `GhoulEnemy extends MeleeEnemy`): same tree as Walker + `Chain` (Line2D). 40 HP / 8 dmg. Chain throw (`@export` chain_range 120, windup 0.6 green glow, cooldown 4): needs line of sight; on hit deals `chain_damage` and pulls the player `pull_distance` (60 px) toward it; otherwise melee. Kind `ghoul` in `RoomTemplate.ENEMY_SCENES`, weight in `prison_depths.tres`. Sprite `assets/sprites/enemies/ghoul.png` 16x32.
+**Spike trap** (`scenes/hazards/spike_trap.tscn`, `SpikeTrap`): Node2D (origin = feet) with `Sprite`, `PlayerHitbox` (layer 5, hurts player) and `EnemyHitbox` (layer 4, hurts enemies), 12 dmg. Cycle hidden 1.6 / warning 0.4 (flash) / up 0.6 (`state`, exports). Sprite `assets/sprites/hazards/spike_trap.png` 16x8.
+**HazardPlacer** (`scripts/level/hazard_placer.gd`): `place(room, hazards, rng)` puts 0-2 of `RegionData.hazards` on floor cells (solid, 2 free above) at least 2 tiles from exits, enemy/item spawns, PlayerSpawn, LevelExit; called for NORMAL rooms in `populate()`; `Level` copies `RegionData.hazards` to `room.hazards`. Test: `tools/tests/test_r1.gd`.
+
+## R2 – Toxic Sewers
+**Sludge Spitter** (`scenes/enemies/sludge_spitter.tscn`, `SludgeSpitterEnemy extends Enemy`): same tree as Archer (Sprite, CollisionShape2D, Hurtbox, Muzzle, StatusComponent). 26 HP / 6 dmg, keeps `preferred_distance` 110, windup 0.7 (green glow, only heavy interrupts), cooldown 3. `fire_at(pos)` lobs a `Glob` (`scenes/hazards/glob.tscn`, Area2D, `Projectile` subclass, layer 5 / mask 1): ballistic arc with `glob_gravity`; on hit or world impact applies poison (`data/statuses/poison.tres`) and spawns a 2 s `PoisonPool` on the floor below. Kind `sludge_spitter` in `RoomTemplate.ENEMY_SCENES`, weight in `toxic_sewers.tres`.
+**Poison pool** (`scenes/hazards/poison_pool.tscn`, `PoisonPool` Area2D, mask 2+3, group `hazards`): 32x8 strip, origin = bottom centre, `Sprite`, `Bubbles` (CPUParticles2D). Every `apply_interval` (0.5 s) adds `stacks` poison to any body overlapping that has a `StatusComponent`. `lifetime` 0 = permanent (region hazard), >0 = fading puddle. Sprites `assets/sprites/enemies/sludge_spitter.png` 16x16, `sludge_glob.png` 8x8, `hazards/poison_pool.png` 32x8. Test: `tools/tests/test_r2.gd`.
+
+## B1 – Act route
+`RouteData` (`scripts/level/route_data.gd`, `data/run/route.tres`) holds one `ActRoute` per act: `first_region`, `normal_pool`, `hard_region`, `boss_scene` (placeholder Keeper). `GameState`: `region_id`, `next_region_id`, `visited_regions` (cleared each act), `hard_taken`, `region_hard`; `enter_region(id)`; `start_new_run(hard)`. Level exits offer 2 unvisited pool regions (`RouteData.exit_options`); the boss exit offers the next act's 2 options plus its hard region (skull door, prompt `"[E] ☠ " + ROUTE_HARD`, `data/text/route.csv`). Taking a hard region makes it the act's only normal level (`advance_level` skips to the boss). Hard regions scale `Balance.hard_region_scaling_levels` deeper. Hub HardPortal -> `start_run(true)` -> Sunken Catacombs when MetaState flag `hard_act1_unlocked` (set on reaching the Act 1 boss). Level: `region_id`, `exit_options`, signal `route_exit_entered(id)`; BossArena: `exit_doors` (3 `ExitDoor`s spaced 28 px around `LevelExit`). Hard-region twists are not built yet.
+
+## M4 – Blacksmith (perm upgrades)
+- `PermUpgradeData` (`scripts/meta/perm_upgrade_data.gd`): id, name_key, desc_key, icon, max_level, costs (shards per level), effect_per_level, amount_per_level. Content = `data/perm_upgrades/*.tres` (auto-loaded by `load_all()`). Level in `MetaState.perm_upgrades`.
+- `PermEffects.apply_run_start()` (called from `GameState.start_new_run`): max_hp (via `upgrades`), start_coins, starting_relic (random common), sets `GameState.shop_free_reroll` (TODO: shop has no reroll yet). shard_keep / flask_charges / flask_heal are read by M1/M7.
+- `scenes/hub/blacksmith.tscn` (inherits Npc, script `Blacksmith`; instanced in hub at BlacksmithSpot) -> opens `scenes/ui/blacksmith_menu.tscn` (CanvasLayer, pauses; Root/Box/{Title, ShardsLabel, Scroll/List rows (label + buy Button), CloseButton}). Texts: `data/text/blacksmith.csv`. Placeholder sprite reuses old_keeper.png; perm upgrade icons unset.
+
+## K2 – Skill pack A
+- Skills (`data/skills/*.tres` + `scenes/skills/*.tscn` + `scripts/skills/*_skill.gd`), all numbers `@export` on the scene root:
+  - **Fire Bomb** (COMMON, cd 8): `Node2D[Hitbox r40, Sprite2D]`; arcs in facing direction (`throw_speed`, `gravity`), ray-checks World+Enemies, explodes on contact or after `fuse` 1.2 s: 20 dmg + burn.
+  - **Bear Trap** (COMMON, cd 10): `Node2D[Hitbox rect, Sprite2D]`; placed at feet, arms after 0.3 s, first hit: 15 dmg + `root` + `bleed`, one-shot; expires after 15 s.
+  - **Frost Nova** (RARE, cd 12): `Node2D[Hitbox r56, Ring Sprite2D]`; 10 dmg + 2 freeze stacks.
+- New status `data/statuses/root.tres` (3 s, `stuns = true`, no damage).
+- `SkillData.lootable` (default true); `test_pulse` = false; `ItemDB.random_skill` skips non-lootable.
+- Effects (one-shot `BurstEffect`): `scenes/effects/fire_bomb_explosion|bear_trap_snap|frost_nova_burst.tscn`.
+- Assets: `assets/sprites/skills/fire_bomb|bear_trap|frost_nova.png` 16x16 placeholders (pulse_ring.png reused for the nova ring).
+
+## B3 – Frost Colossus (Act 2 boss) + B4 phase 2
+`scenes/enemies/frost_colossus.tscn` (`FrostColossus extends BossEnemy`, same node tree as keeper.tscn, 1100 HP, sprite `assets/sprites/bosses/frost_colossus.png` 64x64). Attacks: `charge` (base), `ice_slam` (0.6 s telegraph, shockwaves both ways + 3 `IcePatch`es per side), `icicle_rain` (5 `Icicle`s, 7 in phase 2, one always on the player); exports `icicle_scene`, `ice_patch_scene`, `patch_offsets`. Phase 2 (<50% HP): faster, rain 3x as likely, base "summon" calls flyers. `BossEnemy._extra_options(dist)` = new hook for subclass attacks.
+`scenes/hazards/ice_patch.tscn` (`IcePatch` Area2D, Mask 2, 32x8, `lifetime` 3 s): raises `Player.ice_contacts`; Player accel/friction x`ICE_MULT` (0.2) on the floor while > 0. `scenes/combat/icicle.tscn` (`Icicle extends Projectile`): warning line, falls, applies freeze (2 stacks). Boss name: `tr("BOSS_FROST_COLOSSUS")` (`data/text/bosses.csv`, registered in project.godot). `BossArena` now spawns `RouteData.act_route(act).boss_scene` in BOSS rooms (act 2 = Frost Colossus, acts 1/3 Keeper). Test: tools/tests/test_b3.gd. B4 drops/arena art still open.
+
+## W3 - Shield
+```
+Shield (Node2D, scripts/weapons/shield.gd, extends OffHand)
+└─ ReflectArea (Area2D, mask 5 EnemyAttack) ── CollisionShape2D 16x28 + Sprite2D (shield.png 16x16)
+```
+`scenes/weapons/shield.tscn` is shared by `data/weapons/wooden_shield.tres` (COMMON) and `iron_shield.tres` (RARE: uses the `rare_*` exports). Hold `offhand` = frontal damage x`front_mult` (0.3), player speed x`held_speed_mult` (0.6, via new `OffHand.speed_mult()` read in player.gd). First `parry_window` (0.15 s): frontal hit negated (Player._on_hurt returns when amount <= 0), attacker `stun_time` = `stun_seconds` (1.5), `Player.next_hit_crit` set (consumed by `_roll_crit()`), enemy Projectiles in ReflectArea flip to layer 4 and fly back (x`reflect_damage_mult`). Flash: `scenes/effects/parry_flash.tscn`. Test: tools/tests/test_w3.gd.
+
+## W4 – Parry dagger (off-hand)
+```
+ParryDagger (Node2D, scripts/weapons/parry_dagger.gd, extends OffHand)
+└─ Pivot (Node2D, scale.x = facing)
+   ├─ RiposteHitbox (Hitbox, layer 4)
+   └─ StabHitbox (Hitbox, layer 4)
+```
+`data/weapons/parry_dagger.tres` (RARE). Tap `offhand`: 0.25 s parry window; a hit in it is negated (amount 0, Player._on_hurt returns early), attacker gets stun 1 s, player i-frames 0.4 s, riposte hitbox (x3 damage stat, crit) + `scenes/effects/riposte_flash.tscn`. No hit: stab (0.6x) at the window's end. Cooldown 0.6 s. All numbers `@export` on the scene root. Test: tools/tests/test_w4.gd.
+
+## W5 – Projectiles + Bow
+```
+Player
+└─ BowHandler (Node2D, scripts/weapons/bow_handler.gd, scenes/weapons/bow_handler.tscn)
+   └─ ChargeBar (Node2D, charge_bar.gd – placeholder bar above head)
+Projectile (Area2D/Hitbox, scenes/combat/projectile.tscn, scripts/combat/projectile.gd)
+```
+`projectile.tscn` (was arrow.tscn) is shared: default layer 16 (EnemyAttack, archer); BowHandler sets layer 8 (PlayerAttack). `max_hits` = Hurtboxes hit before it vanishes. Bow = `WeaponData.Type.RANGED` (counts as two-handed); `player.gd` skips melee while `bow.is_active()`. Hold `attack` to charge (0.25/0.5/0.8 s = x0.6/1.0/1.6, release before 0.25 s cancels), full charge pierces 2 enemies (max_hits 3 counts one stop); `heavy_attack` = 3-arrow spread. Aim = held direction (left/right/down/`jump`=up, 8 dirs), default facing. All tunables are @export on BowHandler. Test: tools/tests/test_w5.gd.

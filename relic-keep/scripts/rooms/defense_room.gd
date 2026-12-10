@@ -23,10 +23,10 @@ var _between_waves := false
 
 
 func _populate_extra() -> void:
-	total_waves = clampi(2 + level_index / 2, 3, 6)
+	total_waves = clampi(Balance.get_default().defense_waves_base + level_index / 2, Balance.get_default().defense_waves_min, Balance.get_default().defense_waves_max)
 	relic = RELIC_SCENE.instantiate()
 	relic.item = GameState.roll_item(ItemData.Rarity.LEGENDARY)
-	relic.max_durability = 120 + level_index * 20
+	relic.max_durability = Balance.get_default().defense_durability_base + level_index * Balance.get_default().defense_durability_per_level
 	var marker := get_node_or_null("RelicSpawn") as Marker2D
 	relic.position = marker.position if marker else Vector2(size_tiles * TILE) / 2.0
 	add_child(relic)

@@ -1,0 +1,16 @@
+class_name SkillData
+extends Resource
+## One active skill (K1). Content = data/skills/<id>.tres, auto-loaded by ItemDB.
+
+@export var id := ""
+@export var skill_name := ""
+@export_multiline var description := ""
+@export var icon: Texture2D
+@export var rarity: ItemData.Rarity = ItemData.Rarity.COMMON
+## Base cooldown in seconds (multiplied by the stat "skill_cooldown").
+@export var cooldown := 8.0
+## Scene with a Skill script on the root; instanced on activation.
+@export var scene: PackedScene
+@export var price := 40
+## false = never rolled by ItemDB.random_skill (debug/test skills).
+@export var lootable := true

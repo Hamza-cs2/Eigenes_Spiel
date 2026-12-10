@@ -1,0 +1,37 @@
+keys,en,de
+LORE_INTRO_1,"The seal on the Keep has rotted, and its relics are waking.","Das Siegel der Festung ist morsch geworden, und ihre Relikte erwachen."
+LORE_INTRO_2,Its guardians now guard only themselves.,Ihre Wächter bewachen nur noch sich selbst.
+LORE_INTRO_3,You step through the gate. Nobody has come back out.,Du trittst durch das Tor. Niemand ist je zurückgekehrt.
+LORE_ENDING_1,The Ash King crumbles into cold embers.,Der Aschekönig zerfällt zu kalter Glut.
+LORE_ENDING_2,"The Keep falls silent, but only for a moment.","Die Festung verstummt, aber nur für einen Augenblick."
+LORE_ENDING_3,"The walls shift, and the gate waits for you again.","Die Mauern verschieben sich, und das Tor wartet erneut auf dich."
+LORE_LOOP,The Keep remembers you. Loop %d.,Die Festung erinnert sich an dich. Schleife %d.
+LORE_NOTE_01,A scratched wall: 'Day 40. The chains do not rust. They remember.',Eine zerkratzte Wand: „Tag 40. Die Ketten rosten nicht. Sie erinnern sich.“
+LORE_NOTE_02,"A guard's log: 'Prisoner count correct. Prisoners, however, are not.'",Das Wachbuch: „Gefangenenzahl stimmt. Die Gefangenen leider nicht.“
+LORE_NOTE_03,The first relic was a gift. The second was a bargain. The rest were chains.,Das erste Relikt war ein Geschenk. Das zweite ein Handel. Die übrigen waren Ketten.
+LORE_NOTE_04,"Do not drink the sewer water. Do not look at it for long, either.",Trink nicht das Kanalwasser. Und sieh auch nicht zu lange hinein.
+LORE_NOTE_05,A cleaner's note: 'Nobody pays me enough for this.',Notiz eines Reinigers: „Dafür bezahlt mich niemand genug.“
+LORE_NOTE_06,The bones are stacked by size. Someone cared a great deal.,Die Knochen sind nach Größe gestapelt. Jemand hat sich große Mühe gegeben.
+LORE_NOTE_07,"Rest, said the sign. The bones did not agree.","„Ruhe“, stand auf dem Schild. Die Knochen waren anderer Meinung."
+LORE_NOTE_08,Ice grows where the fire of the Keep once warmed the walls.,"Eis wächst dort, wo einst das Feuer der Festung die Mauern wärmte."
+LORE_NOTE_09,A frozen banner: 'Hold the wall.' The soldiers still do.,Ein gefrorenes Banner: „Haltet die Mauer.“ Die Soldaten tun es noch immer.
+LORE_NOTE_10,The clock has not struck in years. It is only waiting.,Die Uhr hat seit Jahren nicht geschlagen. Sie wartet nur.
+LORE_NOTE_11,Every gear turns toward the throne. Even the broken ones.,Jedes Zahnrad dreht sich zum Thron hin. Sogar die kaputten.
+LORE_NOTE_12,The Ash King wore every relic at once. It did not end well for the crown.,Der Aschekönig trug alle Relikte auf einmal. Für die Krone ging das nicht gut aus.
+LORE_NOTE_13,"Embers drift upward here, as if the Keep were exhaling.","Hier steigt Glut nach oben, als würde die Festung ausatmen."
+LORE_NOTE_14,"It is dark below. Light the lanterns, and the dead will keep their distance.","Unten ist es dunkel. Entzünde die Laternen, dann halten die Toten Abstand."
+LORE_NOTE_15,The tombs flooded long ago. The lanterns never went out.,Die Gräber sind vor langer Zeit überflutet. Die Laternen sind nie erloschen.
+LORE_NOTE_16,The miners dug for relics. The mine dug back.,Die Bergleute gruben nach Relikten. Die Mine grub zurück.
+LORE_NOTE_17,"A pickaxe stuck in the wall: 'Don't stop. Whatever you hear, don't stop.'","Eine Spitzhacke in der Wand: „Bleib nicht stehen. Egal, was du hörst.“"
+LORE_NOTE_18,The cathedral bells ring for no one. Their song is not kind.,Die Kathedralenglocken läuten für niemanden. Ihr Lied ist nicht freundlich.
+LORE_NOTE_19,No healing is given here. The old prayers were taken back.,Hier wird keine Heilung gewährt. Die alten Gebete wurden zurückgenommen.
+LORE_NOTE_20,Old Keeper: 'Die enough times and you start to notice the pattern.',"Alter Wächter: „Stirb oft genug, und du erkennst das Muster.“"
+LORE_REGION_PRISON_DEPTHS,Damp cells and chains where the first prisoners still rattle.,"Feuchte Zellen und Ketten, in denen die ersten Gefangenen noch rasseln."
+LORE_REGION_TOXIC_SEWERS,The Keep's waste has turned the water against the living.,Der Unrat der Festung hat das Wasser gegen die Lebenden gewendet.
+LORE_REGION_OSSUARY,A hall of neatly stacked bones that refuse to rest.,"Eine Halle voll ordentlich gestapelter Knochen, die keine Ruhe geben."
+LORE_REGION_FROZEN_RAMPARTS,Icy walls that no one defends anymore.,"Eisige Mauern, die niemand mehr verteidigt."
+LORE_REGION_CLOCK_TOWER,Gears and pendulums still counting down to something.,"Zahnräder und Pendel, die noch immer auf etwas zuzählen."
+LORE_REGION_THRONE_OF_ASH,Embers and fire vents around the seat of the Ash King.,Glut und Feuerschlote rund um den Sitz des Aschekönigs.
+LORE_REGION_SUNKEN_CATACOMBS,Flooded tombs in near-total darkness. Follow the lanterns.,Überflutete Gräber in fast völliger Dunkelheit. Folge den Laternen.
+LORE_REGION_COLLAPSING_MINE,Tunnels collapsing behind you. Do not stop running.,"Stollen, die hinter dir einstürzen. Bleib nicht stehen."
+LORE_REGION_CURSED_CATHEDRAL,A sanctuary of chosen foes where no healing is given.,"Ein Heiligtum auserwählter Feinde, in dem keine Heilung gewährt wird."

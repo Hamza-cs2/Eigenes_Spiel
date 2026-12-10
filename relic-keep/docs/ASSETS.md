@@ -42,3 +42,27 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 | `assets/sprites/warden.png` | 32x64 | padded from 28x34 |
 | `assets/tiles/tiles.png` | 64x16 | ok |
 - `assets/sprites/weapons/rusty_sword.png` 16x16, single frame, placeholder
+- `scenes/effects/flask_heal.tscn` placeholder green CPUParticles2D (no texture); HUD text widget `scenes/ui/hud_widgets/10_flask.tscn`
+
+- `assets/sprites/skills/test_pulse.png` 16x16 (skill icon placeholder), `assets/sprites/skills/pulse_ring.png` 64x64 (pulse ring effect)
+
+| `assets/sprites/items/shard.png` | 8x8 | placeholder, cyan, single frame |
+
+- `assets/sprites/enemies/ghoul.png` 16x32, single frame, placeholder
+- `assets/sprites/hazards/spike_trap.png` 16x8, single frame, placeholder
+- `assets/sprites/skills/{fire_bomb,bear_trap,frost_nova}.png` 16x16 single frame, placeholders
+
+- `assets/sprites/bosses/frost_colossus.png` 64x64, single frame, placeholder light blue
+- `assets/sprites/hazards/ice_patch.png` 32x8, single frame, placeholder
+- `assets/sprites/hazards/icicle.png` 8x16, single frame, placeholder
+
+- `assets/sprites/enemies/sludge_spitter.png` 16x16, single frame, placeholder
+- `assets/sprites/enemies/sludge_glob.png` 8x8, single frame, placeholder
+- `assets/sprites/hazards/poison_pool.png` 32x8, single frame, placeholder
+
+- `assets/sprites/weapons/shield.png` 16x16, single frame, placeholder (shield + icon)
+
+- `assets/sprites/weapons/parry_dagger.png` – 16x16, single frame (W4 placeholder, weapon icon/sprite).
+
+- `assets/sprites/weapons/hunting_bow.png` 16x16, single frame, placeholder
+- `assets/sprites/arrow.png` 8x4 (shared projectile sprite)

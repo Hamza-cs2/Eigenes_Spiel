@@ -91,5 +91,62 @@
    "pitch_rand": 0.05
   }
  },
- "music": {}
+ "music": {
+  "menu": {
+   "file": "res://assets/audio/music/menu.wav",
+   "volume_db": -8
+  },
+  "hub": {
+   "file": "res://assets/audio/music/hub.wav",
+   "volume_db": -9
+  },
+  "prison_depths": {
+   "file": "res://assets/audio/music/prison_depths.wav",
+   "volume_db": -9
+  },
+  "toxic_sewers": {
+   "file": "res://assets/audio/music/toxic_sewers.wav",
+   "volume_db": -10
+  },
+  "ossuary": {
+   "file": "res://assets/audio/music/ossuary.wav",
+   "volume_db": -9
+  },
+  "frozen_ramparts": {
+   "file": "res://assets/audio/music/frozen_ramparts.wav",
+   "volume_db": -9
+  },
+  "clock_tower": {
+   "file": "res://assets/audio/music/clock_tower.wav",
+   "volume_db": -10
+  },
+  "throne_of_ash": {
+   "file": "res://assets/audio/music/throne_of_ash.wav",
+   "volume_db": -10
+  },
+  "sunken_catacombs": {
+   "file": "res://assets/audio/music/sunken_catacombs.wav",
+   "volume_db": -9
+  },
+  "collapsing_mine": {
+   "file": "res://assets/audio/music/collapsing_mine.wav",
+   "volume_db": -10
+  },
+  "cursed_cathedral": {
+   "file": "res://assets/audio/music/cursed_cathedral.wav",
+   "volume_db": -9
+  },
+  "boss": {
+   "file": "res://assets/audio/music/boss.wav",
+   "volume_db": -9
+  },
+  "final_boss": {
+   "file": "res://assets/audio/music/final_boss.wav",
+   "volume_db": -9
+  },
+  "ending": {
+   "file": "res://assets/audio/music/ending.wav",
+   "volume_db": -8
+  }
+ }
 }
