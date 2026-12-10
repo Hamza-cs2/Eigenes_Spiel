@@ -1,12 +1,15 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/enemies/boss_enemy.gd" id="1_s"]
+[ext_resource type="Script" path="res://scripts/enemies/warden_boss.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/sprites/warden.png" id="2_t"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hitbox.tscn" id="3_hb"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/slash.png" id="5_sl"]
 [ext_resource type="PackedScene" path="res://scenes/combat/projectile.tscn" id="6_ar"]
-[ext_resource type="PackedScene" path="res://scenes/combat/shockwave.tscn" id="7_sw"]
+[ext_resource type="PackedScene" path="res://scenes/combat/warden_shockwave.tscn" id="7_sw"]
+[ext_resource type="PackedScene" path="res://scenes/combat/warden_shield_bash.tscn" id="8_bash"]
+[ext_resource type="PackedScene" path="res://scenes/combat/warden_chain_sweep.tscn" id="9_chain"]
+[ext_resource type="Resource" path="res://data/statuses/stun.tres" id="10_stun"]
 
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
 [sub_resource type="RectangleShape2D" id="Body"]
@@ -27,7 +30,7 @@ collision_mask = 193
 script = ExtResource("1_s")
 projectile_scene = ExtResource("6_ar")
 shockwave_scene = ExtResource("7_sw")
-max_hp = 260
+max_hp = 550
 move_speed = 55.0
 attack_damage = 16
 aggro_range = 400.0
@@ -42,6 +45,8 @@ boss_title = "The Warden"
 attacks = PackedStringArray("slash", "charge")
 attack_pause = 1.0
 slash_range = 44.0
+min_windup = 0.4
+bash_stun = ExtResource("10_stun")
 
 [node name="Sprite" type="Sprite2D" parent="."]
 position = Vector2(0, -17.0)
@@ -73,6 +78,10 @@ modulate = Color(1, 0.4, 0.4, 1)
 position = Vector2(28.0, -17.0)
 scale = Vector2(1.67, 1.75)
 texture = ExtResource("5_sl")
+
+[node name="ShieldBash" parent="AttackPivot" instance=ExtResource("8_bash")]
+
+[node name="ChainSweep" parent="AttackPivot" instance=ExtResource("9_chain")]
 
 [node name="BodyHitbox" parent="." instance=ExtResource("3_hb")]
 collision_layer = 16

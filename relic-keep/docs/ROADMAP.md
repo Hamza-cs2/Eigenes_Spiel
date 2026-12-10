@@ -38,6 +38,9 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [ ] B10 **Warden rework:** more HP and attack variety (user: too little HP, too few attacks).
 - [x] R8b **Small dense room pack:** many small, complex rooms with verticality and plenty of spawn markers. (14 rooms, 6 open rooms → weight 0.4)
 
+- [x] B10 **Warden rework:** more HP and attack variety (user: too little HP, too few attacks).
+- [ ] R8b **Small dense room pack:** many small, complex rooms with verticality and plenty of spawn markers.
+
 ## Wave 0 – Setup (coordinator, no agents)
 - [x] S0.1 Clone GitHub repo, install Godot 4.7.2 headless, run tests. Found + fixed 2 failures (`Enemy._can_interrupt` hook missing in `enemy.gd` → archer shot was cancelled by normal hits).
 - [x] S0.2 Deleted the 6 old placeholder files; test runner now also runs every `tools/tests/test_*.gd` (`TestCase`), `-- --only=` filter; added `.gitignore` (`.godot/`), `docs/AGENT_RULES.md`, `docs/ROADMAP.md`.

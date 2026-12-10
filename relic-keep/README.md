@@ -529,3 +529,14 @@ Lurker (scenes/enemies/lurker.tscn, lurker_enemy.gd extends MeleeEnemy): 34 HP, 
 - Wired: main menu, pause (+ inventory panel rows: W/S rows, A/D inside a row, focus kept after sell/drop), settings, game over, ending, inventory/swap screen, upgrade choice (A/D, no back), Blacksmith, Collector (first affordable row focused, scroll follows focus), dialog (W/S choices, E picks; `Hint/NextPrompt`), map (Q closes).
 - Gold focus frame: `resources/ui_theme.tres` (project theme) `focus` styles for Button / CheckButton / OptionButton / HSlider.
 - Test: `tools/tests/test_u9.gd` (real key events via `Input.parse_input_event`).
+
+## B10 – Warden rework
+Mini boss `scenes/enemies/warden.tscn` now uses `scripts/enemies/warden_boss.gd` (`WardenBoss extends BossEnemy`). Base HP = `Balance.warden_hp` (550, group "Bosses"); arena level/loop scaling on top. Drops unchanged.
+- Attacks: slash, charge (base) + shield_bash (short knockback + 0.6 s stun), leap_slam (lands on the player's spot, small shockwaves both ways), chain_sweep (wide low swipe – jump it). Every telegraph 0.4–0.7 s (`min_windup`) = color flash + lean-back pose.
+- Choice: `close_weights` / `far_weights` (by `close_range`), never 3× the same (`BossEnemy._choose_attack` hook). Phase 2 (50 %): faster, adds `combo` (2 slashes), roars once → 2 walkers (`roar_summons`).
+```
+Warden (CharacterBody2D, WardenBoss) ... as before, plus
+  AttackPivot/ShieldBash  (warden_shield_bash.tscn: Hitbox L5 26x32 + Shield sprite)
+  AttackPivot/ChainSweep  (warden_chain_sweep.tscn: Hitbox L5 112x10 at ground + Chain sprite = ground telegraph)
+shockwave_scene = scenes/combat/warden_shockwave.tscn (small, short-lived Projectile)
+```

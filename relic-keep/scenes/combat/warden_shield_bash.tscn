@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="1_hb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bosses/warden_shield.png" id="2_t"]
+
+[sub_resource type="RectangleShape2D" id="Bash"]
+size = Vector2(26, 32)
+
+[node name="ShieldBash" type="Area2D"]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_hb")
+knockback = 340.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(22, -17)
+shape = SubResource("Bash")
+disabled = true
+
+[node name="Shield" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(16, -17)
+texture = ExtResource("2_t")
