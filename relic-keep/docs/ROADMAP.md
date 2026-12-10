@@ -34,12 +34,9 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 ## Wave 7 (2026-12-10, user feedback)
 - [x] D1 **Feel/density (coordinator):** player z_index above world objects, longer jumps (AIR_SPEED_MULT 1.3 + floaty apex), enemy count scales with room area + generated spawn points on real floor, template weights favour small rooms (Balance "Density"), hazards/spawns only inside rooms between exits, run dust from the trailing foot.
 - [x] FIX1 **Close enemy spawns in generated corridors** (core test "no enemies spawn inside each other").
-- [ ] U9 **Keyboard-only menus (Dark Souls style):** every menu navigable with WASD/arrows (+ D-pad), E = confirm, Q = back (+ gamepad A/B), first button focused on open, no Enter/mouse needed.
-- [ ] B10 **Warden rework:** more HP and attack variety (user: too little HP, too few attacks).
-- [x] R8b **Small dense room pack:** many small, complex rooms with verticality and plenty of spawn markers. (14 rooms, 6 open rooms → weight 0.4)
-
+- [x] U9 **Keyboard-only menus (Dark Souls style):** every menu navigable with WASD/arrows (+ D-pad), E = confirm, Q = back (+ gamepad A/B), first button focused on open, no Enter/mouse needed.
 - [x] B10 **Warden rework:** more HP and attack variety (user: too little HP, too few attacks).
-- [ ] R8b **Small dense room pack:** many small, complex rooms with verticality and plenty of spawn markers.
+- [x] R8b **Small dense room pack:** many small, complex rooms with verticality and plenty of spawn markers. (14 rooms, 6 open rooms → weight 0.4)
 
 ## Wave 0 – Setup (coordinator, no agents)
 - [x] S0.1 Clone GitHub repo, install Godot 4.7.2 headless, run tests. Found + fixed 2 failures (`Enemy._can_interrupt` hook missing in `enemy.gd` → archer shot was cancelled by normal hits).
@@ -81,7 +78,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 
 ## Wave 5 – Route, bosses, elites (B1 first, then parallel; B7 after B5/B6)
 - [x] B1 **Act route system:** `RouteData` (`data/run/route.tres`: per act normal pool, fixed first region, hard region, boss scene); level exits offer 2 unvisited regions; boss arenas get exit doors for the next act (normal + skull door); hub portal for Act 1 hard region (flag in MetaState). (acts 2/3 still use the arena's boss until B3–B6)
-- [ ] B2 **Exit door scene:** shows region name + icon, skull + warning for hard regions, preview on the map.
+- [x] B2 **Exit door scene:** shows region name + icon, skull + warning for hard regions, preview on the map. (partial, built in B1: door prompt shows region name, hard = skull + purple tint, exits listed on the map; region icon not shown on the door yet)
 - [x] B3 **Boss 2 – attacks:** scene + ice slam (slippery floor), icicle rain, charge via BossEnemy exports. (+ B4 phase 2; B4 drops/arena art open)
 - [ ] B4 **Boss 2 – phase 2 + arena + drops** (shards, blueprint, legendary).
 - [x] B5 **Final boss – phase 1:** scene, sword combo, fire pillars, dive.
@@ -103,9 +100,6 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] R1 **Prison Depths:** Shackled Ghoul (chain pull), timed spike traps.
 - [x] R2 **Toxic Sewers:** Sludge Spitter (poison lob), poison pools.
 - [x] R3 **Ossuary:** Bone Revenant (reassembles once unless killed by heavy), crumbling platforms.
-- [ ] R4 **Frozen Ramparts:** Frost Archer (freeze arrows), ice floor.
-
-- [ ] R3 **Ossuary:** Bone Revenant (reassembles once unless killed by heavy), crumbling platforms.
 - [x] R4 **Frozen Ramparts:** Frost Archer (freeze arrows), ice floor.
 - [x] R5 **Clock Tower:** Clockwork Sentry (stationary burst turret), moving gear platforms + pendulums.
 - [x] R6 **Throne of Ash:** Ember Knight (front shield, burn), fire vents.
@@ -143,7 +137,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 ## Wave 12 – QA, balance, release
 - [ ] Q0 **Known flaky:** core test "killing an enemy drops coins that fly to you" failed once in ~6 full runs; investigate.
 - [x] Q0b **QA geometry/placement tests:** every enemy's sprite feet = body bottom and hurtbox covers the sprite (test_qa_geometry); floor hazards only on real floor of the finished level; no floating enemies; elite auras on their enemy (test_qa_placement).
-- [ ] Q1 **Content validation test:** every .tres has icon + text keys, all sound IDs exist, all PNGs pow2, all templates valid, route data consistent.
+- [x] Q1 **Content validation test:** every .tres has icon + text keys, all sound IDs exist, all PNGs pow2, all templates valid, route data consistent. (fixed: 9 region + 8 perm-upgrade placeholder icons, buckler icon, stale k6 translations; relics/upgrades/statuses have no icon field until G3)
 - [ ] Q2 **Generator stress test:** 200 seeds × every region incl. hard + loop 1, no errors, exits reachable, collapse path valid.
 - [ ] Q3 **Performance pass** for Intel UHD 630 (lights in Catacombs, particle caps, off-screen enemies).
 - [ ] Q4 **Playtest + balance** (user plays → coordinator edits balance.tres; review default keys).

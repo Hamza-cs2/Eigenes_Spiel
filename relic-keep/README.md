@@ -693,3 +693,12 @@ CreditsScreen (Control, always) > Dim, Box (VBox) > Title, Scroll (ScrollContain
 ConfirmBox (Control, always) > Dim, Panel (PanelContainer) > VBox > Message, Buttons > NoButton, YesButton
 PauseMenu (CanvasLayer) > Dim, Frame (Panel), Box > Title, TitleLine, Resume/Settings/AbandonButton; Inventory, Settings, ConfirmAbandon
 - Test: `tools/tests/test_u6.gd`.
+
+## Q1 – Content validation
+`tools/tests/test_q1.gd` (no scene) scans the project and fails once per problem:
+- every `data/**/*.tres` loads; weapons/skills/regions/perm_upgrades have an `icon` whose file exists; `name_key`/`desc_key`/`effect_per_level` resolve in a `data/text/*.csv` with non-empty `en` + `de`; display names non-empty; `id` = file name.
+- dialog JSON keys and `tr("KEY")` literals resolve the same way; every CSV's `.en/.de.translation` is in `project.godot`, no stale `.translation` without CSV.
+- every `sound_bank.json` entry has its file; every id from `Audio.sfx/music("x")`, `*_sfx`/`music_id` values (scripts, .tscn, .tres) and region music is registered.
+- every PNG under `assets/` is pow2; every room template (not `_*`) is a `RoomTemplate` with tiles, exits inside the room and the markers its type needs (START PlayerSpawn, END LevelExit, DEFENSE RelicSpawn, SHOP ShopSlots+Merchant, boss BossSpawn(+LevelExit)).
+- regions: unique ids, enemy kinds exist in `RoomTemplate.ENEMY_SCENES`; route: 3 acts, known regions, hard/normal flags match, boss scenes exist, every region reachable.
+- Allowlist (`ICON_FIELD_MISSING`): relics, upgrades, statuses have no icon field yet (G3).

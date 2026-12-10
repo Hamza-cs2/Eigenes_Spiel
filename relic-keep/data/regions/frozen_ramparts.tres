@@ -3,9 +3,11 @@
 [ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/ice_floor.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/ceiling_icicle.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/regions/frozen_ramparts.png" id="q1_icon"]
 
 [resource]
 script = ExtResource("1")
+icon = ExtResource("q1_icon")
 id = "frozen_ramparts"
 order = 3
 name_key = "REGION_FROZEN_RAMPARTS"

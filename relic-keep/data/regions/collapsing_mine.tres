@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/level/twists/collapse_twist.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/regions/collapsing_mine.png" id="q1_icon"]
 
 [resource]
 script = ExtResource("1")
+icon = ExtResource("q1_icon")
 id = "collapsing_mine"
 order = 7
 name_key = "REGION_COLLAPSING_MINE"

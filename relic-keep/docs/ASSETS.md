@@ -125,3 +125,8 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 ## U6 main menu v2 / credits (no image files)
 - `scenes/ui/menu_background.tscn`: generated `GradientTexture2D` 256x256 (radial glow + vignette) + CPUParticles2D embers (no texture, 1-2 px squares). Swap Base color / gradients / particles freely.
 - `data/text/credits.txt`: placeholder credits (`# Heading`, `## comment`, plain lines, empty = spacer).
+
+## Q1 placeholder icons (16x16, single frame, `PlaceholderMaker`)
+- `assets/sprites/ui/regions/<region_id>.png` – 9 region icons (`RegionData.icon`), tinted by region tint (hard regions purple)
+- `assets/sprites/ui/perm_upgrades/<id>.png` – 8 Blacksmith upgrade icons (`PermUpgradeData.icon`)
+- `data/weapons/test_buckler.tres` uses the existing `assets/sprites/weapons/shield.png` as icon
