@@ -455,3 +455,14 @@ Player
 Projectile (Area2D/Hitbox, scenes/combat/projectile.tscn, scripts/combat/projectile.gd)
 ```
 `projectile.tscn` (was arrow.tscn) is shared: default layer 16 (EnemyAttack, archer); BowHandler sets layer 8 (PlayerAttack). `max_hits` = Hurtboxes hit before it vanishes. Bow = `WeaponData.Type.RANGED` (counts as two-handed); `player.gd` skips melee while `bow.is_active()`. Hold `attack` to charge (0.25/0.5/0.8 s = x0.6/1.0/1.6, release before 0.25 s cancels), full charge pierces 2 enemies (max_hits 3 counts one stop); `heavy_attack` = 3-arrow spread. Aim = held direction (left/right/down/`jump`=up, 8 dirs), default facing. All tunables are @export on BowHandler. Test: tools/tests/test_w5.gd.
+
+## R9 – Sunken Catacombs (darkness)
+```
+Level
+├─ Twist (darkness_twist.gd = RegionData.twist_script)
+├─ CanvasModulate (very dark)
+├─ Player/PointLight2D (r~90, soft 128px texture, group "light_sources")
+└─ Room/Lantern* (scenes/level/lantern.tscn: Area2D + Sprite + InputPrompt "interact"; E adds PointLight2D r~140, group "light_sources")
+Lurker (scenes/enemies/lurker.tscn, lurker_enemy.gd extends MeleeEnemy): 34 HP, fast; Sprite alpha 0 unless inside any enabled "light_sources" light.
+```
+1-2 lanterns per room on floor spots (HazardPlacer cells). Lights are only created when lit, so <= ~12 active. `lurker` added to RoomTemplate.ENEMY_SCENES. Test: tools/tests/test_r9.gd.

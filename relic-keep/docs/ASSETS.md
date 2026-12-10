@@ -66,3 +66,5 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 
 - `assets/sprites/weapons/hunting_bow.png` 16x16, single frame, placeholder
 - `assets/sprites/arrow.png` 8x4 (shared projectile sprite)
+
+- `assets/sprites/level/light_soft.png` 128x128, soft radial gradient (R9 light texture); `lantern.png` 16x32; `assets/sprites/enemies/lurker.png` 16x32 (placeholders).
