@@ -1,19 +1,14 @@
 extends CanvasLayer
-## In-run HUD: HP, level, coins, keys, items, defense info (wave + relic durability),
+## In-run HUD shell (U4): vitals/currency/slots are own scenes in scenes/ui/hud/. Here: defense info (wave + relic durability),
 ## boss health bar, toast messages, fade.
 
-@onready var hp_bar: ProgressBar = %HPBar
-@onready var hp_label: Label = %HPLabel
-@onready var depth_label: Label = %DepthLabel
-@onready var items_label: Label = %ItemsLabel
 @onready var defense_panel: Control = %DefensePanel
 @onready var wave_label: Label = %WaveLabel
 @onready var relic_bar: ProgressBar = %RelicBar
 @onready var relic_label: Label = %RelicLabel
 @onready var toast: Label = %Toast
 @onready var fade: ColorRect = %Fade
-@onready var coins_label: Label = %CoinsLabel
-@onready var keys_label: Label = %KeysLabel
+@onready var currency_panel: HudCurrencyPanel = %CurrencyPanel
 @onready var boss_panel: Control = %BossPanel
 @onready var boss_name: Label = %BossName
 @onready var boss_bar: ProgressBar = %BossBar
@@ -28,37 +23,16 @@ const WIDGETS_DIR := "res://scenes/ui/hud_widgets/"
 
 func _ready() -> void:
 	_load_widgets()
-	GameState.hp_changed.connect(_on_hp_changed)
-	GameState.items_changed.connect(_on_items_changed)
 	GameState.item_picked_up.connect(func(item: ItemData) -> void:
 		show_toast("%s (%s): %s" % [item.item_name, item.rarity_name(), item.description]))
-	GameState.coins_changed.connect(func(c: int) -> void: coins_label.text = tr("HUD_COINS") % c)
-	GameState.keys_changed.connect(func(k: int) -> void: keys_label.text = tr("HUD_KEYS") % k)
-	coins_label.text = tr("HUD_COINS") % GameState.coins
-	keys_label.text = tr("HUD_KEYS") % GameState.keys
 	boss_panel.visible = false
-	_on_hp_changed(GameState.hp, GameState.get_max_hp())
-	_on_items_changed()
 	defense_panel.visible = false
 	toast.modulate.a = 0.0
 	fade.modulate.a = 0.0
 
 
-func _on_hp_changed(hp: int, max_hp: int) -> void:
-	hp_bar.max_value = max_hp
-	hp_bar.value = hp
-	hp_label.text = "%d / %d" % [hp, max_hp]
-
-
-func _on_items_changed() -> void:
-	var names: Array[String] = []
-	for item in GameState.items:
-		names.append(item.item_name)
-	items_label.text = tr("HUD_ITEMS") % (", ".join(names) if names.size() > 0 else tr("HUD_NONE"))
-
-
-func set_level(level: int, region_name: String) -> void:
-	depth_label.text = tr("HUD_LEVEL") % [level, region_name]
+func set_level(_level: int, region_name: String) -> void:
+	currency_panel.set_region(region_name)
 
 
 func show_defense(relic: DefenseRelic) -> void:
@@ -113,12 +87,12 @@ func fade_to(alpha: float, time: float) -> Signal:
 	return tw.finished
 
 
-## "Act X · Loop N" appended to the level label (loop only when > 0).
-func set_act(act: int, loop: int) -> void:
-	depth_label.text += "  " + (tr("HUD_ACT_LOOP") % [act, loop] if loop > 0 else tr("HUD_ACT") % act)
+## Act/loop line lives in the currency panel (reads GameState.act/loop); refresh it.
+func set_act(_act: int, _loop: int) -> void:
+	currency_panel.refresh()
 
 
-## Every scene in scenes/ui/hud_widgets/ is added to TopLeft/Widgets (sorted by file name).
+## Every scene in scenes/ui/hud_widgets/ is added to TopLeft/Widgets (below the vitals block; sorted by file name).
 ## Features add HUD elements by dropping a scene there – no hud.tscn edits needed.
 func _load_widgets() -> void:
 	var box := get_node_or_null("TopLeft/Widgets")

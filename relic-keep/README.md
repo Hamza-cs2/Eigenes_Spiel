@@ -455,3 +455,19 @@ Player
 Projectile (Area2D/Hitbox, scenes/combat/projectile.tscn, scripts/combat/projectile.gd)
 ```
 `projectile.tscn` (was arrow.tscn) is shared: default layer 16 (EnemyAttack, archer); BowHandler sets layer 8 (PlayerAttack). `max_hits` = Hurtboxes hit before it vanishes. Bow = `WeaponData.Type.RANGED` (counts as two-handed); `player.gd` skips melee while `bow.is_active()`. Hold `attack` to charge (0.25/0.5/0.8 s = x0.6/1.0/1.6, release before 0.25 s cancels), full charge pierces 2 enemies (max_hits 3 counts one stop); `heavy_attack` = 3-arrow spread. Aim = held direction (left/right/down/`jump`=up, 8 dirs), default facing. All tunables are @export on BowHandler. Test: tools/tests/test_w5.gd.
+
+## U4 – HUD v2 (Blasphemous-style)
+All elements are own scenes in `scenes/ui/hud/` (scripts `scripts/ui/hud/`); frames are NinePatchRects with pow2 placeholder textures (`assets/sprites/ui/`), repaint-safe.
+```
+HUD (CanvasLayer, hud.tscn)
+├─ TopLeft (VBox)
+│  ├─ Vitals (vitals.tscn: PortraitFrame>Portrait 32x32, HPFrame>HPBar>HPLabel, MPFrame>MPBar, FlaskRow)
+│  │   └─ FlaskRow (flask_row.tscn: Bottles[TextureRect 8x12 per max charge], Prompt=InputPrompt "flask")
+│  ├─ RelicRow (relic_row.tscn: relic_icon.tscn 12x12 = Fallback ColorRect + Icon; uses ItemData `icon` if present)
+│  └─ Widgets (HBox, auto-filled from scenes/ui/hud_widgets/, may be empty)
+├─ CurrencyPanel (top-right, currency_panel.tscn: Frame, Row[Coins, Shards, Keys = currency_entry.tscn], Info "Act X · Region")
+├─ SlotBar (bottom-right, slot_bar.tscn: MainHand, OffHand, Skill1, Skill2 = slot.tscn)
+│  └─ Slot: Frame(NinePatch 24x24)>Content[Fallback, Icon, Initial, Cooldown], Cross (two-hander), MpCost; Prompt=InputPrompt(action)
+└─ DefensePanel, BossPanel, Toast, Fade (unchanged)
+```
+Skill MP cost: `SkillData.get("mp_cost")`, hidden if null/0. Off-hand slot is greyed + crossed while a two-handed/ranged main hand is equipped. Old `hud_widgets/10_flask, 20_shards, 30_skills` removed. Test: tools/tests/test_u4.gd.

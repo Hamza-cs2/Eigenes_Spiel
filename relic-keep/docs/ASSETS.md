@@ -66,3 +66,7 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 
 - `assets/sprites/weapons/hunting_bow.png` 16x16, single frame, placeholder
 - `assets/sprites/arrow.png` 8x4 (shared projectile sprite)
+
+## U4 HUD v2 placeholders (`assets/sprites/ui/`, all single frame)
+- `frame_ornate.png` 32x32 NinePatch margin 5 (portrait + currency panel), `slot_frame.png` 32x32 margin 4 (24x24 slots), `bar_frame.png` 16x16 margin 2 (HP/MP bars)
+- `portrait.png` 32x32, `flask_full.png` / `flask_empty.png` 8x16 (bottle drawn in the middle 12 rows; shown at 8x12)
