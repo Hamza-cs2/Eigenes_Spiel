@@ -56,6 +56,8 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/bosses/frost_colossus.png` 64x64, single frame, placeholder light blue
 - `assets/sprites/hazards/ice_patch.png` 32x8, single frame, placeholder
 - `assets/sprites/hazards/icicle.png` 8x16, single frame, placeholder
+- `assets/sprites/bosses/ash_king.png` 64x64, single frame, placeholder dark red/black with ember orange
+- `assets/sprites/hazards/fire_pillar.png` 32x64, single frame, placeholder
 
 - `assets/sprites/enemies/sludge_spitter.png` 16x16, single frame, placeholder
 - `assets/sprites/enemies/sludge_glob.png` 8x8, single frame, placeholder
