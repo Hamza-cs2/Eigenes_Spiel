@@ -1,0 +1,53 @@
+{
+	"speaker": "",
+	"lines": [
+		{
+			"text": "LORE_ENDING_1"
+		},
+		{
+			"text": "LORE_ENDING_2"
+		},
+		{
+			"text": "LORE_ENDING_3"
+		}
+	],
+	"variants": [
+		{
+			"if": {
+				"max_loop": 0
+			},
+			"lines": [
+				"LORE_ENDING_1",
+				"LORE_ENDING_2",
+				"LORE_ENDING_3"
+			]
+		},
+		{
+			"if": {
+				"max_loop": 1
+			},
+			"lines": [
+				"L3_END_L1_1",
+				"L3_END_L1_2",
+				"L3_END_L1_3"
+			]
+		},
+		{
+			"if": {
+				"max_loop": 3
+			},
+			"lines": [
+				"L3_END_L2_1",
+				"L3_END_L2_2",
+				"L3_END_L2_3"
+			]
+		},
+		{
+			"lines": [
+				"L3_END_L4_1",
+				"L3_END_L4_2",
+				"L3_END_L4_3"
+			]
+		}
+	]
+}

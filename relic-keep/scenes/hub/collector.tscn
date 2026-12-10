@@ -8,3 +8,4 @@
 script = ExtResource("2")
 npc_name = "CO_NAME"
 texture = ExtResource("3")
+bark_id = "collector_barks"

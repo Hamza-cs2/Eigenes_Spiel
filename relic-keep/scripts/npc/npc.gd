@@ -9,6 +9,8 @@ const DIALOG_SCENE := preload("res://scenes/ui/dialog_box.tscn")
 
 @export var npc_name := "DLG_OLD_KEEPER_NAME"
 @export var dialog_id := ""
+## L3: bark file (data/text/dialog/<id>.json, DialogPicker format): one line shown above the head on approach.
+@export var bark_id := ""
 @export var texture: Texture2D:
 	set(v):
 		texture = v
@@ -22,6 +24,7 @@ var _box: DialogBox
 var _closed_frame := -10
 
 @onready var prompt: InputPrompt = $InputPrompt
+@onready var bark_label: Label = $BarkLabel
 
 
 func _ready() -> void:
@@ -30,6 +33,7 @@ func _ready() -> void:
 	$NameLabel.text = npc_name
 	prompt.text_before = tr("DLG_TALK")
 	prompt.visible = false
+	bark_label.visible = false
 	body_entered.connect(func(b: Node2D) -> void: if b is Player: _set_inside(true))
 	body_exited.connect(func(b: Node2D) -> void: if b is Player: _set_inside(false))
 
@@ -37,6 +41,15 @@ func _ready() -> void:
 func _set_inside(v: bool) -> void:
 	player_inside = v
 	prompt.visible = v and not _is_talking()
+	show_bark(v)
+
+
+## L3: shows (or hides) one bark line from bark_id. Returns the key shown ("" = none).
+func show_bark(on := true) -> String:
+	var key := DialogPicker.pick_bark(bark_id) if on else ""
+	bark_label.text = tr(key) if key != "" else ""
+	bark_label.visible = key != ""
+	return key
 
 
 func _is_talking() -> bool:
@@ -63,7 +76,8 @@ func talk() -> bool:
 	get_tree().root.add_child(_box)
 	_box.finished.connect(_on_finished)
 	prompt.visible = false
-	return _box.open(dialog_id)
+	bark_label.visible = false
+	return _box.open_data(DialogPicker.pick(DialogBox.load_dialog(dialog_id))) # L3: conditional variants
 
 
 func _on_finished(choice_id: String) -> void:

@@ -730,3 +730,16 @@ New stats in `GameState.BASE_STATS` (all 0 = off; usable by relics, upgrades, we
 - `scenes/ui/route_map.tscn`: RouteMap (Control, `route_map.gd`, class `RouteMap`) → LoopLabel (Label), Columns (HBoxContainer). `refresh()` builds one VBox per act (Header, then per level `Entry_<id>` [Icon, Name] + `Doors` row of `Door_<id>` labels; chosen door green with ">", hard = ☠ + red; unreached act "???"). Only the current loop is shown.
 - Region icons: `RouteMap.region_icon(region_id, hard)` returns a colored placeholder square – swap that one function for real icons.
 - `GameState.route_log` (cleared in `start_new_run`): one dict per level `{loop, act, level, region, hard, doors}`, appended by `enter_region()`; `set_route_doors(ids)` (called by Run after computing exit options) stores the offered doors. Texts: `data/text/map_route.csv`. Test: `tools/tests/test_u8.gd`.
+
+## L3 – Dialog content
+Text: `data/text/l3_dialog.csv` (78 keys, en + de). Dialogs/barks: `data/text/dialog/*.json`, resolved by `scripts/npc/dialog_picker.gd` (`DialogPicker`, static).
+- Dialog file (old format still works): top-level `lines`/`choices` = fallback; `"speaker"` default; `"variants": [{"if", "lines", "random", "choices", "set_flag"}]` – first matching variant wins, `random` adds one random line. Lines may be plain keys.
+- Bark file: `{"barks": [{"if", "lines": [keys], "set_flag"}]}` -> `DialogPicker.pick_bark(id)` returns one random key.
+- Conditions (`if`): `flag`, `not_flag`, `min/max_runs`, `min/max_deaths`, `min/max_clears` (MetaState), `min/max_loop` (GameState.loop), `min_best_loop`, `chance`.
+- Npc: new export `bark_id` + node `BarkLabel` (Label above the head, shown on approach). `Npc.talk()` opens `DialogPicker.pick(dialog)`.
+  Old Keeper `old_keeper_intro` (first meeting, after first clear, hard portal unlocked, loops, deaths, 9 hints), Blacksmith `blacksmith_barks`, Collector `collector_barks`.
+- Shopkeeper (`merchant.gd`): `bark_id = "shopkeeper_barks"`, `greet()`.
+- Boss intros: `BossPresentation` card got `Band/Line` (Label); file `intro_<name_key lowercased>.json` (e.g. `intro_boss_keeper`). New boss = add that file, no scene edit. `card_hold` 1.8 -> 2.6.
+- Ending: `EndingScreen.dialog_id = "ending"` (lines by loop), `loop_bark_id = "ending_loop"` (loop label, keys contain `%d`).
+- Flags set: `l3_met_old_keeper`, `l3_ok_clear_told`, `l3_ok_hard_told`, `l3_met_blacksmith`, `l3_met_collector`, `l3_met_shopkeeper`, `l3_met_<boss>`.
+Test: `tools/tests/test_l3.gd`.

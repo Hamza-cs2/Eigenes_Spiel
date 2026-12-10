@@ -126,7 +126,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 ## Wave 10 – Lore (L1 first)
 - [x] L1 **Story bible** `docs/STORY.md` (premise, Keeper, relics, Ash King, why the loop exists, what the hard regions are) + `data/text/lore.csv`. Draft only, team rewrites. (draft)
 - [x] L2 **Lore notes:** pickup (chance per level, more in hard regions), shown in codex, 20 notes.
-- [ ] L3 **Dialog content:** hub NPCs (Blacksmith, Collector, Old Keeper guide), shopkeeper barks, boss intro lines, ending + loop texts.
+- [x] L3 **Dialog content:** hub NPCs (Blacksmith, Collector, Old Keeper guide), shopkeeper barks, boss intro lines, ending + loop texts.
 
 ## Wave 11 – Animation & placeholder art (parallel)
 - [ ] G1 **Player animations:** AnimatedSprite2D state machine (idle, run, jump, fall, land, dash, attack_1–3, heavy_windup, heavy, slam, block, parry, drink, hurt, death); 32×32 frames, pow2 sheets; names in ASSETS.md.

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://1vk8kralq4ur"
+
+[deps]
+
+files=["res://data/text/l3_dialog.en.translation", "res://data/text/l3_dialog.de.translation"]
+
+source_file="res://data/text/l3_dialog.csv"
+dest_files=["res://data/text/l3_dialog.en.translation", "res://data/text/l3_dialog.de.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
