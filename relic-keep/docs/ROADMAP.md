@@ -36,7 +36,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] FIX1 **Close enemy spawns in generated corridors** (core test "no enemies spawn inside each other").
 - [ ] U9 **Keyboard-only menus (Dark Souls style):** every menu navigable with WASD/arrows (+ D-pad), E = confirm, Q = back (+ gamepad A/B), first button focused on open, no Enter/mouse needed.
 - [ ] B10 **Warden rework:** more HP and attack variety (user: too little HP, too few attacks).
-- [ ] R8b **Small dense room pack:** many small, complex rooms with verticality and plenty of spawn markers.
+- [x] R8b **Small dense room pack:** many small, complex rooms with verticality and plenty of spawn markers. (14 rooms, 6 open rooms → weight 0.4)
 
 ## Wave 0 – Setup (coordinator, no agents)
 - [x] S0.1 Clone GitHub repo, install Godot 4.7.2 headless, run tests. Found + fixed 2 failures (`Enemy._can_interrupt` hook missing in `enemy.gd` → archer shot was cancelled by normal hits).
