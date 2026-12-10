@@ -44,9 +44,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -308.0
-offset_top = -56.0
+offset_top = -66.0
 offset_right = -132.0
-offset_bottom = 52.0
+offset_bottom = 62.0
 theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="Box"]
@@ -68,6 +68,10 @@ text = "PAUSE_RESUME"
 [node name="SettingsButton" type="Button" parent="Box"]
 unique_name_in_owner = true
 text = "S_BUTTON"
+
+[node name="CodexButton" type="Button" parent="Box"]
+unique_name_in_owner = true
+text = "CX_BUTTON"
 
 [node name="AbandonButton" type="Button" parent="Box"]
 unique_name_in_owner = true

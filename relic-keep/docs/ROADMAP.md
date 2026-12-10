@@ -96,7 +96,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] M3 **NPC + dialog system:** `Npc` scene, `DialogBox` UI (typewriter, next, choices), dialogs in `data/text/dialog/*.json` referencing CSV keys.
 - [x] M4 **Blacksmith (perm upgrades):** `PermUpgradeData` .tres (levels, cost per level, effect); default set: +max HP, flask charges, flask heal %, shard keep % (+10%/level, max 90%), start coins, shop reroll, starting relic; hub UI; applied at run start. (shop reroll flag unused until the shop has a reroll)
 - [x] M5 **Collector (blueprints):** rare blueprint drops; pay shards in hub to unlock; ItemDB filters pools by `MetaState.unlocked`; default-unlocked list in data.
-- [ ] M6 **Codex screen:** weapons/relics/skills (locked = silhouette), lore notes, lifetime stats, regions visited.
+- [x] M6 **Codex screen:** weapons/relics/skills (locked = silhouette), lore notes, lifetime stats, regions visited.
 
 ## Wave 7 – Regions (R0 first, then R1–R11 parallel)
 - [x] R0 **RegionData:** name key, icon, tileset, background, tint, enemy weights, hazards, music, ambient particles, `is_hard`, twist script; generator uses it instead of color tints; 9 placeholder .tres; template marker `HazardSpawns`. (no tilesets/backgrounds yet; enemy mix now weighted per region)
@@ -131,7 +131,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 
 ## Wave 10 – Lore (L1 first)
 - [x] L1 **Story bible** `docs/STORY.md` (premise, Keeper, relics, Ash King, why the loop exists, what the hard regions are) + `data/text/lore.csv`. Draft only, team rewrites. (draft)
-- [ ] L2 **Lore notes:** pickup (chance per level, more in hard regions), shown in codex, 20 notes.
+- [x] L2 **Lore notes:** pickup (chance per level, more in hard regions), shown in codex, 20 notes.
 - [ ] L3 **Dialog content:** hub NPCs (Blacksmith, Collector, Old Keeper guide), shopkeeper barks, boss intro lines, ending + loop texts.
 
 ## Wave 11 – Animation & placeholder art (parallel)

@@ -139,3 +139,7 @@ static func get_default() -> Balance:
 @export_group("Clock Tower")
 ## R5: share of one-way platform runs in Clock Tower normal rooms replaced by moving gear platforms.
 @export var gear_ratio := 0.25
+@export_group("Lore notes")
+## L2: chance per level that one uncollected lore note is placed (normal / hard regions).
+@export var lore_note_chance := 0.35
+@export var lore_note_chance_hard := 0.75

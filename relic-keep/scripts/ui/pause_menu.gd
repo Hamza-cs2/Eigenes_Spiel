@@ -12,6 +12,9 @@ signal abandon_requested
 @onready var abandon_button: Button = %AbandonButton
 @onready var inventory: InventoryPanel = %Inventory
 @onready var confirm_abandon: ConfirmBox = %ConfirmAbandon
+@onready var codex_button: Button = %CodexButton # M6
+
+var codex: CodexScreen
 
 
 func _ready() -> void:
@@ -23,7 +26,10 @@ func _ready() -> void:
 	confirm_abandon.confirmed.connect(_abandon)
 	confirm_abandon.cancelled.connect(abandon_button.grab_focus)
 	# U9: W/S cycles the column, D jumps into the inventory buttons, Q/Esc resumes.
-	MenuNav.link([resume_button, settings_button, abandon_button])
+	codex_button.pressed.connect(func() -> void:
+		codex = CodexScreen.open(self)
+		codex.closed.connect(codex_button.grab_focus))
+	MenuNav.link([resume_button, settings_button, codex_button, abandon_button]) # M6: Abandon stays last
 	var nav := MenuInput.attach(self, self, _toggle, _no_submenu)
 	var sync := func() -> void: nav.prompts.visible = _no_submenu()
 	settings.visibility_changed.connect(sync)
@@ -32,7 +38,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
-		if not _no_submenu():
+		if not _no_submenu() or is_instance_valid(codex):
 			return
 		if get_tree().paused and not visible:
 			return # another menu (upgrade choice) has the game paused

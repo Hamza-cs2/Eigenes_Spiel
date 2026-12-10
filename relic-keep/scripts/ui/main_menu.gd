@@ -17,6 +17,7 @@ signal tutorial_pressed
 
 ## Shown when project setting application/config/version is empty.
 @export var fallback_version := "0.1.0-dev"
+@onready var codex_button: Button = %CodexButton # M6
 
 
 func _ready() -> void:
@@ -45,4 +46,9 @@ func _ready() -> void:
 	var sync := func() -> void: nav.prompts.visible = not settings.visible and not credits.visible
 	settings.visibility_changed.connect(sync)
 	credits.visibility_changed.connect(sync)
+	# M6: Codex right of Credits (Quit -> D -> Credits -> D -> Codex, wraps); W/S like from Quit.
+	MenuNav.link([quit_button, credits_button, codex_button], false)
+	codex_button.focus_neighbor_top = codex_button.get_path_to(settings_button)
+	codex_button.focus_neighbor_bottom = codex_button.get_path_to(start_button)
+	codex_button.pressed.connect(func() -> void: CodexScreen.open(self).closed.connect(codex_button.grab_focus))
 	start_button.grab_focus()

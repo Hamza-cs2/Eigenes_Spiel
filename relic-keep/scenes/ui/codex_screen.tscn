@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/codex_screen.gd" id="1_s"]
+
+[node name="CodexScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 25
+script = ExtResource("1_s")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.04, 0.08, 0.97)
+
+[node name="Box" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -170.0
+offset_right = 300.0
+offset_bottom = 150.0
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Root/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "CX_TITLE"
+horizontal_alignment = 1
+
+[node name="TabRow" type="HBoxContainer" parent="Root/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="Weapons" type="Label" parent="Root/Box/TabRow"]
+layout_mode = 2
+text = "CX_TAB_WEAPONS"
+
+[node name="Relics" type="Label" parent="Root/Box/TabRow"]
+layout_mode = 2
+text = "CX_TAB_RELICS"
+
+[node name="Skills" type="Label" parent="Root/Box/TabRow"]
+layout_mode = 2
+text = "CX_TAB_SKILLS"
+
+[node name="Lore" type="Label" parent="Root/Box/TabRow"]
+layout_mode = 2
+text = "CX_TAB_LORE"
+
+[node name="Stats" type="Label" parent="Root/Box/TabRow"]
+layout_mode = 2
+text = "CX_TAB_STATS"
+
+[node name="Regions" type="Label" parent="Root/Box/TabRow"]
+layout_mode = 2
+text = "CX_TAB_REGIONS"
+
+[node name="CountLabel" type="Label" parent="Root/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
+[node name="Body" type="HBoxContainer" parent="Root/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Box/Body"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Root/Box/Body/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Detail" type="VBoxContainer" parent="Root/Box/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="IconFrame" type="ColorRect" parent="Root/Box/Body/Detail"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 0
+color = Color(0.1, 0.09, 0.12, 1)
+
+[node name="Icon" type="TextureRect" parent="Root/Box/Body/Detail/IconFrame"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="Root/Box/Body/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="DescLabel" type="Label" parent="Root/Box/Body/Detail"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_vertical = 3
+autowrap_mode = 3
+
+[node name="Hint" type="Label" parent="Root/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "CX_TAB_HINT"
+horizontal_alignment = 1

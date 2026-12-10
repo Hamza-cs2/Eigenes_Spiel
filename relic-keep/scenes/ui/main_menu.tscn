@@ -92,6 +92,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "MENU_CREDITS"
 
+[node name="CodexButton" type="Button" parent="Box/QuitRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "CX_BUTTON"
+
 [node name="BestLabel" type="Label" parent="Box"]
 unique_name_in_owner = true
 layout_mode = 2

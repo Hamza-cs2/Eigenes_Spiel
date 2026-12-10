@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/hub/codex_lectern.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npcs/codex_lectern.png" id="3"]
+
+[node name="CodexLectern" instance=ExtResource("1")]
+script = ExtResource("2")
+npc_name = "CX_LECTERN"
+texture = ExtResource("3")

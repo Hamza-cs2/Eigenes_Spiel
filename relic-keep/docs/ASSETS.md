@@ -117,6 +117,11 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/audio/music/miniboss.wav` music id `miniboss`, mini boss fights (`tools/gen_placeholder_music.py miniboss`) (B9)
 - `scenes/ui/boss_presentation.tscn` boss name card (ColorRect band + 2 Labels, no textures) (B9)
 
+## M6 / L2 codex + lore notes
+- `assets/sprites/items/lore_note.png` 16x16, single frame – lore note pickup (`scenes/items/lore_note.tscn`)
+- `assets/sprites/npcs/codex_lectern.png` 32x32, single frame – hub codex lectern (`scenes/hub/codex_lectern.tscn`)
+- `scenes/ui/codex_screen.tscn` – no textures; shows item/region `icon` from the data .tres (black modulate = silhouette)
+
 ## U6 main menu v2 / credits (no image files)
 - `scenes/ui/menu_background.tscn`: generated `GradientTexture2D` 256x256 (radial glow + vignette) + CPUParticles2D embers (no texture, 1-2 px squares). Swap Base color / gradients / particles freely.
 - `data/text/credits.txt`: placeholder credits (`# Heading`, `## comment`, plain lines, empty = spacer).

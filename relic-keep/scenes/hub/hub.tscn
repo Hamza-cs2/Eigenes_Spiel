@@ -10,6 +10,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/hub/collector.tscn" id="7_co"]
 
+[ext_resource type="PackedScene" path="res://scenes/hub/codex_lectern.tscn" id="8_cx"]
+
 [node name="Hub" type="Node2D"]
 script = ExtResource("1_s")
 
@@ -50,3 +52,6 @@ position = Vector2(260, 192)
 position = Vector2(48, 192)
 title_key = "HUB_PORTAL_TUTORIAL"
 tint = Color(0.6, 0.9, 0.5, 1)
+
+[node name="CodexLectern" parent="." instance=ExtResource("8_cx")]
+position = Vector2(372, 192)
