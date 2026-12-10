@@ -129,3 +129,7 @@ static func get_default() -> Balance:
 @export var small_room_area := 600.0
 ## Strength of the small-room preference (0 = off, 1 = weight ∝ small_room_area / area).
 @export var room_size_bias := 1.0
+
+@export_group("Ossuary")
+## Share of one-way platform tiles in Ossuary normal rooms replaced by crumbling platforms.
+@export var crumble_ratio := 0.3

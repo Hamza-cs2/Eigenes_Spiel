@@ -31,6 +31,7 @@ const ENEMY_SCENES := {
 	"lurker": preload("res://scenes/enemies/lurker.tscn"),
 	"sapper": preload("res://scenes/enemies/sapper.tscn"),
 	"penitent": preload("res://scenes/enemies/penitent.tscn"),
+	"bone_revenant": preload("res://scenes/enemies/bone_revenant.tscn"),
 }
 const ITEM_PICKUP := preload("res://scenes/items/item_pickup.tscn")
 ## Enemies never spawn closer than this to each other.

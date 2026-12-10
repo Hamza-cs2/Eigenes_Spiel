@@ -99,7 +99,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] R0 **RegionData:** name key, icon, tileset, background, tint, enemy weights, hazards, music, ambient particles, `is_hard`, twist script; generator uses it instead of color tints; 9 placeholder .tres; template marker `HazardSpawns`. (no tilesets/backgrounds yet; enemy mix now weighted per region)
 - [x] R1 **Prison Depths:** Shackled Ghoul (chain pull), timed spike traps.
 - [x] R2 **Toxic Sewers:** Sludge Spitter (poison lob), poison pools.
-- [ ] R3 **Ossuary:** Bone Revenant (reassembles once unless killed by heavy), crumbling platforms.
+- [x] R3 **Ossuary:** Bone Revenant (reassembles once unless killed by heavy), crumbling platforms.
 - [ ] R4 **Frozen Ramparts:** Frost Archer (freeze arrows), ice floor.
 - [ ] R5 **Clock Tower:** Clockwork Sentry (stationary burst turret), moving gear platforms + pendulums.
 - [ ] R6 **Throne of Ash:** Ember Knight (front shield, burn), fire vents.
