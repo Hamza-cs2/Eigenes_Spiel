@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://scenes/ui/keybind_menu.tscn" id="2_kb"]
 
 [node name="SettingsMenu" type="Control"]
 process_mode = 3
@@ -26,9 +27,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -140.0
-offset_top = -150.0
+offset_top = -160.0
 offset_right = 140.0
-offset_bottom = 150.0
+offset_bottom = 160.0
 theme_override_constants/separation = 5
 
 [node name="Title" type="Label" parent="Box"]
@@ -144,7 +145,16 @@ size_flags_horizontal = 3
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="ControlsButton" type="Button" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "S_CONTROLS"
+
 [node name="BackButton" type="Button" parent="Box"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "S_BACK"
+
+[node name="Keybinds" parent="." instance=ExtResource("2_kb")]
+unique_name_in_owner = true
+visible = false
