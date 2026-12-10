@@ -1,0 +1,37 @@
+{
+	"barks": [
+		{
+			"if": {
+				"not_flag": "l3_met_warden"
+			},
+			"set_flag": "l3_met_warden",
+			"lines": [
+				"L3_WARDEN_FIRST"
+			]
+		},
+		{
+			"if": {
+				"min_loop": 1,
+				"chance": 0.6
+			},
+			"lines": [
+				"L3_WARDEN_LOOP"
+			]
+		},
+		{
+			"if": {
+				"min_deaths": 5,
+				"chance": 0.3
+			},
+			"lines": [
+				"L3_WARDEN_DEATHS"
+			]
+		},
+		{
+			"lines": [
+				"L3_WARDEN_1",
+				"L3_WARDEN_2"
+			]
+		}
+	]
+}

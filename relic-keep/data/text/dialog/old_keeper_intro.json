@@ -1,11 +1,141 @@
 {
 	"lines": [
-		{"speaker": "DLG_OLD_KEEPER_NAME", "text": "DLG_KEEPER_1"},
-		{"speaker": "DLG_OLD_KEEPER_NAME", "text": "DLG_KEEPER_2"},
-		{"speaker": "DLG_OLD_KEEPER_NAME", "text": "DLG_KEEPER_3"}
+		{
+			"speaker": "DLG_OLD_KEEPER_NAME",
+			"text": "DLG_KEEPER_1"
+		},
+		{
+			"speaker": "DLG_OLD_KEEPER_NAME",
+			"text": "DLG_KEEPER_2"
+		},
+		{
+			"speaker": "DLG_OLD_KEEPER_NAME",
+			"text": "DLG_KEEPER_3"
+		}
 	],
 	"choices": [
-		{"id": "buy", "text": "DLG_KEEPER_CHOICE_BUY"},
-		{"id": "leave", "text": "DLG_KEEPER_CHOICE_LEAVE"}
+		{
+			"id": "buy",
+			"text": "DLG_KEEPER_CHOICE_BUY"
+		},
+		{
+			"id": "leave",
+			"text": "DLG_KEEPER_CHOICE_LEAVE"
+		}
+	],
+	"speaker": "DLG_OLD_KEEPER_NAME",
+	"variants": [
+		{
+			"if": {
+				"not_flag": "l3_met_old_keeper"
+			},
+			"set_flag": "l3_met_old_keeper",
+			"lines": [
+				"L3_OK_FIRST_1",
+				"L3_OK_FIRST_2",
+				"L3_OK_FIRST_3",
+				"L3_OK_FIRST_4"
+			]
+		},
+		{
+			"if": {
+				"min_clears": 1,
+				"not_flag": "l3_ok_clear_told"
+			},
+			"set_flag": "l3_ok_clear_told",
+			"lines": [
+				"L3_OK_CLEAR_1",
+				"L3_OK_CLEAR_2"
+			]
+		},
+		{
+			"if": {
+				"flag": "hard_act1_unlocked",
+				"not_flag": "l3_ok_hard_told"
+			},
+			"set_flag": "l3_ok_hard_told",
+			"lines": [
+				"L3_OK_HARD_1",
+				"L3_OK_HARD_2"
+			]
+		},
+		{
+			"if": {
+				"min_best_loop": 3,
+				"chance": 0.5
+			},
+			"lines": [
+				"L3_OK_LOOP_1",
+				"L3_OK_LOOP_2"
+			],
+			"random": [
+				"L3_OK_HINT_1",
+				"L3_OK_HINT_2",
+				"L3_OK_HINT_3",
+				"L3_OK_HINT_4",
+				"L3_OK_HINT_5",
+				"L3_OK_HINT_6",
+				"L3_OK_HINT_7",
+				"L3_OK_HINT_8",
+				"L3_OK_HINT_9"
+			]
+		},
+		{
+			"if": {
+				"min_deaths": 10,
+				"chance": 0.4
+			},
+			"lines": [
+				"L3_OK_MANY_DEATHS_1",
+				"L3_OK_MANY_DEATHS_2"
+			],
+			"random": [
+				"L3_OK_HINT_1",
+				"L3_OK_HINT_2",
+				"L3_OK_HINT_3",
+				"L3_OK_HINT_4",
+				"L3_OK_HINT_5",
+				"L3_OK_HINT_6",
+				"L3_OK_HINT_7",
+				"L3_OK_HINT_8",
+				"L3_OK_HINT_9"
+			]
+		},
+		{
+			"if": {
+				"min_deaths": 1,
+				"chance": 0.4
+			},
+			"lines": [
+				"L3_OK_DIED"
+			],
+			"random": [
+				"L3_OK_HINT_1",
+				"L3_OK_HINT_2",
+				"L3_OK_HINT_3",
+				"L3_OK_HINT_4",
+				"L3_OK_HINT_5",
+				"L3_OK_HINT_6",
+				"L3_OK_HINT_7",
+				"L3_OK_HINT_8",
+				"L3_OK_HINT_9"
+			]
+		},
+		{
+			"lines": [
+				"L3_OK_AGAIN"
+			],
+			"random": [
+				"L3_OK_HINT_1",
+				"L3_OK_HINT_2",
+				"L3_OK_HINT_3",
+				"L3_OK_HINT_4",
+				"L3_OK_HINT_5",
+				"L3_OK_HINT_6",
+				"L3_OK_HINT_7",
+				"L3_OK_HINT_8",
+				"L3_OK_HINT_9"
+			]
+		}
 	]
 }

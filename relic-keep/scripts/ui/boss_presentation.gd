@@ -9,14 +9,15 @@ extends Node
 ##
 ## Node tree (boss_presentation.tscn):
 ## BossPresentation (Node) -> Card (CanvasLayer, layer 20) -> Root (Control, full rect)
-##   -> Band (ColorRect) -> Name (Label), Title (Label)
+##   -> Band (ColorRect) -> Name (Label), Title (Label), Line (Label, L3 intro line)
+## L3: intro line = DialogPicker bark from data/text/dialog/intro_<name_key lowercased>.json (none if missing).
 
 signal intro_finished
 signal outro_finished
 
 @export_group("Name card")
 @export var card_fade := 0.35
-@export var card_hold := 1.8
+@export var card_hold := 2.6
 @export_group("Camera")
 ## Seconds to pan to the boss, stay, and pan back (real time).
 @export var cam_in := 0.35
@@ -45,6 +46,7 @@ var _cam_tween: Tween
 @onready var card_root: Control = $Card/Root
 @onready var name_label: Label = $Card/Root/Band/Name
 @onready var title_label: Label = $Card/Root/Band/Title
+@onready var line_label: Label = $Card/Root/Band/Line
 
 
 func _ready() -> void:
@@ -78,11 +80,25 @@ static func card_text(b: Node) -> PackedStringArray:
 	return PackedStringArray([nm, b.tr(ekey) if ekey != "" else ""])
 
 
+## L3: bark file id of a boss's intro line ("" if it has no name_key).
+static func intro_id(b: Node) -> String:
+	var key := str(b.get("name_key")) if b.get("name_key") else ""
+	return "intro_" + key.to_lower() if key != "" else ""
+
+
+## L3: picks the intro line key for this boss (conditions: first meeting, deaths, loop...).
+static func intro_line_key(b: Node) -> String:
+	return DialogPicker.pick_bark(intro_id(b))
+
+
 func _show_card() -> void:
 	var t := card_text(boss)
 	name_label.text = t[0]
 	title_label.text = t[1]
 	title_label.visible = t[1] != ""
+	var lk := intro_line_key(boss)
+	line_label.text = tr(lk) if lk != "" else ""
+	line_label.visible = lk != ""
 	card.visible = true
 	if _card_tween:
 		_card_tween.kill()

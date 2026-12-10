@@ -14,6 +14,7 @@ func talk() -> bool:
 	get_tree().root.add_child(menu)
 	menu.tree_exited.connect(_mark_closed)
 	prompt.visible = false
+	bark_label.visible = false # L3
 	return true
 
 

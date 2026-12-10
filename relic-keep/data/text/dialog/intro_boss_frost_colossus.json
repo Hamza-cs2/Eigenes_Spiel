@@ -1,0 +1,28 @@
+{
+	"barks": [
+		{
+			"if": {
+				"not_flag": "l3_met_frost_colossus"
+			},
+			"set_flag": "l3_met_frost_colossus",
+			"lines": [
+				"L3_COLOSSUS_FIRST"
+			]
+		},
+		{
+			"if": {
+				"min_loop": 1,
+				"chance": 0.6
+			},
+			"lines": [
+				"L3_COLOSSUS_LOOP"
+			]
+		},
+		{
+			"lines": [
+				"L3_COLOSSUS_1",
+				"L3_COLOSSUS_2"
+			]
+		}
+	]
+}

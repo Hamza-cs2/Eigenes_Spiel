@@ -739,3 +739,16 @@ Drops: `BossEnemy.drop_shards` / `drop_blueprint_chance` (-1 = Balance default) 
 - `scenes/combat/frost_nova.tscn` (`FrostNova extends Hitbox`, group `frost_novas`): Area2D (Layer 5, Mask 0) > Sprite (64x64 ring, scaled to `radius`) + CollisionShape2D (circle, radius set in code). Draws a growing ring for `telegraph`, then active `active_time`, freeze `status_stacks`, spawns `frost_nova_burst` effect.
 - `scenes/hazards/frost_blizzard.tscn` (`FrostBlizzard`, groups `hazards`, `blizzards`): Node2D (origin = arena floor center) > Snow (CPUParticles2D placeholder). Every `interval` s `drop_wave()`: `count` telegraphed B3 Icicles inside `span`, first one on the player.
 - FrostColossus exports (Phase 2 group): `ice_spike_scene`, `frost_nova_scene`, `blizzard_scene`, `patch_width`. Test: tools/tests/test_b4.gd.
+
+## L3 – Dialog content
+Text: `data/text/l3_dialog.csv` (78 keys, en + de). Dialogs/barks: `data/text/dialog/*.json`, resolved by `scripts/npc/dialog_picker.gd` (`DialogPicker`, static).
+- Dialog file (old format still works): top-level `lines`/`choices` = fallback; `"speaker"` default; `"variants": [{"if", "lines", "random", "choices", "set_flag"}]` – first matching variant wins, `random` adds one random line. Lines may be plain keys.
+- Bark file: `{"barks": [{"if", "lines": [keys], "set_flag"}]}` -> `DialogPicker.pick_bark(id)` returns one random key.
+- Conditions (`if`): `flag`, `not_flag`, `min/max_runs`, `min/max_deaths`, `min/max_clears` (MetaState), `min/max_loop` (GameState.loop), `min_best_loop`, `chance`.
+- Npc: new export `bark_id` + node `BarkLabel` (Label above the head, shown on approach). `Npc.talk()` opens `DialogPicker.pick(dialog)`.
+  Old Keeper `old_keeper_intro` (first meeting, after first clear, hard portal unlocked, loops, deaths, 9 hints), Blacksmith `blacksmith_barks`, Collector `collector_barks`.
+- Shopkeeper (`merchant.gd`): `bark_id = "shopkeeper_barks"`, `greet()`.
+- Boss intros: `BossPresentation` card got `Band/Line` (Label); file `intro_<name_key lowercased>.json` (e.g. `intro_boss_keeper`). New boss = add that file, no scene edit. `card_hold` 1.8 -> 2.6.
+- Ending: `EndingScreen.dialog_id = "ending"` (lines by loop), `loop_bark_id = "ending_loop"` (loop label, keys contain `%d`).
+- Flags set: `l3_met_old_keeper`, `l3_ok_clear_told`, `l3_ok_hard_told`, `l3_met_blacksmith`, `l3_met_collector`, `l3_met_shopkeeper`, `l3_met_<boss>`.
+Test: `tools/tests/test_l3.gd`.
