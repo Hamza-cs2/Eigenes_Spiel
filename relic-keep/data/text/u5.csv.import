@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dl2pvfw6m2cf4"
+
+[deps]
+
+files=["res://data/text/u5.en.translation", "res://data/text/u5.de.translation"]
+
+source_file="res://data/text/u5.csv"
+dest_files=["res://data/text/u5.en.translation", "res://data/text/u5.de.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
