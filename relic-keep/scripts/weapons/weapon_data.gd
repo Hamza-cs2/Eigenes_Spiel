@@ -28,3 +28,7 @@ func is_two_handed() -> bool:
 
 ## false = never rolled as loot/shop item (test or quest weapons).
 @export var lootable := true
+
+## Blueprint/unlock system (M5): false = only rolls once MetaState.is_unlocked(id).
+@export var unlocked_by_default := true
+@export var unlock_cost := 0

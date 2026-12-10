@@ -16,3 +16,5 @@ statuses = Array[String]([])
 price = 70
 attack_speed_mult = 1.0
 description = "Two-handed. Hold attack to charge, release to shoot. Heavy fires a 3-arrow spread."
+unlocked_by_default = false
+unlock_cost = 100

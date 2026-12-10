@@ -80,6 +80,7 @@ func _on_boss_died(_e: Enemy) -> void:
 	var drop_pos := boss.position + Vector2(0, -2)
 	var bal := Balance.get_default()
 	LootPickup.spawn_shards(self, drop_pos, bal.shards_boss if room_type == RoomType.BOSS else bal.shards_miniboss)
+	BlueprintPickup.maybe_drop(self, drop_pos, bal.blueprint_chance_boss)
 	if room_type == RoomType.BOSS:
 		spawn_item(GameState.roll_item(ItemData.Rarity.LEGENDARY), drop_pos)
 		for i in 2:

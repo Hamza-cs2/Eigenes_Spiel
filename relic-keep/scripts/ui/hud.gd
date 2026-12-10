@@ -27,6 +27,7 @@ const WIDGETS_DIR := "res://scenes/ui/hud_widgets/"
 
 
 func _ready() -> void:
+	add_to_group("hud")
 	_load_widgets()
 	GameState.hp_changed.connect(_on_hp_changed)
 	GameState.items_changed.connect(_on_items_changed)

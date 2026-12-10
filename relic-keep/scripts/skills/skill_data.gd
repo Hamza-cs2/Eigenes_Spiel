@@ -14,3 +14,7 @@ extends Resource
 @export var price := 40
 ## false = never rolled by ItemDB.random_skill (debug/test skills).
 @export var lootable := true
+
+## Blueprint/unlock system (M5): false = only rolls once MetaState.is_unlocked(id).
+@export var unlocked_by_default := true
+@export var unlock_cost := 0
