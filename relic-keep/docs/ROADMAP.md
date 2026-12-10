@@ -74,9 +74,9 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 ## Wave 4 – Skills + flask (K1 first, then rest)
 - [x] K1 **Skill framework:** `SkillData` + skill base scene, 2 slots (`skill_1`, `skill_2`), cooldowns (stat `skill_cooldown`), HUD skill widget with cooldown overlay.
 - [x] K2 **Skill pack A:** Fire Bomb (burn AoE), Bear Trap (root 3 s + bleed), Frost Nova (freeze around player).
-- [ ] K3 **Skill pack B:** Crossbow Turret (8 s), Relic Barrier (absorbs 30 dmg), Shadow Step (teleport, next hit crits).
+- [x] K3 **Skill pack B:** Crossbow Turret (8 s), Relic Barrier (absorbs 30 dmg), Shadow Step (teleport, next hit crits).
 - [x] K4 **Skill loot integration:** `SkillPickup`, shop/drops, inventory section, swap menu. (done in W7)
-- [ ] K5 **Synergy content (data only):** relics/upgrades for new systems (status dmg, block, skill cooldown, "+20% dmg vs burning", parry heals, flask heal %).
+- [x] K5 **Synergy content (data only):** relics/upgrades for new systems (status dmg, block, skill cooldown, "+20% dmg vs burning", parry heals, flask heal %).
 - [x] M7 **Healing flask:** input `flask`, stats `flask_charges` + `flask_heal` (upgradable), drink anim slot, HUD charges widget, refill at level exit, disabled flag for Cursed Cathedral.
 
 ## Wave 5 – Route, bosses, elites (B1 first, then parallel; B7 after B5/B6)

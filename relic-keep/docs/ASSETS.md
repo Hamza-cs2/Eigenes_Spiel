@@ -106,3 +106,7 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 ## W8 weapon packs (`assets/sprites/weapons/`, 16x16 single frame, used as icon + sprite; made by a PIL script)
 - `broadsword.png`, `hand_axe.png`, `rapier.png`, `mace.png`, `greatsword.png`, `war_hammer.png`, `spear.png`, `ember_blade.png`, `venom_dagger.png`, `frost_spear.png`, `serrated_bow.png`
 - `hammer_shockwave.png` 32x16, single frame (ring, tweened by `scenes/weapons/hammer_shockwave.tscn`)
+## K3 skill pack B (`tools/make_placeholder.tscn`)
+- `assets/sprites/skills/crossbow_turret.png` 16x16 (skill icon + turret sprite), `crossbow_bolt.png` 8x4 (bolt, set on projectile.tscn's Sprite), `relic_barrier.png` 16x16 (icon), `shadow_step.png` 16x16 (icon); barrier bubble reuses `pulse_ring.png` 64x64 at x0.5
+- `scenes/effects/shadow_step_puff.tscn`, `relic_barrier_break.tscn` (CPUParticles2D one-shot)
+- `assets/audio/sfx/skill_turret_shot.wav`, `skill_barrier.wav`, `skill_barrier_break.wav`, `skill_shadow_step.wav` (tools/gen_placeholder_sfx.py)
