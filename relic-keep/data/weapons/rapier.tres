@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_data.gd" id="2_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/rapier.png" id="3_t"]
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2_a")
+windup = 0.03
+active = 0.07
+recovery = 0.08
+damage_mult = 0.7
+hitbox_size = Vector2(34, 8)
+hitbox_offset = Vector2(20, -12)
+lunge = 0
+knockback = 40
+anim = "slash"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0.2
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2_a")
+windup = 0.03
+active = 0.07
+recovery = 0.08
+damage_mult = 0.7
+hitbox_size = Vector2(34, 8)
+hitbox_offset = Vector2(20, -12)
+lunge = 0
+knockback = 40
+anim = "slash_up"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0.2
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2_a")
+windup = 0.03
+active = 0.07
+recovery = 0.08
+damage_mult = 0.75
+hitbox_size = Vector2(34, 8)
+hitbox_offset = Vector2(20, -12)
+lunge = 0
+knockback = 40
+anim = "slash_big"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0.2
+
+[sub_resource type="Resource" id="a4"]
+script = ExtResource("2_a")
+windup = 0.03
+active = 0.07
+recovery = 0.08
+damage_mult = 1.1
+hitbox_size = Vector2(34, 8)
+hitbox_offset = Vector2(20, -12)
+lunge = 0
+knockback = 90
+anim = "slash"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0.35
+
+[sub_resource type="Resource" id="h1"]
+script = ExtResource("2_a")
+windup = 0.2
+active = 0.12
+recovery = 0.26
+damage_mult = 2
+hitbox_size = Vector2(44, 8)
+hitbox_offset = Vector2(26, -12)
+lunge = 260
+knockback = 120
+anim = "heavy"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0.4
+
+[resource]
+script = ExtResource("1_w")
+id = "rapier"
+weapon_name = "Rapier"
+type = 0
+rarity = 1
+icon = ExtResource("3_t")
+sprite = ExtResource("3_t")
+light_combo = Array[ExtResource("2_a")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4")])
+heavy = SubResource("h1")
+statuses = Array[String]([])
+price = 110
+attack_speed_mult = 1.1
+lootable = true
+description = "Fast 4-hit thrust combo with high crit chance. Heavy = lunging stab."
+unlocked_by_default = false
+unlock_cost = 80

@@ -1,6 +1,6 @@
 class_name OffHandUser
-extends Node
-## Child of the player: instantiates GameState.off_hand.offhand_scene, forwards input, filters damage.
+extends Node2D
+## Child of the player (Node2D so off-hand hitboxes follow the player): instantiates GameState.off_hand.offhand_scene, forwards input, filters damage.
 
 var current: OffHand = null
 var _data: WeaponData = null

@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_data.gd" id="2_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/broadsword.png" id="3_t"]
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2_a")
+windup = 0.06
+active = 0.1
+recovery = 0.15
+damage_mult = 1.15
+hitbox_size = Vector2(30, 22)
+hitbox_offset = Vector2(16, -10)
+lunge = 0
+knockback = 90
+anim = "slash"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2_a")
+windup = 0.06
+active = 0.1
+recovery = 0.15
+damage_mult = 1.15
+hitbox_size = Vector2(30, 22)
+hitbox_offset = Vector2(16, -10)
+lunge = 0
+knockback = 90
+anim = "slash_up"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2_a")
+windup = 0.06
+active = 0.1
+recovery = 0.15
+damage_mult = 1.7
+hitbox_size = Vector2(30, 22)
+hitbox_offset = Vector2(16, -10)
+lunge = 0
+knockback = 200
+anim = "slash_big"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="h1"]
+script = ExtResource("2_a")
+windup = 0.32
+active = 0.12
+recovery = 0.3
+damage_mult = 2.7
+hitbox_size = Vector2(44, 30)
+hitbox_offset = Vector2(22, -12)
+lunge = 150
+knockback = 280
+anim = "heavy"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[resource]
+script = ExtResource("1_w")
+id = "broadsword"
+weapon_name = "Broadsword"
+type = 0
+rarity = 0
+icon = ExtResource("3_t")
+sprite = ExtResource("3_t")
+light_combo = Array[ExtResource("2_a")]([SubResource("a1"), SubResource("a2"), SubResource("a3")])
+heavy = SubResource("h1")
+statuses = Array[String]([])
+price = 60
+attack_speed_mult = 1
+lootable = true
+description = "Balanced blade. Slightly more reach and damage than the Rusty Sword."

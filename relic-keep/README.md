@@ -504,6 +504,31 @@ EquipmentPickup (Area2D, scenes/items/equipment_pickup.tscn, scripts/items/equip
 ```
 `equipment` = WeaponData or SkillData. Tap E = take (swap; replaced gear drops as new pickups), hold E = sell. Weapons by type to main/off-hand (2H also drops the off-hand; off-hand refused while 2H). Skills: first empty slot, else slot 1 (Q) is replaced. Static helpers: `EquipmentPickup.spawn/equip/roll/stats_text`. Shop pedestals roll weapon/skill (`Balance` group "Loot": shop_weapon_chance 0.25, shop_skill_chance 0.2); vaults (vault_equipment_chance) and mini bosses (miniboss_equipment_chance) drop them too. Inventory panel lists main hand, off-hand, skills Q/R. Shields, bow, dagger now lootable. Test: tools/tests/test_w7.gd.
 
+## W8 – Weapon packs (W8 1H, W9 2H, W10 status)
+Data only in `data/weapons/` (rarity / price / locked = Collector unlock cost):
+| id | type | rarity | price | notes |
+|---|---|---|---|---|
+| broadsword | 1H | common | 60 | balanced, 30x22 box |
+| hand_axe | 1H | common | 65 | 3rd hit + heavy apply bleed |
+| rapier | 1H | rare | 110 | 4-hit fast thrusts, crit_bonus 0.2-0.4, lunge heavy; locked 80 |
+| mace | 1H | rare | 100 | big knockback, heavy 35% stun |
+| greatsword | 2H | rare | 140 | slow, 48x34 / 64x44 arcs |
+| war_hammer | 2H | legendary | 220 | heavy = stun + shockwave; locked 140 |
+| spear | 2H | common | 90 | 52-64 px thrusts, lunges |
+| ember_blade | 1H | rare | 120 | burn on every hit |
+| venom_dagger | off-hand | rare | 95 | quick poison stab; locked 80 |
+| frost_spear | 2H | legendary | 200 | freeze stacks, long reach; locked 120 |
+| serrated_bow | ranged | rare | 110 | bow with bleed arrows (BowHandler uses weapon statuses) |
+
+New generic `AttackData` fields (used by `player.gd`): `status_chance` (0..1, the attack's own statuses; weapon statuses always apply), `crit_bonus` (added to crit_chance; `_roll_crit(bonus)`), `spawn_scene` (spawned at the heavy hit, `setup(source, damage, statuses)`).
+```
+HammerShockwave (Node2D, scenes/weapons/hammer_shockwave.tscn, AttackShockwave: damage_mult 0.5, radius 36, knockback, duration 0.25, burst_fx dust_puff)
+├─ Hitbox (layer 4 PlayerAttack, CircleShape2D r36 at (0,-6), heavy)
+└─ Ring (Sprite2D 32x16, scale/alpha tween, then queue_free)
+VenomDagger (scenes/weapons/venom_dagger.tscn = parry_dagger.tscn with VenomDagger extends ParryDagger: parry_window 0.06, stab 0.8x, cooldown 0.35, hit_statuses [poison] on Stab/Riposte hitboxes)
+```
+Fix: `OffHandUser` is now a Node2D (was Node, so off-hand hitboxes sat at world 0,0 and never hit enemies). `test_m5` locked count is now `>= 7`. Test: `tools/tests/test_w8.gd`.
+
 ## R9 – Sunken Catacombs (darkness)
 ```
 Level

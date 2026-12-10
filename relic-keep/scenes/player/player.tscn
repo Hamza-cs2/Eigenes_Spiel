@@ -209,7 +209,7 @@ script = ExtResource("99_sc")
 
 [node name="Flask" parent="." instance=ExtResource("98_flask")]
 
-[node name="OffHandUser" type="Node" parent="."]
+[node name="OffHandUser" type="Node2D" parent="."]
 script = ExtResource("98_oh")
 
 [node name="ManaRegen" type="Node" parent="."]
