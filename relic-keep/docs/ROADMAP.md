@@ -85,8 +85,8 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] B3 **Boss 2 – attacks:** scene + ice slam (slippery floor), icicle rain, charge via BossEnemy exports. (+ B4 phase 2; B4 drops/arena art open)
 - [ ] B4 **Boss 2 – phase 2 + arena + drops** (shards, blueprint, legendary).
 - [x] B5 **Final boss – phase 1:** scene, sword combo, fire pillars, dive.
-- [ ] B6 **Final boss – phase 2/3:** burning floor sections, summons, desperation attack, death sequence.
-- [ ] B7 **Ending + Loop polish:** ending screen (CSV text), "Continue to Loop N", loop counter in HUD, best loop + fastest clear in MetaState.
+- [x] B6 **Final boss – phase 2/3:** burning floor sections, summons, desperation attack, death sequence.
+- [x] B7 **Ending + Loop polish:** ending screen (CSV text), "Continue to Loop N", loop counter in HUD, best loop + fastest clear in MetaState.
 - [x] B8 **Elite enemies:** any enemy may roll elite (×2.5 HP, bigger, aura, 1 affix: fast / shielded / burning / splitting); drop shards; `force_elite` flag for Cursed Cathedral. (shard drop hook empty until M1)
 - [ ] B9 **Boss presentation (shared):** intro name card, camera zoom, music switch, death slow-mo.
 

@@ -30,6 +30,7 @@ func start_run(hard := false) -> void:
 	GameState.start_new_run(hard and MetaState.get_flag(&"hard_act1_unlocked"))
 	var run := RUN.instantiate()
 	run.run_finished.connect(show_game_over)
+	run.hub_requested.connect(show_hub)
 	_swap(run)
 
 
