@@ -464,3 +464,19 @@ Projectile (Area2D/Hitbox, scenes/combat/projectile.tscn, scripts/combat/project
 - `SkillData.mp_cost`; `SkillCaster.cast` needs cooldown ready AND `spend_mp(cost)`, else emits `GameState.mp_denied`.
 - HUD widget `scenes/ui/hud_widgets/40_mp.tscn` (HBox > Bar, Label; flashes red on `mp_denied`).
 - Content: upgrades `max_mp_0_15_0`, `mp_regen_0_0_25`; perm upgrade `max_mp` (3 levels, texts in `data/text/k6.csv`).
+
+## U4 – HUD v2 (Blasphemous-style)
+All elements are own scenes in `scenes/ui/hud/` (scripts `scripts/ui/hud/`); frames are NinePatchRects with pow2 placeholder textures (`assets/sprites/ui/`), repaint-safe.
+```
+HUD (CanvasLayer, hud.tscn)
+├─ TopLeft (VBox)
+│  ├─ Vitals (vitals.tscn: PortraitFrame>Portrait 32x32, HPFrame>HPBar>HPLabel, MPFrame>MPBar, FlaskRow)
+│  │   └─ FlaskRow (flask_row.tscn: Bottles[TextureRect 8x12 per max charge], Prompt=InputPrompt "flask")
+│  ├─ RelicRow (relic_row.tscn: relic_icon.tscn 12x12 = Fallback ColorRect + Icon; uses ItemData `icon` if present)
+│  └─ Widgets (HBox, auto-filled from scenes/ui/hud_widgets/, may be empty)
+├─ CurrencyPanel (top-right, currency_panel.tscn: Frame, Row[Coins, Shards, Keys = currency_entry.tscn], Info "Act X · Region")
+├─ SlotBar (bottom-right, slot_bar.tscn: MainHand, OffHand, Skill1, Skill2 = slot.tscn)
+│  └─ Slot: Frame(NinePatch 24x24)>Content[Fallback, Icon, Initial, Cooldown], Cross (two-hander), MpCost; Prompt=InputPrompt(action)
+└─ DefensePanel, BossPanel, Toast, Fade (unchanged)
+```
+Skill MP cost: `SkillData.get("mp_cost")`, hidden if null/0. Off-hand slot is greyed + crossed while a two-handed/ranged main hand is equipped. Old `hud_widgets/10_flask, 20_shards, 30_skills` removed. Test: tools/tests/test_u4.gd.
