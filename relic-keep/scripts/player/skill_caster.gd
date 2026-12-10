@@ -21,6 +21,9 @@ func cast(slot: int) -> bool:
 	var s := data.scene.instantiate() as Skill
 	if s == null:
 		return false
+	if not GameState.spend_mp(data.mp_cost):
+		GameState.mp_denied.emit()
+		return false
 	GameState.start_skill_cooldown(slot)
 	s.position = p.get_parent().to_local(p.global_position)
 	p.get_parent().add_child(s)

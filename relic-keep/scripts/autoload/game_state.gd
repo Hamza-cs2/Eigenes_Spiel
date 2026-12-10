@@ -13,6 +13,8 @@ signal skills_changed
 signal shards_changed(run_shards: int)
 ## MP (mana for skills). Interface fixed here; regen/costs implemented in task K6.
 signal mp_changed(mp: float, max_mp: float)
+## Emitted when a skill could not be cast for lack of MP (HUD flashes).
+signal mp_denied
 
 const SAVE_PATH := "user://save.cfg"
 const DAMAGE_NUMBER := preload("res://scenes/ui/damage_number.tscn")
@@ -29,6 +31,8 @@ const BASE_STATS := {
 	"armor": 0.0, # fraction of damage blocked (max 0.6)
 	"heavy_damage": 1.0, # multiplier for the heavy attack (right mouse)
 	"skill_cooldown": 1.0, # multiplier, lower = faster skills
+	"max_mp": 0.0, # bonus on top of Balance.max_mp
+	"mp_regen": 1.0, # multiplier for MP regen
 }
 
 ## K1 skills: 2 slots (null = empty), remaining cooldown per slot in seconds. Kept on loop.
@@ -115,7 +119,7 @@ var mp := 50.0
 
 
 func get_max_mp() -> float:
-	return 50.0
+	return Balance.get_default().max_mp + get_stat("max_mp") + 10.0 * MetaState.get_perm_level("max_mp")
 
 
 func set_mp(value: float) -> void:
@@ -156,6 +160,7 @@ func start_new_run(hard := false) -> void:
 	off_hand = null
 	upgrades.clear()
 	upgrade_count = 0
+	set_mp(get_max_mp())
 	coins = 0
 	keys = 0
 	coins_collected = 0
@@ -180,6 +185,7 @@ func advance_level() -> void:
 	act = ((depth - 1) / ACT_LENGTH) % ACTS + 1
 	act_level = (depth - 1) % ACT_LENGTH + 1
 	refill_flask()
+	set_mp(get_max_mp())
 
 
 	if act_level == 1:
@@ -355,6 +361,8 @@ func get_stat(stat: String) -> float:
 			value = maxf(value, 0.3)
 		"skill_cooldown":
 			value = maxf(value, 0.2)
+		"mp_regen":
+			value = maxf(value, 0.0)
 		"armor":
 			value = clampf(value, 0.0, 0.6)
 		"crit_chance":

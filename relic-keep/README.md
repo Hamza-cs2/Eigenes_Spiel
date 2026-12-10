@@ -457,3 +457,10 @@ Player
 Projectile (Area2D/Hitbox, scenes/combat/projectile.tscn, scripts/combat/projectile.gd)
 ```
 `projectile.tscn` (was arrow.tscn) is shared: default layer 16 (EnemyAttack, archer); BowHandler sets layer 8 (PlayerAttack). `max_hits` = Hurtboxes hit before it vanishes. Bow = `WeaponData.Type.RANGED` (counts as two-handed); `player.gd` skips melee while `bow.is_active()`. Hold `attack` to charge (0.25/0.5/0.8 s = x0.6/1.0/1.6, release before 0.25 s cancels), full charge pierces 2 enemies (max_hits 3 counts one stop); `heavy_attack` = 3-arrow spread. Aim = held direction (left/right/down/`jump`=up, 8 dirs), default facing. All tunables are @export on BowHandler. Test: tools/tests/test_w5.gd.
+
+## K6 – MP
+- `GameState.get_max_mp()` = `Balance.max_mp` (50) + stat `max_mp` + 10 x perm level `max_mp`. Refilled on new run and each `advance_level()`; kept on loop. Balance group "MP": `max_mp`, `mp_regen_per_sec` (4), `mp_on_hit` (1 per melee/heavy hit).
+- Player child `ManaRegen` (`scripts/player/mana_regen.gd`) regens each frame during a run (not paused), scaled by stat `mp_regen` (default 1.0).
+- `SkillData.mp_cost`; `SkillCaster.cast` needs cooldown ready AND `spend_mp(cost)`, else emits `GameState.mp_denied`.
+- HUD widget `scenes/ui/hud_widgets/40_mp.tscn` (HBox > Bar, Label; flashes red on `mp_denied`).
+- Content: upgrades `max_mp_0_15_0`, `mp_regen_0_0_25`; perm upgrade `max_mp` (3 levels, texts in `data/text/k6.csv`).

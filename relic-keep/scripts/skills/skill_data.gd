@@ -14,3 +14,5 @@ extends Resource
 @export var price := 40
 ## false = never rolled by ItemDB.random_skill (debug/test skills).
 @export var lootable := true
+## MP spent on cast (K6).
+@export var mp_cost := 10.0

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PermUpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/perm_upgrade_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+id = &"max_mp"
+name_key = "PU_MAX_MP"
+desc_key = "PU_MAX_MP_DESC"
+max_level = 3
+costs = PackedInt32Array(30, 60, 100)
+effect_per_level = "PU_MAX_MP_FX"
+amount_per_level = 10

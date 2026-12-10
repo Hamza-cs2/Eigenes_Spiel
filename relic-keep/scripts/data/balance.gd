@@ -96,3 +96,9 @@ static func get_default() -> Balance:
 @export var shards_miniboss := 10
 @export var shards_boss := 25
 @export var hard_region_shard_mult := 2.0
+
+@export_group("MP")
+@export var max_mp := 50.0
+@export var mp_regen_per_sec := 4.0
+## MP gained per melee hit landed.
+@export var mp_on_hit := 1.0
