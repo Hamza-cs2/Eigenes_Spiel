@@ -105,3 +105,10 @@ static func get_default() -> Balance:
 @export_group("Blueprints")
 @export var blueprint_chance_elite := 0.05
 @export var blueprint_chance_boss := 0.35
+@export_group("Loot")
+@export_range(0.0, 1.0) var shop_weapon_chance := 0.25
+@export_range(0.0, 1.0) var shop_skill_chance := 0.2
+## Chance per vault item slot to hold a weapon/skill instead of a relic.
+@export_range(0.0, 1.0) var vault_equipment_chance := 0.35
+## Chance that a mini boss additionally drops a weapon/skill.
+@export_range(0.0, 1.0) var miniboss_equipment_chance := 0.6

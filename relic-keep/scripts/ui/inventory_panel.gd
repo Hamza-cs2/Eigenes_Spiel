@@ -42,7 +42,10 @@ func _build() -> void:
 		_header(tr("INV_NEW_RELIC"))
 		_item_row(new_item, [])
 	_header(tr("INV_WEAPONS"))
-	_text(tr("INV_COMING_SOON"), DIM)
+	_equip_row("Main hand", GameState.main_hand)
+	_equip_row("Off-hand", GameState.off_hand)
+	_equip_row("Skill Q", GameState.skills[0])
+	_equip_row("Skill R", GameState.skills[1])
 	_header(tr("INV_RELICS") % [GameState.items.size(), GameState.MAX_RELICS])
 	for i in GameState.MAX_RELICS:
 		if i < GameState.items.size():
@@ -104,6 +107,14 @@ func _button(t: String, cb: Callable) -> Button:
 	b.add_theme_font_size_override("font_size", 8)
 	b.pressed.connect(cb)
 	return b
+
+
+func _equip_row(slot: String, res: Resource) -> void:
+	if res == null:
+		_text("  %s: -" % slot, DIM)
+		return
+	_text("  %s: %s (%s) | %s" % [slot, EquipmentPickup.equip_name(res), EquipmentPickup.rarity_label(res),
+			EquipmentPickup.stats_text(res)], EquipmentPickup.rarity_color(res))
 
 
 func _item_row(item: ItemData, actions: Array) -> void:

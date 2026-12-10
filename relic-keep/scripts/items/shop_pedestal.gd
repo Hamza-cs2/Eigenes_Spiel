@@ -59,6 +59,10 @@ func buy() -> bool:
 		prompt.text = "Relics + backpack full! Drop one first (Esc)."
 		_flash = 1.5
 		return false
+	if offer is WeaponData and offer.type == WeaponData.Type.OFF_HAND and GameState.main_hand != null and GameState.main_hand.is_two_handed():
+		prompt.text = "Can't use an off-hand with your two-handed weapon!"
+		_flash = 1.5
+		return false
 	if not GameState.spend_coins(price):
 		prompt.text = "Not enough coins! (%d / %d)" % [GameState.coins, price]
 		_flash = 1.2
@@ -75,22 +79,30 @@ func buy() -> bool:
 func _give() -> void:
 	if offer is ItemData:
 		GameState.add_item(offer)
-	# Later: elif offer is WeaponData: GameState.equip_weapon(offer)
+	elif EquipmentPickup.is_equipment(offer):
+		# Equips it; whatever you held lies next to the pedestal as a pickup.
+		EquipmentPickup.equip(offer, get_parent(), position + Vector2(0, 8))
 
 
 func _offer_name() -> String:
 	if offer is ItemData:
 		return offer.item_name
+	if EquipmentPickup.is_equipment(offer):
+		return EquipmentPickup.equip_name(offer)
 	return "???"
 
 
 func _offer_description() -> String:
 	if offer is ItemData:
 		return "(%s) %s" % [offer.rarity_name(), offer.description]
+	if EquipmentPickup.is_equipment(offer):
+		return "(%s) %s" % [EquipmentPickup.rarity_label(offer), EquipmentPickup.stats_text(offer)]
 	return ""
 
 
 func _offer_color() -> Color:
 	if offer is ItemData:
 		return offer.rarity_color()
+	if EquipmentPickup.is_equipment(offer):
+		return EquipmentPickup.rarity_color(offer)
 	return Color.WHITE

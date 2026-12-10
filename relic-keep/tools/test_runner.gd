@@ -745,6 +745,10 @@ func _play_test() -> void:
 		var peds := shop.get_children().filter(func(n: Node) -> bool: return n is ShopPedestal)
 		check(peds.size() == 3, "merchant sells 3 things")
 		var ped: ShopPedestal = peds[0]
+		for pp in peds:
+			if pp.offer is ItemData:
+				ped = pp # W7: pedestals may also sell weapons/skills
+				break
 		GameState.coins = 0
 		check(not ped.buy() and not ped.sold, "can't buy without coins")
 		GameState.add_coins(ped.price + 5)
