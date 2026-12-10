@@ -455,3 +455,8 @@ Player
 Projectile (Area2D/Hitbox, scenes/combat/projectile.tscn, scripts/combat/projectile.gd)
 ```
 `projectile.tscn` (was arrow.tscn) is shared: default layer 16 (EnemyAttack, archer); BowHandler sets layer 8 (PlayerAttack). `max_hits` = Hurtboxes hit before it vanishes. Bow = `WeaponData.Type.RANGED` (counts as two-handed); `player.gd` skips melee while `bow.is_active()`. Hold `attack` to charge (0.25/0.5/0.8 s = x0.6/1.0/1.6, release before 0.25 s cancels), full charge pierces 2 enemies (max_hits 3 counts one stop); `heavy_attack` = 3-arrow spread. Aim = held direction (left/right/down/`jump`=up, 8 dirs), default facing. All tunables are @export on BowHandler. Test: tools/tests/test_w5.gd.
+
+## R11 – Cursed Cathedral (hard)
+- `data/regions/cursed_cathedral.tres` → `twist_script = scripts/level/twists/curse_twist.gd` (child "Twist" of the level, `setup(level)`): sets `GameState.force_elite`, `no_health_orbs`, `flask_disabled`; makes already-spawned enemies elite (random affix); adds `scenes/effects/curse_motes.tscn` (CPUParticles2D, follows camera).
+- Flags are cleared in `GameState.enter_region()` / `start_new_run()`. Shards x`Balance.curse_shard_mult` (3.0) in `GameState.add_shards` when `region_id == "cursed_cathedral"`.
+- `scenes/enemies/penitent.tscn` (`PenitentEnemy` extends Enemy): CharacterBody2D > Sprite, CollisionShape2D, Hurtbox, StatusComponent. 40 HP, slow walker; on death spawns `PenitentBlast` (Node2D, 0.6 s telegraph, r=48, 25 dmg to player + enemies). Placeholder sprite `assets/sprites/enemies/penitent.png` 16x32 (copy of ghoul).

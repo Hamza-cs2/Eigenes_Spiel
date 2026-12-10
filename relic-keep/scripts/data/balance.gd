@@ -96,3 +96,6 @@ static func get_default() -> Balance:
 @export var shards_miniboss := 10
 @export var shards_boss := 25
 @export var hard_region_shard_mult := 2.0
+
+@export_group("Curse")
+@export var curse_shard_mult := 3.0

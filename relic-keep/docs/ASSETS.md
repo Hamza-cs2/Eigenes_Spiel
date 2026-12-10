@@ -66,3 +66,4 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 
 - `assets/sprites/weapons/hunting_bow.png` 16x16, single frame, placeholder
 - `assets/sprites/arrow.png` 8x4 (shared projectile sprite)
+- `assets/sprites/enemies/penitent.png` 16x32, single frame, placeholder (R11)

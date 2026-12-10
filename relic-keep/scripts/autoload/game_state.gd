@@ -52,6 +52,8 @@ var hard_taken := false
 var region_hard := false
 ## B8: force every room's elite roll to succeed (hard regions).
 var force_elite := false
+## R11: Cursed Cathedral twist; no enemy health orbs. Reset by enter_region()/start_new_run().
+var no_health_orbs := false
 var run_start_msec := 0
 var levels_since_defense := 0
 var kills := 0
@@ -136,6 +138,8 @@ func start_new_run(hard := false) -> void:
 	visited_regions.clear()
 	hard_taken = false
 	region_hard = false
+	force_elite = false
+	no_health_orbs = false
 	var route := RouteData.get_default()
 	next_region_id = route.hard_region(1) if hard else route.first_region(1)
 	depth = 0
@@ -191,6 +195,9 @@ func advance_level() -> void:
 
 ## Marks `id` as the current region (visited this act; hard region skips to the boss).
 func enter_region(id: String) -> void:
+	force_elite = false # R11: twist flags last one level
+	no_health_orbs = false
+	flask_disabled = false
 	region_id = id
 	if not visited_regions.has(id):
 		visited_regions.append(id)
@@ -231,7 +238,8 @@ func equip_weapon(w: WeaponData) -> WeaponData:
 ## M1: adds shards found this run (x hard region multiplier if `scaled`).
 func add_shards(amount: int, scaled := true) -> void:
 	if scaled and in_hard_region:
-		amount = roundi(amount * Balance.get_default().hard_region_shard_mult)
+		var b := Balance.get_default()
+		amount = roundi(amount * (b.curse_shard_mult if region_id == "cursed_cathedral" else b.hard_region_shard_mult))
 	run_shards += amount
 	shards_changed.emit(run_shards)
 
