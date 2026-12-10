@@ -81,3 +81,4 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/hazards/falling_rock.png` 8x8, single frame, placeholder (R10)
 
 - `assets/sprites/enemies/penitent.png` 16x32, single frame, placeholder (R11)
+- `assets/sprites/hazards/fire_wave.png` 16x32, single frame, placeholder (B6 fire wave)

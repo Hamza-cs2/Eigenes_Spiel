@@ -518,3 +518,17 @@ Lurker (scenes/enemies/lurker.tscn, lurker_enemy.gd extends MeleeEnemy): 34 HP, 
 ## B5 – The Ash King (Act 3 final boss, phase 1)
 `scenes/enemies/ash_king.tscn` (`AshKing extends BossEnemy`, same node tree as frost_colossus.tscn, 1500 HP, sprite `assets/sprites/bosses/ash_king.png` 64x64, base `attacks` empty). Attacks via `_extra_options`: `sword_combo` (3 telegraphed swings, last one 1.4x damage + forward lunge), `fire_pillars` (4-6 `FirePillar`s across the arena, one under the player, erupt after 0.8 s), `dive` (vanishes up, `DiveShadow` follows the player 1 s, slams down at the shadow, shockwaves both ways). Phase 2 (<50% HP, base): faster, `fire_pillars` extra entry (twice as often). Full phases 2/3 = B6.
 `scenes/hazards/fire_pillar.tscn` (`FirePillar extends Hitbox`, layer 16, `telegraph` 0.8, `eruption_time` 0.45, applies `data/statuses/burn.tres`), `scenes/hazards/dive_shadow.tscn` (`DiveShadow` Node2D, drawn ellipse). Exports on the boss: `fire_pillar_scene`, `dive_shadow_scene`, `pillar_count`, `dive_height`, `dive_follow_time`. Act 3 boss in `data/run/route.tres`; name key `BOSS_ASH_KING` in `data/text/bosses.csv`. Test: tools/tests/test_b5.gd.
+
+## B6 – Ash King phases 2/3 + death, B7 – Ending + loop
+- `AshKing` (`scripts/enemies/ash_king.gd`, `phase2_ratio` 0.6, `phase3_ratio` 0.25): each phase change = `_roar()` (cancels attack, `invulnerable` for `roar_time`, glow, `player.shake`). Phase 2: summons `ember_count` Embers (`ember_scene` = walker.tscn tinted orange, burning hits, group `ember_summons`), new options `burning_floor` (arena floor in `floor_sections`, every other one burns, then the rest), `summon_embers` (when none alive). Phase 3: faster (`phase3_speed`), both arena edges burn until death, `fire_wave`. Arena floor span is raycast (layer 1) at fight start (`arena_span()`), fallback home ± `arena_half_width`. Death: `dying` → slow-mo (`death_slowmo_scale` for `death_slowmo_time` real s) with `ember_burst` pulses, own hazards removed, then normal death → BossArena drops shards + legendary.
+```
+FloorFire (Area2D, scenes/hazards/floor_fire.tscn, FloorFire extends Hitbox; layer 5, group hazards/floor_fires)
+├─ CollisionShape2D (width = FloorFire.width), Flames (CPUParticles2D, rect emission)
+FireWave (Area2D, scenes/hazards/fire_wave.tscn, FireWave extends Hitbox; layer 5, group hazards/fire_waves; launch(dir, speed, travel))
+├─ CollisionShape2D 12x24 (jumpable), Visual > Sprite (fire_wave.png 16x32), Flames
+EmberBurst (CPUParticles2D one-shot, scenes/effects/ember_burst.tscn)
+EndingScreen (CanvasLayer 100, scenes/ui/ending_screen.tscn, EndingScreen)
+└─ Root > Background, Box[Title, Text (typewriter), Prompt (InputPrompt interact), Stats, LoopLabel, Buttons[ContinueButton, HubButton]]
+```
+- Ending: lines `line_keys` (LORE_ENDING_1..3 from `data/text/lore.csv`), E/accept/attack = finish line → next line → choices. "Continue to Loop N" = `GameState.start_next_loop()` (inventory kept); "Return to hub" = `GameState.end_run(false)` (all run shards kept) → `Run.hub_requested` → Main shows hub.
+- `GameState.loop_start_msec`, `clear_loop()` → `MetaState.record_clear(loop, time)` (stats `clears`, `fastest_clear`); `start_next_loop()` → `MetaState.record_loop(n)` (`best_loop`). HUD: currency panel already shows "Act X · Loop N" when loop > 0. Texts: `data/text/run.csv` (END_*). Test: `tools/tests/test_b6.gd`.

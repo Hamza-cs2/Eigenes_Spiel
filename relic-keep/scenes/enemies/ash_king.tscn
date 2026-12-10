@@ -5,10 +5,13 @@
 [ext_resource type="PackedScene" path="res://scenes/combat/hitbox.tscn" id="3_hb"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/slash.png" id="5_sl"]
-[ext_resource type="PackedScene" path="res://scenes/combat/arrow.tscn" id="6_ar"]
 [ext_resource type="PackedScene" path="res://scenes/combat/shockwave.tscn" id="7_sw"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/fire_pillar.tscn" id="8_fp"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/dive_shadow.tscn" id="9_ds"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/floor_fire.tscn" id="10_ff"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/fire_wave.tscn" id="11_fw"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/walker.tscn" id="12_em"]
+[ext_resource type="PackedScene" path="res://scenes/effects/ember_burst.tscn" id="13_eb"]
 
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
 [sub_resource type="RectangleShape2D" id="Body"]
@@ -29,6 +32,10 @@ collision_mask = 193
 script = ExtResource("1_s")
 fire_pillar_scene = ExtResource("8_fp")
 dive_shadow_scene = ExtResource("9_ds")
+floor_fire_scene = ExtResource("10_ff")
+fire_wave_scene = ExtResource("11_fw")
+ember_scene = ExtResource("12_em")
+death_burst_scene = ExtResource("13_eb")
 shockwave_scene = ExtResource("7_sw")
 max_hp = 1500
 move_speed = 60.0
@@ -43,6 +50,7 @@ coin_drop = Vector2i(150, 200)
 key_drop_chance = 0.0
 boss_title = "The Ash King"
 attacks = PackedStringArray()
+phase2_ratio = 0.6
 attack_pause = 0.9
 slash_range = 52.0
 

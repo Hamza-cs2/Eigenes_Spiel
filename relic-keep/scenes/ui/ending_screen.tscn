@@ -1,46 +1,87 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/ending_screen.gd" id="1_e"]
+[ext_resource type="PackedScene" path="res://scenes/ui/input_prompt.tscn" id="2_ip"]
 
-[node name="EndingScreen" type="Control"]
+[node name="EndingScreen" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1_e")
+
+[node name="Root" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("1_e")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="Root"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.03, 0.03, 0.08, 1)
 
-[node name="Box" type="VBoxContainer" parent="."]
+[node name="Box" type="VBoxContainer" parent="Root"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -130.0
-offset_top = -60.0
-offset_right = 130.0
-offset_bottom = 60.0
-theme_override_constants/separation = 8
+offset_left = -200.0
+offset_top = -90.0
+offset_right = 200.0
+offset_bottom = 90.0
+theme_override_constants/separation = 10
+alignment = 1
 
-[node name="Title" type="Label" parent="Box"]
+[node name="Title" type="Label" parent="Root/Box"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "END_TITLE"
 horizontal_alignment = 1
 
-[node name="LoopLabel" type="Label" parent="Box"]
+[node name="Text" type="Label" parent="Root/Box"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.82, 0.65, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+visible_characters = 0
+
+[node name="Prompt" parent="Root/Box" instance=ExtResource("2_ip")]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 1
+text_after = "END_NEXT"
+
+[node name="Stats" type="Label" parent="Root/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.75, 1)
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
+[node name="LoopLabel" type="Label" parent="Root/Box"]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="ContinueButton" type="Button" parent="Box"]
+[node name="Buttons" type="HBoxContainer" parent="Root/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="ContinueButton" type="Button" parent="Root/Box/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "END_CONTINUE"
+text = "END_CONTINUE_LOOP"
+
+[node name="HubButton" type="Button" parent="Root/Box/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "END_HUB"
