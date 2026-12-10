@@ -87,8 +87,40 @@ static func icon_of(res: Resource) -> Texture2D:
 	return null
 
 
+static func shop_price(res: Resource) -> int:
+	if res is WeaponData:
+		return GameState.weapon_price(res)
+	return GameState.price_for(equip_rarity(res))
+
+
 static func sell_price(res: Resource) -> int:
-	return maxi(5, roundi(GameState.price_for(equip_rarity(res)) * GameState.SELL_SHARE / 5.0) * 5)
+	return maxi(5, roundi(shop_price(res) * GameState.SELL_SHARE / 5.0) * 5)
+
+
+## W11: random lootable+unlocked weapon, preferring `rarity`, else the nearest other rarity. null if none.
+static func roll_weapon(rarity: ItemData.Rarity, rng: RandomNumberGenerator = null) -> WeaponData:
+	for r in [rarity, rarity - 1, rarity + 1, rarity - 2, rarity + 2]:
+		if r < ItemData.Rarity.COMMON or r > ItemData.Rarity.LEGENDARY:
+			continue
+		var w := ItemDB.random_weapon(r, rng)
+		if w != null:
+			return w
+	return null
+
+
+## W11: rare weapon drop from a dying (non-boss) enemy. Returns the pickup or null.
+static func maybe_drop_weapon(parent: Node, local_pos: Vector2, elite: bool) -> EquipmentPickup:
+	var bal := Balance.get_default()
+	if parent == null or randf() >= (bal.elite_weapon_drop_chance if elite else bal.enemy_weapon_drop_chance):
+		return null
+	var roll := randf()
+	var rarity := ItemData.Rarity.COMMON
+	if roll < (bal.elite_weapon_drop_legendary_chance if elite else bal.weapon_drop_legendary_chance):
+		rarity = ItemData.Rarity.LEGENDARY
+	elif roll < (bal.elite_weapon_drop_rare_chance if elite else bal.weapon_drop_rare_chance):
+		rarity = ItemData.Rarity.RARE
+	var w := roll_weapon(rarity)
+	return spawn(parent, w, local_pos) if w != null else null
 
 
 ## Random weapon or skill of that rarity, null if neither exists. kind: "weapon", "skill" or "" (random).

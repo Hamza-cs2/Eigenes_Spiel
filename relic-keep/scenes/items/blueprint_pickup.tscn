@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/items/drop_fall.gd" id="w11_df"]
+
 [ext_resource type="Script" path="res://scripts/items/blueprint_pickup.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/sprites/items/blueprint.png" id="2_t"]
 
@@ -29,3 +31,6 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 8
 horizontal_alignment = 1
+
+[node name="DropFall" type="Node" parent="."]
+script = ExtResource("w11_df")

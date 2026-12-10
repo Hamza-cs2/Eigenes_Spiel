@@ -752,3 +752,15 @@ Text: `data/text/l3_dialog.csv` (78 keys, en + de). Dialogs/barks: `data/text/di
 - Ending: `EndingScreen.dialog_id = "ending"` (lines by loop), `loop_bark_id = "ending_loop"` (loop label, keys contain `%d`).
 - Flags set: `l3_met_old_keeper`, `l3_ok_clear_told`, `l3_ok_hard_told`, `l3_met_blacksmith`, `l3_met_collector`, `l3_met_shopkeeper`, `l3_met_<boss>`.
 Test: `tools/tests/test_l3.gd`.
+
+## W11 – Weapon acquisition + falling drops
+- Shops: `shop_weapons_min..max` (balance) random slots always hold a weapon pedestal; other slots roll as before.
+- Price: `GameState.weapon_price(w)` = `weapon_price_base * w.power_score() * weapon_price_rarity_mult[rarity] * depth scaling`. `WeaponData.power_score()` (Rusty Sword ≈ 1) uses DPS, attack speed, reach, hitbox height, statuses, 2H; weapons without melee attacks use `price` as designer value. `EquipmentPickup.shop_price()/sell_price()` use it.
+- Drops: `Enemy.can_drop_weapon` (off for bosses) → `EquipmentPickup.maybe_drop_weapon()` (normal/elite chances + rarities in balance). Only unlocked weapons roll (`ItemDB.random_weapon`).
+- `DropFall` (scripts/items/drop_fall.gd) – child Node of a pickup; ray-cast gravity, bounce, one-way platforms only from above, pops out of walls, stays put if no floor below. Added to:
+```
+HealthOrb (Area2D)          EquipmentPickup / ItemPickup / BlueprintPickup (Area2D)
+├─ Sprite (bobs once landed) └─ … + DropFall (Node, foot_offset 0)
+├─ CollisionShape2D
+└─ DropFall (Node, foot_offset 4)
+```

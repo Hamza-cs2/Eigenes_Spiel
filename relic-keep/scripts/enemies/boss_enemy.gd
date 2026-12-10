@@ -57,6 +57,7 @@ var _atk_id := 0
 func _ready() -> void:
 	super()
 	heavy_staggers = false # bosses can't be stunlocked with heavy attacks
+	can_drop_weapon = false # W11: arenas drop boss loot
 	melee_hitbox.source = self
 	body_hitbox.source = self
 	slash.visible = false
