@@ -35,6 +35,12 @@ const ENEMY_SCENES := {
 const ITEM_PICKUP := preload("res://scenes/items/item_pickup.tscn")
 ## Enemies never spawn closer than this to each other.
 const MIN_ENEMY_SPACING := 32.0
+## spawn_enemy places the enemy this far from the marker (feet 1 px above the floor).
+const SPAWN_OFFSET := Vector2(0, -1)
+## Tried in order for the fallback flyer guarding a key (relative to the key's spawn point).
+const GUARD_FLYER_OFFSETS: Array[Vector2] = [
+	Vector2(0, -48), Vector2(-40, -48), Vector2(40, -48), Vector2(0, -80), Vector2(-72, -48), Vector2(72, -48),
+]
 
 ## Size of the room in tiles (including the 2-tile border). The blue box in the editor.
 @export var size_tiles := Vector2i(40, 20):
@@ -154,29 +160,37 @@ func _spawn_enemies() -> void:
 	if wanted > spawns.size():
 		spawns.append_array(_generated_ground_spawns(wanted - spawns.size(), spawns))
 	var count := mini(wanted, spawns.size())
-	var used: Array[Vector2] = []
-	for e in enemies_root.get_children():
-		if e is Node2D:
-			used.append((e as Node2D).position)
+	var spawned := 0
 	var elite_done := false
 	for sp in spawns:
-		if used.size() >= count:
+		if spawned >= count:
 			break
-		if used.any(func(p: Vector2) -> bool: return p.distance_to(sp.position) < MIN_ENEMY_SPACING):
+		if not is_spawn_free(sp.position):
 			continue
 		var kind := "flyer" if sp is EnemySpawn and sp.kind == EnemySpawn.Kind.AIR else pick_ground_kind()
 		var e := spawn_enemy(kind, sp.position)
 		if not elite_done and EliteModifier.roll(e, GameState.rng) != null: # B8: max 1 elite per room
 			elite_done = true
-		used.append(sp.position)
+		spawned += 1
 		_used_spawns.append(sp)
 	if guarded_key:
-		_spawn_guarded_key()
+		_spawn_guarded_key(spawns)
+
+
+## True if an enemy spawned at `local_pos` (marker position) keeps MIN_ENEMY_SPACING to every
+## enemy already in the room. Compares real enemy positions (spawn_enemy adds SPAWN_OFFSET).
+func is_spawn_free(local_pos: Vector2) -> bool:
+	var p := local_pos + SPAWN_OFFSET
+	for e in enemies_root.get_children():
+		if e is Node2D and (e as Node2D).position.distance_to(p) < MIN_ENEMY_SPACING:
+			return false
+	return true
 
 
 ## Puts a key on a free ground spawn point and 2 extra enemies next to it (nearest free spawn points).
-func _spawn_guarded_key() -> void:
-	var ground := get_markers("EnemySpawns").filter(func(m: Marker2D) -> bool:
+## `spawns` = all spawn points of the room (EnemySpawns markers + generated ones).
+func _spawn_guarded_key(spawns: Array) -> void:
+	var ground := spawns.filter(func(m: Marker2D) -> bool:
 		return not (m is EnemySpawn and m.kind == EnemySpawn.Kind.AIR))
 	var free := ground.filter(func(m: Marker2D) -> bool: return not m in _used_spawns)
 	if free.is_empty():
@@ -193,6 +207,8 @@ func _spawn_guarded_key() -> void:
 	for m in others:
 		if guards >= 2:
 			break
+		if not is_spawn_free(m.position):
+			continue
 		var e := spawn_enemy(pick_ground_kind(), m.position)
 		e.max_hp = roundi(e.max_hp * 1.5)
 		e.hp = e.max_hp
@@ -200,7 +216,12 @@ func _spawn_guarded_key() -> void:
 		_used_spawns.append(m)
 		guards += 1
 	if guards < 2:
-		spawn_enemy("flyer", spot.position + Vector2(0, -48))
+		# Fallback guard: a flyer above the key, first free spot in the air that keeps spacing.
+		for off in GUARD_FLYER_OFFSETS:
+			var p: Vector2 = spot.position + off
+			if is_spawn_free(p) and _is_air(p):
+				spawn_enemy("flyer", p)
+				break
 
 
 ## Set by the level from RegionData.enemy_weights (empty = default mix below).
@@ -236,9 +257,15 @@ func pick_ground_kind() -> String:
 func spawn_enemy(kind: String, local_pos: Vector2, relic: DefenseRelic = null) -> Enemy:
 	var enemy: Enemy = ENEMY_SCENES[kind].instantiate()
 	enemy.setup(GameState.enemy_hp_mult(), GameState.enemy_damage_mult(), relic)
-	enemy.position = local_pos + Vector2(0, -1)
+	enemy.position = local_pos + SPAWN_OFFSET
 	enemies_root.add_child(enemy)
 	return enemy
+
+
+## Room-local point is empty in this room's own tiles (for air spawns).
+func _is_air(local_pos: Vector2) -> bool:
+	var t := get_tiles()
+	return t.get_cell_source_id(t.local_to_map(t.to_local(to_global(local_pos)))) == -1
 
 
 func alive_enemies() -> int:
