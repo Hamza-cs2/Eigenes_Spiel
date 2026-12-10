@@ -506,6 +506,21 @@ Skill MP cost: `SkillData.get("mp_cost")`, hidden if null/0. Off-hand slot is gr
 - `scenes/items/blueprint_pickup.tscn` (`BlueprintPickup` Area2D, layer 32/mask 2: Icon, CollisionShape2D, Label; `assets/sprites/items/blueprint.png` 16x16). `BlueprintPickup.maybe_drop(parent,pos,chance)` for a random locked item without found blueprint: elites 5% (`elite_modifier.gd`), mini-bosses/bosses 35% (`boss_arena.gd`); Balance group "Blueprints". Pickup sets MetaState flag `blueprint_<id>` + HUD toast (HUD now in group "hud").
 - `scenes/hub/collector.tscn` (inherits Npc, script `Collector`; hub at CollectorSpot) -> `scenes/ui/collector_menu.tscn` (same layout as blacksmith menu; `CollectorMenu.try_unlock(id)` = spend_shards + unlock). Texts: `data/text/collector.csv`. Test: tools/tests/test_m5.gd.
 
+## W6 – Off-hand ranged (throwing knives, hand crossbow)
+```
+ThrowingKnives (Node2D, scenes/weapons/throwing_knives.tscn, scripts/weapons/throwing_knives.gd, extends OffHandLauncher)
+HandCrossbow (Node2D, scenes/weapons/hand_crossbow.tscn, scripts/weapons/hand_crossbow.gd, extends OffHandLauncher)
+└─ Pivot (Node2D, scale.x = facing) └─ Sprite (hand_crossbow.png, dimmed while reloading)
+ThrowingKnife / CrossbowBolt (Area2D + Projectile script, scenes/weapons/throwing_knife.tscn / crossbow_bolt.tscn, layer 4 PlayerAttack, mask 1)
+└─ Sprite, CollisionShape2D
+KnivesWidget (HBox, scenes/ui/hud_widgets/50_knives.tscn, scripts/ui/hud_widgets/knives_widget.gd)
+├─ Label "HUD_KNIVES", Pips (HBox, one knife_pip.png per max charge, built at runtime), Regen (ProgressBar 16x4)
+```
+`OffHandLauncher` (scripts/weapons/offhand_launcher.gd, extends OffHand) = shared base: `launch(player, dir)` spawns `projectile_scene` toward `facing` with damage = stat damage x`damage_mult`, `projectile_knockback`, `heavy`, `fire_sfx`. Data: `data/weapons/throwing_knives.tres` (common, 75) and `hand_crossbow.tres` (rare, 110), both lootable (shop/vault/drops via ItemDB auto-load).
+- Knives: tap `offhand` = throw (x0.5, 320 px/s, 0.15 s cooldown); 3 charges, one regenerates every 2.5 s (`charges_changed` signal, `regen_progress()`). Joins group `offhand_charges` – the widget polls that group (shown only while knives are equipped).
+- Crossbow: tap = heavy bolt (x1.5, 380 px/s, knockback 260, `heavy` = staggers), 1.6 s reload (`is_loaded()`), 0.12 s recoil (`is_busy`).
+- Sfx: `knife_throw`, `knife_regen`, `crossbow_shot`, `crossbow_reload`. Text: `data/text/w6.csv`. All numbers are @export on the scene roots. Test: tools/tests/test_w6.gd.
+
 ## W7 – Weapon + skill loot (incl. K4)
 ```
 EquipmentPickup (Area2D, scenes/items/equipment_pickup.tscn, scripts/items/equipment_pickup.gd; layer 6, mask 2)

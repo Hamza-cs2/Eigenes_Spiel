@@ -65,7 +65,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] W3 **Shield:** hold = front block (−70% dmg, slower), first 0.15 s = parry (negate, stun attacker 1.5 s, next hit crits, reflect projectiles).
 - [x] W4 **Parry dagger:** tap = 0.25 s parry window → riposte (×3 crit) + short i-frames; miss = quick stab.
 - [x] W5 **Projectiles + Bow (2H):** reusable `projectile.tscn`; hold-to-charge (3 levels, full charge pierces), aim with held direction. (bow not lootable until W7)
-- [ ] W6 **Off-hand ranged:** throwing knives (3 charges, regen), hand crossbow (slow, heavy bolt, knockback).
+- [x] W6 **Off-hand ranged:** throwing knives (3 charges, regen), hand crossbow (slow, heavy bolt, knockback).
 - [x] W7 **Weapon loot integration:** `WeaponPickup` (tap take / hold sell), shop pedestals roll weapons, vault + mini-boss drops, swap menu, inventory weapon section with stat compare. (+K4; full skill swap always replaces Q)
 - [x] W8 **1H pack:** Broadsword, Hand Axe (bleed), Rapier (fast, crit), Mace (stun chance).
 - [x] W9 **2H pack:** Greatsword (wide arc), War Hammer (heavy slam, stun), Spear (long reach, lunge).

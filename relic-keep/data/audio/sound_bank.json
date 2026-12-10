@@ -95,6 +95,30 @@
    "bus": "SFX",
    "volume_db": -8,
    "pitch_rand": 0.04
+  },
+  "knife_throw": {
+   "file": "res://assets/audio/sfx/knife_throw.wav",
+   "bus": "SFX",
+   "volume_db": -8,
+   "pitch_rand": 0.1
+  },
+  "crossbow_shot": {
+   "file": "res://assets/audio/sfx/crossbow_shot.wav",
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_rand": 0.05
+  },
+  "crossbow_reload": {
+   "file": "res://assets/audio/sfx/crossbow_reload.wav",
+   "bus": "SFX",
+   "volume_db": -10,
+   "pitch_rand": 0.03
+  },
+  "knife_regen": {
+   "file": "res://assets/audio/sfx/knife_regen.wav",
+   "bus": "SFX",
+   "volume_db": -14,
+   "pitch_rand": 0.02
   }
  },
  "music": {

@@ -106,3 +106,9 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 ## W8 weapon packs (`assets/sprites/weapons/`, 16x16 single frame, used as icon + sprite; made by a PIL script)
 - `broadsword.png`, `hand_axe.png`, `rapier.png`, `mace.png`, `greatsword.png`, `war_hammer.png`, `spear.png`, `ember_blade.png`, `venom_dagger.png`, `frost_spear.png`, `serrated_bow.png`
 - `hammer_shockwave.png` 32x16, single frame (ring, tweened by `scenes/weapons/hammer_shockwave.tscn`)
+
+## W6 off-hand ranged
+- `assets/sprites/weapons/throwing_knives.png` 16x16, `hand_crossbow.png` 16x16 – single frame, icon + sprite (crossbow shown x0.75 on the player)
+- `assets/sprites/weapons/throwing_knife.png` 8x8, `crossbow_bolt.png` 16x8 – single frame projectiles (rotated to flight direction)
+- `assets/sprites/ui/knife_pip.png` 8x8 – HUD charge pip (tinted grey when empty)
+- `assets/audio/sfx/knife_throw.wav`, `knife_regen.wav`, `crossbow_shot.wav`, `crossbow_reload.wav` (tools/gen_placeholder_sfx.py)
