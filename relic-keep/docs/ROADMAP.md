@@ -80,7 +80,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] B1 **Act route system:** `RouteData` (`data/run/route.tres`: per act normal pool, fixed first region, hard region, boss scene); level exits offer 2 unvisited regions; boss arenas get exit doors for the next act (normal + skull door); hub portal for Act 1 hard region (flag in MetaState). (acts 2/3 still use the arena's boss until B3–B6)
 - [x] B2 **Exit door scene:** shows region name + icon, skull + warning for hard regions, preview on the map. (partial, built in B1: door prompt shows region name, hard = skull + purple tint, exits listed on the map; region icon not shown on the door yet)
 - [x] B3 **Boss 2 – attacks:** scene + ice slam (slippery floor), icicle rain, charge via BossEnemy exports. (+ B4 phase 2; B4 drops/arena art open)
-- [ ] B4 **Boss 2 – phase 2 + arena + drops** (shards, blueprint, legendary).
+- [x] B4 **Boss 2 – phase 2 + arena + drops** (shards, blueprint, legendary).
 - [x] B5 **Final boss – phase 1:** scene, sword combo, fire pillars, dive.
 - [x] B6 **Final boss – phase 2/3:** burning floor sections, summons, desperation attack, death sequence.
 - [x] B7 **Ending + Loop polish:** ending screen (CSV text), "Continue to Loop N", loop counter in HUD, best loop + fastest clear in MetaState.

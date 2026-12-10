@@ -150,3 +150,5 @@ Every sfx id = `assets/audio/sfx/<id>.wav`, registered in `data/audio/sound_bank
 | UI | `ui_move` (focus), `ui_confirm` (press) – auto-hooked on every BaseButton/Slider by the Audio autoload; `ui_back` (MenuInput back), `ui_pause` (pause menu) |
 | Doors | `door` (exit door, hub portal), `door_seal`, `door_open` (boss/defense rooms), `gate_unlock` (locked gate), `relic_break` (defense relic) |
 | Older | `clock_tick`, `knife_throw`, `knife_regen`, `crossbow_shot`, `crossbow_reload`, `skill_*` |
+- `assets/sprites/hazards/ice_spike.png` 16x32, single frame, placeholder (B4)
+- `assets/sprites/hazards/frost_nova_ring.png` 64x64, single frame, placeholder ring (B4)

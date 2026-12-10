@@ -29,6 +29,9 @@ signal summon_requested(kind: String, global_pos: Vector2)
 @export var max_summons := 3
 ## Telegraphs never get shorter than this (phase 2 speeds wind-ups up). 0 = off.
 @export var min_windup := 0.0
+## B4: boss-specific drops read by BossArena (-1 = Balance default shards_* / blueprint_chance_boss).
+@export var drop_shards := -1
+@export var drop_blueprint_chance := -1.0
 @export_group("Presentation (B9)")
 ## Text keys for the intro name card (empty name_key -> boss_title).
 @export var name_key := ""
