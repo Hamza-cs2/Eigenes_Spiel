@@ -53,6 +53,7 @@ SOUNDS = {
     "ui_move": (synth(0.04, 700, 700, "square", 0, 0.25, 4), -10, 0.0),
     "ui_confirm": (seq(synth(0.06, 600, 600, "square", 0, 0.3, 3), synth(0.1, 900, 900, "square", 0, 0.3, 5)), -8, 0.0),
     "door": (synth(0.45, 90, 50, "saw", 0.5, 0.5, 3), -4, 0.05),
+    "clock_tick": (seq(synth(0.03, 2400, 2000, "square", 0.3, 0.35, 9), synth(0.05, 1200, 900, "sine", 0.2, 0.3, 8)), -8, 0.04),
 }
 
 def main():

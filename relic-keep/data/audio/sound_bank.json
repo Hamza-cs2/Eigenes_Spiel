@@ -89,6 +89,12 @@
    "bus": "SFX",
    "volume_db": -4,
    "pitch_rand": 0.05
+  },
+  "clock_tick": {
+   "file": "res://assets/audio/sfx/clock_tick.wav",
+   "bus": "SFX",
+   "volume_db": -8,
+   "pitch_rand": 0.04
   }
  },
  "music": {

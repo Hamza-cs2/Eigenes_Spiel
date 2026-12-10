@@ -136,3 +136,6 @@ static func get_default() -> Balance:
 @export_group("Ossuary")
 ## Share of one-way platform tiles in Ossuary normal rooms replaced by crumbling platforms.
 @export var crumble_ratio := 0.3
+@export_group("Clock Tower")
+## R5: share of one-way platform runs in Clock Tower normal rooms replaced by moving gear platforms.
+@export var gear_ratio := 0.25
