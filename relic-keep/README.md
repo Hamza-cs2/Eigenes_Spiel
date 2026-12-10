@@ -492,3 +492,14 @@ EquipmentPickup (Area2D, scenes/items/equipment_pickup.tscn, scripts/items/equip
 ├─ Glow, Icon (Sprite2D), CollisionShape2D, SellRing (Node2D), Prompt (Label: name, rarity, stats)
 ```
 `equipment` = WeaponData or SkillData. Tap E = take (swap; replaced gear drops as new pickups), hold E = sell. Weapons by type to main/off-hand (2H also drops the off-hand; off-hand refused while 2H). Skills: first empty slot, else slot 1 (Q) is replaced. Static helpers: `EquipmentPickup.spawn/equip/roll/stats_text`. Shop pedestals roll weapon/skill (`Balance` group "Loot": shop_weapon_chance 0.25, shop_skill_chance 0.2); vaults (vault_equipment_chance) and mini bosses (miniboss_equipment_chance) drop them too. Inventory panel lists main hand, off-hand, skills Q/R. Shields, bow, dagger now lootable. Test: tools/tests/test_w7.gd.
+
+## R9 – Sunken Catacombs (darkness)
+```
+Level
+├─ Twist (darkness_twist.gd = RegionData.twist_script)
+├─ CanvasModulate (very dark)
+├─ Player/PointLight2D (r~90, soft 128px texture, group "light_sources")
+└─ Room/Lantern* (scenes/level/lantern.tscn: Area2D + Sprite + InputPrompt "interact"; E adds PointLight2D r~140, group "light_sources")
+Lurker (scenes/enemies/lurker.tscn, lurker_enemy.gd extends MeleeEnemy): 34 HP, fast; Sprite alpha 0 unless inside any enabled "light_sources" light.
+```
+1-2 lanterns per room on floor spots (HazardPlacer cells). Lights are only created when lit, so <= ~12 active. `lurker` added to RoomTemplate.ENEMY_SCENES. Test: tools/tests/test_r9.gd.

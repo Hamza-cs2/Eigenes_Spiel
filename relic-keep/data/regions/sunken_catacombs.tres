@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
 
+[ext_resource type="Script" path="res://scripts/level/twists/darkness_twist.gd" id="2"]
+
 [resource]
 script = ExtResource("1")
 id = "sunken_catacombs"
@@ -13,7 +15,9 @@ enemy_weights = {
 "archer": 2,
 "brute": 2,
 "flyer": 1,
+"lurker": 3,
 "walker": 2
 }
 music_id = "sunken_catacombs"
 is_hard = true
+twist_script = ExtResource("2")

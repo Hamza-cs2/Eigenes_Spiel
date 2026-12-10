@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/lantern.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/level/lantern.png" id="2_t"]
+[ext_resource type="PackedScene" path="res://scenes/ui/input_prompt.tscn" id="3_ip"]
+
+[sub_resource type="RectangleShape2D" id="Shape"]
+size = Vector2(28, 32)
+
+[node name="Lantern" type="Area2D"]
+collision_layer = 32
+collision_mask = 2
+script = ExtResource("1_s")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+texture = ExtResource("2_t")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -16)
+shape = SubResource("Shape")
+
+[node name="InputPrompt" parent="." instance=ExtResource("3_ip")]
+offset_left = -30.0
+offset_top = -46.0
+offset_right = 30.0
+offset_bottom = -34.0
