@@ -11,6 +11,8 @@ signal keys_changed(keys: int)
 signal flask_changed(charges: int, max_charges: int)
 signal skills_changed
 signal shards_changed(run_shards: int)
+## MP (mana for skills). Interface fixed here; regen/costs implemented in task K6.
+signal mp_changed(mp: float, max_mp: float)
 
 const SAVE_PATH := "user://save.cfg"
 const DAMAGE_NUMBER := preload("res://scenes/ui/damage_number.tscn")
@@ -107,6 +109,26 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 # ---------------------------------------------------------------- run lifecycle
+
+## Current MP (see K6). Use set_mp()/spend_mp() so mp_changed fires.
+var mp := 50.0
+
+
+func get_max_mp() -> float:
+	return 50.0
+
+
+func set_mp(value: float) -> void:
+	mp = clampf(value, 0.0, get_max_mp())
+	mp_changed.emit(mp, get_max_mp())
+
+
+func spend_mp(amount: float) -> bool:
+	if mp < amount:
+		return false
+	set_mp(mp - amount)
+	return true
+
 
 func start_new_run(hard := false) -> void:
 	run_active = true

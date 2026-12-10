@@ -400,6 +400,7 @@ func _instantiate(plan: Array) -> void:
 	RenderingServer.set_default_clear_color(region.bg)
 	var rd: RegionData = region.data
 	Audio.music(rd.music_id if rd.music_id != "" else rd.id)
+	_apply_twist(rd)
 	var end_count := plan.filter(func(e: Dictionary) -> bool:
 		return e.meta.type == RoomTemplate.RoomType.END).size()
 	var exit_regions := _pick_exit_regions(end_count) if exit_options.is_empty() else []
@@ -591,3 +592,16 @@ func _add_route_door(room: RoomTemplate, id: String, x_offset: float) -> ExitDoo
 	door.entered.connect(func() -> void: route_exit_entered.emit(id))
 	exit_markers.append({"position": door.global_position, "region": rname})
 	return door
+
+
+## Hard regions: RegionData.twist_script (a Node script) is added as child "Twist" of the level.
+## The twist gets setup(level) called once after the level is built (call_deferred).
+func _apply_twist(rd: RegionData) -> void:
+	if rd.twist_script == null:
+		return
+	var twist := Node.new()
+	twist.set_script(rd.twist_script)
+	twist.name = "Twist"
+	add_child(twist)
+	if twist.has_method("setup"):
+		twist.call_deferred("setup", self)

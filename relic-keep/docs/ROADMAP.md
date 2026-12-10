@@ -11,6 +11,8 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - **Healing flask:** yes, upgradable at the Blacksmith (charges + heal %).
 - **Meta:** walkable **hub**. **Shards** (meta currency) drop from elites, mini-bosses, bosses (×2 in hard regions) and are spent at the Blacksmith (permanent upgrades) and Collector (blueprint unlocks). **On death you keep a percentage** of the run's Shards (base 50%); the keep % is itself a permanent Blacksmith upgrade.
 - **Combat:** main hand (1H melee, 2H melee, 2H bow) + off-hand (shield, parry dagger, throwing knives, hand crossbow); 2H blocks the off-hand. 2 skill slots. Statuses: burn, poison, bleed, freeze, stun.
+- **MP (2026-12-10):** skills cost MP (mana), MP regenerates over time; shown as a blue bar under HP.
+- **HUD (2026-12-10):** style like Blasphemous (user reference): top-left HP/MP bars + flask bottles + relics, top-right coins/shards/keys, bottom-right framed weapon + skill slots.
 - **Extras:** settings + keybinds, tutorial, region enemies/hazards/tiles, sound + music, dialog/lore/NPCs.
 - **Assets:** all art/sound/text is placeholder, swappable by replacing a file with the same name. **All textures: width and height are powers of 2.** Text in CSV, sounds by ID, tunables in data files.
 
@@ -104,7 +106,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] U1 **Settings menu:** bus volumes, fullscreen/windowed, vsync, screen shake %, damage numbers, language en/de; saved in MetaState; from main menu, pause, hub. (hub button pending M2)
 - [ ] U2 **Keybind remapping** (keyboard + gamepad, reset), saved.
 - [x] U3 **InputPrompt** label scene showing the current key/button, auto-switches keyboard/gamepad.
-- [ ] U4 **HUD v2:** weapon/off-hand/skill/flask slots, status icons, shards, act + loop; each widget its own scene.
+- [ ] U4 **HUD v2 (Blasphemous-style):** top-left portrait frame + red HP bar + blue MP bar + flask bottle icons (full/empty) + relic icons + status icons; top-right framed coins/shards/keys + act/loop; bottom-right framed main hand / off-hand / skill Q / skill R slots with key prompts + cooldown/MP-cost overlay; all frames = pow2 NinePatch placeholders.
 - [ ] U5 **Inventory v2:** tooltips with stat compare, weapon + skill sections.
 - [ ] U6 **Main menu v2 + credits + pause polish** (credits from `data/text/credits.txt`).
 - [ ] U7 **Tutorial:** 5 hand-built rooms (move/jump, dash, light/heavy, off-hand + skill + flask, pickups + shop), signs with InputPrompt, skippable, flag in MetaState.
