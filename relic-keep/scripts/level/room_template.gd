@@ -241,7 +241,13 @@ func _spawn_items() -> void:
 		# Locked treasure room: rare or legendary items + a pile of coins.
 		for sp in markers:
 			var rarity := ItemData.Rarity.LEGENDARY if rng.randf() < 0.25 else ItemData.Rarity.RARE
-			spawn_item(GameState.roll_item(rarity), sp.position)
+			var eq: Resource = null
+			if rng.randf() < Balance.get_default().vault_equipment_chance:
+				eq = EquipmentPickup.roll(rarity, rng)
+			if eq != null:
+				EquipmentPickup.spawn(self, eq, sp.position)
+			else:
+				spawn_item(GameState.roll_item(rarity), sp.position)
 		if not markers.is_empty():
 			LootPickup.spawn_coins(self, markers[0].position + Vector2(0, -12), rng.randi_range(30, 60) + 10 * level_index)
 		return

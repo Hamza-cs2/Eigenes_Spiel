@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/equipment_pickup.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/item.png" id="2_t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/slash.png" id="3_g"]
+
+[sub_resource type="RectangleShape2D" id="Shape"]
+size = Vector2(20, 24)
+
+[node name="EquipmentPickup" type="Area2D"]
+collision_layer = 32
+collision_mask = 2
+script = ExtResource("1_s")
+
+[node name="Glow" type="Sprite2D" parent="."]
+position = Vector2(0, -12)
+scale = Vector2(1.2, 1.6)
+texture = ExtResource("3_g")
+
+[node name="Icon" type="Sprite2D" parent="."]
+position = Vector2(0, -12)
+texture = ExtResource("2_t")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -12)
+shape = SubResource("Shape")
+
+[node name="SellRing" type="Node2D" parent="."]
+editor_description = "Hold-E-to-sell progress ring (drawn by equipment_pickup.gd)."
+z_index = 10
+position = Vector2(0, -12)
+
+[node name="Prompt" type="Label" parent="."]
+z_index = 10
+offset_left = -90.0
+offset_top = -96.0
+offset_right = 90.0
+offset_bottom = -30.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_constants/line_spacing = -2
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
