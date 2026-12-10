@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## Esc pauses and shows the inventory (InventoryPanel scene - the same one the I screen uses):
 ## weapons (coming later), relics (max 3), backpack (1 spare relic) and upgrades.
-## "Abandon Run" ends the run (counts as a death - permadeath).
+## "Abandon Run" asks for confirmation (U6 ConfirmBox, "No" focused) and then ends the run
+## (counts as a death - permadeath).
 
 signal abandon_requested
 
@@ -10,6 +11,7 @@ signal abandon_requested
 @onready var settings: SettingsMenu = %Settings
 @onready var abandon_button: Button = %AbandonButton
 @onready var inventory: InventoryPanel = %Inventory
+@onready var confirm_abandon: ConfirmBox = %ConfirmAbandon
 
 
 func _ready() -> void:
@@ -17,19 +19,20 @@ func _ready() -> void:
 	resume_button.pressed.connect(_toggle)
 	settings_button.pressed.connect(func() -> void: settings.show())
 	settings.closed.connect(settings_button.grab_focus)
-	abandon_button.pressed.connect(func() -> void:
-		get_tree().paused = false
-		visible = false
-		abandon_requested.emit())
+	abandon_button.pressed.connect(func() -> void: confirm_abandon.ask(tr("PAUSE_CONFIRM_ABANDON")))
+	confirm_abandon.confirmed.connect(_abandon)
+	confirm_abandon.cancelled.connect(abandon_button.grab_focus)
 	# U9: W/S cycles the column, D jumps into the inventory buttons, Q/Esc resumes.
 	MenuNav.link([resume_button, settings_button, abandon_button])
-	var nav := MenuInput.attach(self, self, _toggle, func() -> bool: return not settings.visible)
-	settings.visibility_changed.connect(func() -> void: nav.prompts.visible = not settings.visible)
+	var nav := MenuInput.attach(self, self, _toggle, _no_submenu)
+	var sync := func() -> void: nav.prompts.visible = _no_submenu()
+	settings.visibility_changed.connect(sync)
+	confirm_abandon.visibility_changed.connect(sync)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
-		if settings.visible:
+		if not _no_submenu():
 			return
 		if get_tree().paused and not visible:
 			return # another menu (upgrade choice) has the game paused
@@ -43,3 +46,13 @@ func _toggle() -> void:
 	if visible:
 		inventory.refresh()
 		resume_button.grab_focus()
+
+
+func _no_submenu() -> bool:
+	return not settings.visible and not confirm_abandon.visible
+
+
+func _abandon() -> void:
+	get_tree().paused = false
+	visible = false
+	abandon_requested.emit()

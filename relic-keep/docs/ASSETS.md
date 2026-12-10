@@ -114,3 +114,7 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/weapons/throwing_knife.png` 8x8, `crossbow_bolt.png` 16x8 – single frame projectiles (rotated to flight direction)
 - `assets/sprites/ui/knife_pip.png` 8x8 – HUD charge pip (tinted grey when empty)
 - `assets/audio/sfx/knife_throw.wav`, `knife_regen.wav`, `crossbow_shot.wav`, `crossbow_reload.wav` (tools/gen_placeholder_sfx.py)
+
+## U6 main menu v2 / credits (no image files)
+- `scenes/ui/menu_background.tscn`: generated `GradientTexture2D` 256x256 (radial glow + vignette) + CPUParticles2D embers (no texture, 1-2 px squares). Swap Base color / gradients / particles freely.
+- `data/text/credits.txt`: placeholder credits (`# Heading`, `## comment`, plain lines, empty = spacer).

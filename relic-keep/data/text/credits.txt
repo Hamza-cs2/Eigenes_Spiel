@@ -1,0 +1,29 @@
+## Lines starting with "# " are headings, "## " are comments (ignored), empty lines add space.
+## Placeholder credits - replace with the real team before release.
+# Relic Keep
+
+A school project roguelike
+
+# Team
+Game Design - (your name here)
+Programming - (your name here)
+Art - (your name here)
+Sound + Music - (your name here)
+
+# Tools
+Godot Engine 4.7
+Blender
+Aseprite / Krita
+Audacity
+
+# Thanks
+The Godot Engine contributors
+Everyone who playtested
+
+# Godot Engine
+This game uses Godot Engine, available under the MIT license.
+(c) 2014-present Godot Engine contributors.
+(c) 2007-2014 Juan Linietsky, Ariel Manzur.
+godotengine.org/license
+
+Thank you for playing!
