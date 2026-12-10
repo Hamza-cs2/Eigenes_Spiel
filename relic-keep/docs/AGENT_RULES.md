@@ -48,3 +48,7 @@ You are one of several agents working in parallel on Relic Keep (Godot **4.7.2**
 - HUD: don't edit hud.tscn/hud.gd. Put your HUD element in its own scene in `scenes/ui/hud_widgets/<nn>_<name>.tscn` (Control root, connects to GameState signals itself) – the HUD auto-loads all of them into `TopLeft/Widgets`.
 - Balance: tunables go into `scripts/data/balance.gd` + `data/balance.tres` (`Balance.get_default()`); append new fields at the END of the file in your own `@export_group`.
 - Never use `git stash` (the stash is shared between all worktrees/agents).
+- MP: use `GameState.mp`, `get_max_mp()`, `set_mp()`, `spend_mp(amount) -> bool`, signal `mp_changed(mp, max_mp)`.
+- Hard-region twists: put the twist logic in a Node script set as `RegionData.twist_script`; the level adds it as child "Twist" and calls `setup(level)` deferred. Don't edit level.gd for that.
+- New enemy scene: sprite feet must equal the body's bottom and the hurtbox must cover the visible sprite — `test_qa_geometry` checks every scene in scenes/enemies/. Don't copy another enemy's shapes without resizing them to your sprite.
+- Damage you deal to enemies from hazards/explosions: put the source node in group "hazards" (enemies don't aggro from it).

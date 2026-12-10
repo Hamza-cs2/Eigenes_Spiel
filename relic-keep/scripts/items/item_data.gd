@@ -27,3 +27,7 @@ func rarity_color() -> Color:
 
 func rarity_name() -> String:
 	return ["Common", "Rare", "Legendary"][rarity]
+
+## Blueprint/unlock system (M5): false = only rolls once MetaState.is_unlocked(id).
+@export var unlocked_by_default := true
+@export var unlock_cost := 0

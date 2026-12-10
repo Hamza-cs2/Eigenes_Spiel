@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/flask.tscn" id="98_flask"]
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
 [ext_resource type="Script" path="res://scripts/player/skill_caster.gd" id="99_sc"]
+[ext_resource type="Script" path="res://scripts/player/mana_regen.gd" id="98_mr"]
 [ext_resource type="Script" path="res://scripts/player/offhand_user.gd" id="98_oh"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/bow_handler.tscn" id="97_bow"]
 
@@ -209,3 +210,6 @@ script = ExtResource("99_sc")
 
 [node name="OffHandUser" type="Node" parent="."]
 script = ExtResource("98_oh")
+
+[node name="ManaRegen" type="Node" parent="."]
+script = ExtResource("98_mr")

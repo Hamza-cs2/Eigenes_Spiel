@@ -23,6 +23,7 @@ func _ready() -> void:
 	var stuck_total := 0
 	for l in levels:
 		GameState.depth = 1 + l * 2
+		GameState.force_elite = OS.get_cmdline_user_args().has("--elites")
 		main.start_run()
 		await _wait(1.5)
 		var lvl: Level = main.find_children("*", "Level", true, false)[0]
@@ -52,6 +53,13 @@ func _ready() -> void:
 					if lvl.is_ancestor_of(hit.get("collider")):
 						print("PARTICLES IN WALL %s at %s color=%s" % [lvl.get_path_to(pnode), pnode.global_position.round(), pnode.color])
 						break
+	GameState.force_elite = false
+	var auras := 0
+	for a in get_tree().root.find_children("EliteAura", "", true, false):
+		auras += 1
+		if a.get_parent() is Enemy and a.global_position.distance_to(a.get_parent().global_position) > 40:
+			print("AURA OFF ENEMY ", a.get_path())
+	print("elite auras checked: ", auras)
 	print("QA TOUR DONE stuck=%d shots in %s" % [stuck_total, out])
 	get_tree().quit()
 

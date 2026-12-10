@@ -9,3 +9,5 @@ description = "Heal 5% of the damage you deal."
 rarity = 1
 stats = {"lifesteal": 0.05}
 heal = 0
+unlocked_by_default = false
+unlock_cost = 70

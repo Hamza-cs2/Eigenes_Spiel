@@ -96,3 +96,26 @@ static func get_default() -> Balance:
 @export var shards_miniboss := 10
 @export var shards_boss := 25
 @export var hard_region_shard_mult := 2.0
+
+@export_group("MP")
+@export var max_mp := 50.0
+@export var mp_regen_per_sec := 4.0
+## MP gained per melee hit landed.
+@export var mp_on_hit := 1.0
+@export_group("Blueprints")
+@export var blueprint_chance_elite := 0.05
+@export var blueprint_chance_boss := 0.35
+@export_group("Loot")
+@export_range(0.0, 1.0) var shop_weapon_chance := 0.25
+@export_range(0.0, 1.0) var shop_skill_chance := 0.2
+## Chance per vault item slot to hold a weapon/skill instead of a relic.
+@export_range(0.0, 1.0) var vault_equipment_chance := 0.35
+## Chance that a mini boss additionally drops a weapon/skill.
+@export_range(0.0, 1.0) var miniboss_equipment_chance := 0.6
+@export_group("Collapse")
+@export var collapse_delay := 6.0
+@export var collapse_speed := 38.0
+@export var collapse_damage := 25
+@export var collapse_tick := 0.5
+@export_group("Curse")
+@export var curse_shard_mult := 3.0

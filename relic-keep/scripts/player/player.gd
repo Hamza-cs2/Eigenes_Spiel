@@ -566,12 +566,14 @@ func _cancel_heavy() -> void:
 
 func _on_heavy_hit_landed(_hurtbox: Hurtbox) -> void:
 	GameState.on_player_dealt_damage(heavy_hitbox.damage)
+	GameState.set_mp(GameState.mp + Balance.get_default().mp_on_hit)
 	shake(4.0 if not heavy_hitbox.is_crit else 6.0)
 	GameState.hitstop(0.07 if not heavy_hitbox.is_crit else 0.1)
 
 
 func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 	GameState.on_player_dealt_damage(hitbox.damage)
+	GameState.set_mp(GameState.mp + Balance.get_default().mp_on_hit)
 	shake(1.5 if not hitbox.is_crit else 3.0)
 	GameState.hitstop(0.03 if not hitbox.is_crit else 0.06)
 

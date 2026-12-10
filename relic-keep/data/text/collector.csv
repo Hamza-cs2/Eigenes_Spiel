@@ -1,0 +1,10 @@
+keys,en,de
+CO_NAME,Collector,Sammler
+CO_TITLE,Collector,Sammler
+CO_SHARDS,Shards: %d,Splitter: %d
+CO_BUY,Unlock (%d),Freischalten (%d)
+CO_NONE,No blueprints found yet.,Noch keine Bauplaene gefunden.
+CO_CLOSE,Close,Schliessen
+CO_BLUEPRINT,Blueprint,Bauplan
+CO_FOUND,Blueprint found: %s,Bauplan gefunden: %s
+CO_UNLOCKED,Unlocked: %s,Freigeschaltet: %s

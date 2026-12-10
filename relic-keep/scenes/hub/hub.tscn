@@ -8,6 +8,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/hub/blacksmith.tscn" id="6_bs"]
 
+[ext_resource type="PackedScene" path="res://scenes/hub/collector.tscn" id="7_co"]
+
 [node name="Hub" type="Node2D"]
 script = ExtResource("1_s")
 
@@ -40,3 +42,6 @@ position = Vector2(260, 192)
 
 [node name="Blacksmith" parent="." instance=ExtResource("6_bs")]
 position = Vector2(180, 192)
+
+[node name="Collector" parent="." instance=ExtResource("7_co")]
+position = Vector2(260, 192)

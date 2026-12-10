@@ -2,17 +2,54 @@
 
 [ext_resource type="Script" path="res://scripts/hazards/spike_trap.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/sprites/hazards/spike_trap.png" id="2_t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hazards/spike_slot.png" id="4_slot"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hitbox.tscn" id="3_hb"]
 
 [sub_resource type="RectangleShape2D" id="Shape"]
 size = Vector2(14, 8)
 
+[sub_resource type="Gradient" id="Ramp"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.85, 0.8, 0.72, 0.9, 0.7, 0.66, 0.6, 0)
+
 [node name="SpikeTrap" type="Node2D"]
 script = ExtResource("1_s")
 
+[node name="Slot" type="Sprite2D" parent="."]
+position = Vector2(0, 2)
+texture = ExtResource("4_slot")
+
 [node name="Sprite" type="Sprite2D" parent="."]
-position = Vector2(0, -4)
+centered = false
 texture = ExtResource("2_t")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 1)
+
+[node name="Dust" type="CPUParticles2D" parent="."]
+position = Vector2(0, -2)
+emitting = false
+amount = 3
+lifetime = 0.35
+one_shot = true
+explosiveness = 0.6
+emission_shape = 3
+emission_rect_extents = Vector2(6, 1)
+direction = Vector2(0, -1)
+spread = 60.0
+gravity = Vector2(0, -10)
+initial_velocity_min = 10.0
+initial_velocity_max = 25.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color_ramp = SubResource("Ramp")
+
+[node name="Glint" type="ColorRect" parent="."]
+visible = false
+offset_left = 3.0
+offset_top = -13.0
+offset_right = 5.0
+offset_bottom = -11.0
+color = Color(1, 1, 1, 1)
 
 [node name="PlayerHitbox" parent="." instance=ExtResource("3_hb")]
 collision_layer = 16

@@ -28,6 +28,9 @@ const ENEMY_SCENES := {
 	"brute": preload("res://scenes/enemies/brute.tscn"),
 	"ghoul": preload("res://scenes/enemies/ghoul.tscn"),
 	"sludge_spitter": preload("res://scenes/enemies/sludge_spitter.tscn"),
+	"lurker": preload("res://scenes/enemies/lurker.tscn"),
+	"sapper": preload("res://scenes/enemies/sapper.tscn"),
+	"penitent": preload("res://scenes/enemies/penitent.tscn"),
 }
 const ITEM_PICKUP := preload("res://scenes/items/item_pickup.tscn")
 ## Enemies never spawn closer than this to each other.
@@ -116,7 +119,8 @@ func populate(p_level: int, p_rng: RandomNumberGenerator) -> void:
 	rng = p_rng
 	_spawn_enemies()
 	if room_type == RoomType.NORMAL:
-		HazardPlacer.place(self, hazards, rng) # R1
+		var lvl_rooms: Array = get_parent().get("rooms") if get_parent() and get_parent().get("rooms") != null else []
+		HazardPlacer.place(self, hazards, rng, lvl_rooms) # R1
 	_spawn_items()
 	_populate_extra()
 
@@ -241,7 +245,13 @@ func _spawn_items() -> void:
 		# Locked treasure room: rare or legendary items + a pile of coins.
 		for sp in markers:
 			var rarity := ItemData.Rarity.LEGENDARY if rng.randf() < 0.25 else ItemData.Rarity.RARE
-			spawn_item(GameState.roll_item(rarity), sp.position)
+			var eq: Resource = null
+			if rng.randf() < Balance.get_default().vault_equipment_chance:
+				eq = EquipmentPickup.roll(rarity, rng)
+			if eq != null:
+				EquipmentPickup.spawn(self, eq, sp.position)
+			else:
+				spawn_item(GameState.roll_item(rarity), sp.position)
 		if not markers.is_empty():
 			LootPickup.spawn_coins(self, markers[0].position + Vector2(0, -12), rng.randi_range(30, 60) + 10 * level_index)
 		return

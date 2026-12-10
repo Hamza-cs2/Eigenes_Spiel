@@ -15,3 +15,5 @@ sprite = ExtResource("3_t")
 price = 90
 offhand_scene = ExtResource("2_s")
 description = "Tap: 0.25s parry. A parried hit is negated, stuns the attacker and triggers a x3 crit riposte. Whiffed parry ends in a quick stab."
+unlocked_by_default = false
+unlock_cost = 90

@@ -403,6 +403,8 @@ Input `offhand` = F / gamepad LT. `OffHand` virtuals: `on_press/on_release/on_ho
 ## R1 – Prison Depths
 **Ghoul** (`scenes/enemies/ghoul.tscn`, `GhoulEnemy extends MeleeEnemy`): same tree as Walker + `Chain` (Line2D). 40 HP / 8 dmg. Chain throw (`@export` chain_range 120, windup 0.6 green glow, cooldown 4): needs line of sight; on hit deals `chain_damage` and pulls the player `pull_distance` (60 px) toward it; otherwise melee. Kind `ghoul` in `RoomTemplate.ENEMY_SCENES`, weight in `prison_depths.tres`. Sprite `assets/sprites/enemies/ghoul.png` 16x32.
 **Spike trap** (`scenes/hazards/spike_trap.tscn`, `SpikeTrap`): Node2D (origin = feet) with `Sprite`, `PlayerHitbox` (layer 5, hurts player) and `EnemyHitbox` (layer 4, hurts enemies), 12 dmg. Cycle hidden 1.6 / warning 0.4 (flash) / up 0.6 (`state`, exports). Sprite `assets/sprites/hazards/spike_trap.png` 16x8.
+
+**R1b (spike trap readability)**: `SpikeTrap` (Node2D, origin = floor surface) = `Slot` (permanent 16x4 grate, always visible, y 0..4 = flush in floor; glows red + shakes in warning), `Sprite` (16x16 spikes, region-clipped at the floor line via `spike_h`, tween-rises on UP), `Dust` (CPUParticles2D, 3 puffs on warning), `Glint` (2x2 ColorRect flicker while up), hitboxes as before. Exports `rise_time`, `shake_px`. Placer already positions at tile top (no offset change). Preview: `tools/qa/spike_preview.tscn` -> /tmp/spike_*.png.
 **HazardPlacer** (`scripts/level/hazard_placer.gd`): `place(room, hazards, rng)` puts 0-2 of `RegionData.hazards` on floor cells (solid, 2 free above) at least 2 tiles from exits, enemy/item spawns, PlayerSpawn, LevelExit; called for NORMAL rooms in `populate()`; `Level` copies `RegionData.hazards` to `room.hazards`. Test: `tools/tests/test_r1.gd`.
 
 ## R2 – Toxic Sewers
@@ -455,3 +457,60 @@ Player
 Projectile (Area2D/Hitbox, scenes/combat/projectile.tscn, scripts/combat/projectile.gd)
 ```
 `projectile.tscn` (was arrow.tscn) is shared: default layer 16 (EnemyAttack, archer); BowHandler sets layer 8 (PlayerAttack). `max_hits` = Hurtboxes hit before it vanishes. Bow = `WeaponData.Type.RANGED` (counts as two-handed); `player.gd` skips melee while `bow.is_active()`. Hold `attack` to charge (0.25/0.5/0.8 s = x0.6/1.0/1.6, release before 0.25 s cancels), full charge pierces 2 enemies (max_hits 3 counts one stop); `heavy_attack` = 3-arrow spread. Aim = held direction (left/right/down/`jump`=up, 8 dirs), default facing. All tunables are @export on BowHandler. Test: tools/tests/test_w5.gd.
+
+## K6 – MP
+- `GameState.get_max_mp()` = `Balance.max_mp` (50) + stat `max_mp` + 10 x perm level `max_mp`. Refilled on new run and each `advance_level()`; kept on loop. Balance group "MP": `max_mp`, `mp_regen_per_sec` (4), `mp_on_hit` (1 per melee/heavy hit).
+- Player child `ManaRegen` (`scripts/player/mana_regen.gd`) regens each frame during a run (not paused), scaled by stat `mp_regen` (default 1.0).
+- `SkillData.mp_cost`; `SkillCaster.cast` needs cooldown ready AND `spend_mp(cost)`, else emits `GameState.mp_denied`.
+- HUD widget `scenes/ui/hud_widgets/40_mp.tscn` (HBox > Bar, Label; flashes red on `mp_denied`).
+- Content: upgrades `max_mp_0_15_0`, `mp_regen_0_0_25`; perm upgrade `max_mp` (3 levels, texts in `data/text/k6.csv`).
+
+## U4 – HUD v2 (Blasphemous-style)
+All elements are own scenes in `scenes/ui/hud/` (scripts `scripts/ui/hud/`); frames are NinePatchRects with pow2 placeholder textures (`assets/sprites/ui/`), repaint-safe.
+```
+HUD (CanvasLayer, hud.tscn)
+├─ TopLeft (VBox)
+│  ├─ Vitals (vitals.tscn: PortraitFrame>Portrait 32x32, HPFrame>HPBar>HPLabel, MPFrame>MPBar, FlaskRow)
+│  │   └─ FlaskRow (flask_row.tscn: Bottles[TextureRect 8x12 per max charge], Prompt=InputPrompt "flask")
+│  ├─ RelicRow (relic_row.tscn: relic_icon.tscn 12x12 = Fallback ColorRect + Icon; uses ItemData `icon` if present)
+│  └─ Widgets (HBox, auto-filled from scenes/ui/hud_widgets/, may be empty)
+├─ CurrencyPanel (top-right, currency_panel.tscn: Frame, Row[Coins, Shards, Keys = currency_entry.tscn], Info "Act X · Region")
+├─ SlotBar (bottom-right, slot_bar.tscn: MainHand, OffHand, Skill1, Skill2 = slot.tscn)
+│  └─ Slot: Frame(NinePatch 24x24)>Content[Fallback, Icon, Initial, Cooldown], Cross (two-hander), MpCost; Prompt=InputPrompt(action)
+└─ DefensePanel, BossPanel, Toast, Fade (unchanged)
+```
+Skill MP cost: `SkillData.get("mp_cost")`, hidden if null/0. Off-hand slot is greyed + crossed while a two-handed/ranged main hand is equipped. Old `hud_widgets/10_flask, 20_shards, 30_skills` removed. Test: tools/tests/test_u4.gd.
+
+## M5 – Collector (blueprints)
+- `ItemData`/`WeaponData`/`SkillData` got `unlocked_by_default` (true) + `unlock_cost`. Locked: relics blade_of_ages, wings_of_dawn, vampire_fang; weapons iron_shield, parry_dagger, hunting_bow; skill frost_nova (60-140 shards). `ItemDB` pools (`random_relic`/`random_weapon`/`random_skill`) use `ItemDB.is_available(item)` = default OR `MetaState.is_unlocked(id)`. Ids: `ItemDB.item_id()` (relic = file name).
+- `scenes/items/blueprint_pickup.tscn` (`BlueprintPickup` Area2D, layer 32/mask 2: Icon, CollisionShape2D, Label; `assets/sprites/items/blueprint.png` 16x16). `BlueprintPickup.maybe_drop(parent,pos,chance)` for a random locked item without found blueprint: elites 5% (`elite_modifier.gd`), mini-bosses/bosses 35% (`boss_arena.gd`); Balance group "Blueprints". Pickup sets MetaState flag `blueprint_<id>` + HUD toast (HUD now in group "hud").
+- `scenes/hub/collector.tscn` (inherits Npc, script `Collector`; hub at CollectorSpot) -> `scenes/ui/collector_menu.tscn` (same layout as blacksmith menu; `CollectorMenu.try_unlock(id)` = spend_shards + unlock). Texts: `data/text/collector.csv`. Test: tools/tests/test_m5.gd.
+
+## W7 – Weapon + skill loot (incl. K4)
+```
+EquipmentPickup (Area2D, scenes/items/equipment_pickup.tscn, scripts/items/equipment_pickup.gd; layer 6, mask 2)
+├─ Glow, Icon (Sprite2D), CollisionShape2D, SellRing (Node2D), Prompt (Label: name, rarity, stats)
+```
+`equipment` = WeaponData or SkillData. Tap E = take (swap; replaced gear drops as new pickups), hold E = sell. Weapons by type to main/off-hand (2H also drops the off-hand; off-hand refused while 2H). Skills: first empty slot, else slot 1 (Q) is replaced. Static helpers: `EquipmentPickup.spawn/equip/roll/stats_text`. Shop pedestals roll weapon/skill (`Balance` group "Loot": shop_weapon_chance 0.25, shop_skill_chance 0.2); vaults (vault_equipment_chance) and mini bosses (miniboss_equipment_chance) drop them too. Inventory panel lists main hand, off-hand, skills Q/R. Shields, bow, dagger now lootable. Test: tools/tests/test_w7.gd.
+
+## R9 – Sunken Catacombs (darkness)
+```
+Level
+├─ Twist (darkness_twist.gd = RegionData.twist_script)
+├─ CanvasModulate (very dark)
+├─ Player/PointLight2D (r~90, soft 128px texture, group "light_sources")
+└─ Room/Lantern* (scenes/level/lantern.tscn: Area2D + Sprite + InputPrompt "interact"; E adds PointLight2D r~140, group "light_sources")
+Lurker (scenes/enemies/lurker.tscn, lurker_enemy.gd extends MeleeEnemy): 34 HP, fast; Sprite alpha 0 unless inside any enabled "light_sources" light.
+```
+1-2 lanterns per room on floor spots (HazardPlacer cells). Lights are only created when lit, so <= ~12 active. `lurker` added to RoomTemplate.ENEMY_SCENES. Test: tools/tests/test_r9.gd.
+
+## R10 – Collapsing Mine
+- `CollapseTwist` (`scripts/level/twists/collapse_twist.gd`, Node, set as `collapsing_mine.tres` `twist_script`): `critical_path(rooms)` = BFS start -> nearest END over rooms whose connected exits share a door position; spawns the front.
+- `scenes/level/collapse_front.tscn` (`CollapseFront` Node2D: Wall Polygon2D, Embers CPUParticles2D, child `CollapseWarning`): starts after `delay` (Balance `collapse_delay` 6 s), moves along room centres at `collapse_speed` 38 px/s; each room it reaches gets `collapse_zone.tscn` (`CollapseZone` Node2D: Hitbox layer 5 re-armed every `collapse_tick` 0.5 s for `collapse_damage` 25, source in group `hazards`; `Rocks` + `Dust` CPUParticles2D). Falling rocks (`scenes/hazards/falling_rock.tscn`) drop near the player in rooms ahead of the front.
+- `scenes/ui/collapse_warning.tscn` (own CanvasLayer 90, red vignette shader + `player.shake` pulses within 200 px of the front).
+- Sapper (`scenes/enemies/sapper.tscn`, `SapperEnemy extends Enemy`, 28 HP): chases, `plant_bomb()` -> `scenes/hazards/sapper_bomb.tscn` (`SapperBomb`, PlayerHitbox layer 5 + EnemyHitbox layer 4, fuse 1.2 s, radius 40). Kind `sapper` in `RoomTemplate.ENEMY_SCENES`, weight 3 in the region. Balance group "Collapse". Test: `tools/tests/test_r10.gd`.
+
+## R11 – Cursed Cathedral (hard)
+- `data/regions/cursed_cathedral.tres` → `twist_script = scripts/level/twists/curse_twist.gd` (child "Twist" of the level, `setup(level)`): sets `GameState.force_elite`, `no_health_orbs`, `flask_disabled`; makes already-spawned enemies elite (random affix); adds `scenes/effects/curse_motes.tscn` (CPUParticles2D, follows camera).
+- Flags are cleared in `GameState.enter_region()` / `start_new_run()`. Shards x`Balance.curse_shard_mult` (3.0) in `GameState.add_shards` when `region_id == "cursed_cathedral"`.
+- `scenes/enemies/penitent.tscn` (`PenitentEnemy` extends Enemy): CharacterBody2D > Sprite, CollisionShape2D, Hurtbox, StatusComponent. 40 HP, slow walker; on death spawns `PenitentBlast` (Node2D, 0.6 s telegraph, r=48, 25 dmg to player + enemies). Placeholder sprite `assets/sprites/enemies/penitent.png` 16x32 (copy of ghoul).

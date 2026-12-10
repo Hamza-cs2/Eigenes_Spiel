@@ -28,3 +28,6 @@ PU_SHOP_REROLL_FX,1 free reroll,1 Gratis-Reroll
 PU_STARTING_RELIC,Heirloom,Erbstück
 PU_STARTING_RELIC_DESC,Start with a random common relic.,Starte mit einem zufälligen gewöhnlichen Relikt.
 PU_STARTING_RELIC_FX,Random common relic,Zufälliges gewöhnliches Relikt
+PU_MAX_MP,Mana,Mana
+PU_MAX_MP_DESC,Start every run with more MP.,Starte jeden Run mit mehr MP.
+PU_MAX_MP_FX,+10 max MP,+10 max. MP

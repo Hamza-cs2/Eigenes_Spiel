@@ -11,6 +11,10 @@ signal keys_changed(keys: int)
 signal flask_changed(charges: int, max_charges: int)
 signal skills_changed
 signal shards_changed(run_shards: int)
+## MP (mana for skills). Interface fixed here; regen/costs implemented in task K6.
+signal mp_changed(mp: float, max_mp: float)
+## Emitted when a skill could not be cast for lack of MP (HUD flashes).
+signal mp_denied
 
 const SAVE_PATH := "user://save.cfg"
 const DAMAGE_NUMBER := preload("res://scenes/ui/damage_number.tscn")
@@ -27,6 +31,8 @@ const BASE_STATS := {
 	"armor": 0.0, # fraction of damage blocked (max 0.6)
 	"heavy_damage": 1.0, # multiplier for the heavy attack (right mouse)
 	"skill_cooldown": 1.0, # multiplier, lower = faster skills
+	"max_mp": 0.0, # bonus on top of Balance.max_mp
+	"mp_regen": 1.0, # multiplier for MP regen
 }
 
 ## K1 skills: 2 slots (null = empty), remaining cooldown per slot in seconds. Kept on loop.
@@ -50,6 +56,8 @@ var hard_taken := false
 var region_hard := false
 ## B8: force every room's elite roll to succeed (hard regions).
 var force_elite := false
+## R11: Cursed Cathedral twist; no enemy health orbs. Reset by enter_region()/start_new_run().
+var no_health_orbs := false
 var run_start_msec := 0
 var levels_since_defense := 0
 var kills := 0
@@ -108,12 +116,34 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ---------------------------------------------------------------- run lifecycle
 
+## Current MP (see K6). Use set_mp()/spend_mp() so mp_changed fires.
+var mp := 50.0
+
+
+func get_max_mp() -> float:
+	return Balance.get_default().max_mp + get_stat("max_mp") + 10.0 * MetaState.get_perm_level("max_mp")
+
+
+func set_mp(value: float) -> void:
+	mp = clampf(value, 0.0, get_max_mp())
+	mp_changed.emit(mp, get_max_mp())
+
+
+func spend_mp(amount: float) -> bool:
+	if mp < amount:
+		return false
+	set_mp(mp - amount)
+	return true
+
+
 func start_new_run(hard := false) -> void:
 	run_active = true
 	region_id = ""
 	visited_regions.clear()
 	hard_taken = false
 	region_hard = false
+	force_elite = false
+	no_health_orbs = false
 	var route := RouteData.get_default()
 	next_region_id = route.hard_region(1) if hard else route.first_region(1)
 	depth = 0
@@ -134,6 +164,7 @@ func start_new_run(hard := false) -> void:
 	off_hand = null
 	upgrades.clear()
 	upgrade_count = 0
+	set_mp(get_max_mp())
 	coins = 0
 	keys = 0
 	coins_collected = 0
@@ -158,6 +189,7 @@ func advance_level() -> void:
 	act = ((depth - 1) / ACT_LENGTH) % ACTS + 1
 	act_level = (depth - 1) % ACT_LENGTH + 1
 	refill_flask()
+	set_mp(get_max_mp())
 
 
 	if act_level == 1:
@@ -169,6 +201,9 @@ func advance_level() -> void:
 
 ## Marks `id` as the current region (visited this act; hard region skips to the boss).
 func enter_region(id: String) -> void:
+	force_elite = false # R11: twist flags last one level
+	no_health_orbs = false
+	flask_disabled = false
 	region_id = id
 	if not visited_regions.has(id):
 		visited_regions.append(id)
@@ -209,7 +244,8 @@ func equip_weapon(w: WeaponData) -> WeaponData:
 ## M1: adds shards found this run (x hard region multiplier if `scaled`).
 func add_shards(amount: int, scaled := true) -> void:
 	if scaled and in_hard_region:
-		amount = roundi(amount * Balance.get_default().hard_region_shard_mult)
+		var b := Balance.get_default()
+		amount = roundi(amount * (b.curse_shard_mult if region_id == "cursed_cathedral" else b.hard_region_shard_mult))
 	run_shards += amount
 	shards_changed.emit(run_shards)
 
@@ -333,6 +369,8 @@ func get_stat(stat: String) -> float:
 			value = maxf(value, 0.3)
 		"skill_cooldown":
 			value = maxf(value, 0.2)
+		"mp_regen":
+			value = maxf(value, 0.0)
 		"armor":
 			value = clampf(value, 0.0, 0.6)
 		"crit_chance":

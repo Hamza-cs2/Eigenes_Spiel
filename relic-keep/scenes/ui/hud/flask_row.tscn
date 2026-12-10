@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud/flask_row.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/flask_full.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/flask_empty.png" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/ui/input_prompt.tscn" id="4"]
+
+[node name="FlaskRow" type="HBoxContainer"]
+theme_override_constants/separation = 3
+script = ExtResource("1")
+full_texture = ExtResource("2")
+empty_texture = ExtResource("3")
+
+[node name="Bottles" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Prompt" parent="." instance=ExtResource("4")]
+layout_mode = 2
+action = &"flask"
