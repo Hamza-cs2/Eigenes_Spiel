@@ -3,6 +3,8 @@ extends Node2D
 ## Camp between runs. Run portal starts a run (signal), hard portal needs MetaState flag.
 
 signal run_requested(hard: bool)
+## U7: the Tutorial portal was used.
+signal tutorial_requested
 
 const HARD_FLAG := &"hard_act1_unlocked"
 
@@ -10,6 +12,7 @@ const HARD_FLAG := &"hard_act1_unlocked"
 @onready var spawn: Marker2D = $PlayerSpawn
 @onready var run_portal: Portal = $RunPortal
 @onready var hard_portal: Portal = $HardPortal
+@onready var tutorial_portal: Portal = $TutorialPortal
 
 
 ## Background color of the hub (levels set their own from RegionData).
@@ -24,3 +27,4 @@ func _ready() -> void:
 	run_portal.activated.connect(func() -> void: run_requested.emit(false))
 	hard_portal.locked = not MetaState.get_flag(HARD_FLAG)
 	hard_portal.activated.connect(func() -> void: run_requested.emit(true))
+	tutorial_portal.activated.connect(func() -> void: tutorial_requested.emit())

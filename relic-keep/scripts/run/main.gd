@@ -5,6 +5,7 @@ const MAIN_MENU := preload("res://scenes/ui/main_menu.tscn")
 const RUN := preload("res://scenes/run/run.tscn")
 const HUB := preload("res://scenes/hub/hub.tscn")
 const GAME_OVER := preload("res://scenes/ui/game_over.tscn")
+const TUTORIAL := preload("res://scenes/tutorial/tutorial.tscn")
 
 var current: Node
 
@@ -16,13 +17,29 @@ func _ready() -> void:
 
 func show_menu() -> void:
 	var menu := MAIN_MENU.instantiate()
-	menu.start_pressed.connect(show_hub)
+	menu.start_pressed.connect(show_play)
+	menu.tutorial_pressed.connect(show_tutorial)
 	_swap(menu)
+
+
+## U7: main menu Play -> tutorial the very first time (flag unset), else the hub.
+func show_play() -> void:
+	if MetaState.get_flag(Tutorial.FLAG):
+		show_hub()
+	else:
+		show_tutorial()
+
+
+func show_tutorial() -> void:
+	var tut := TUTORIAL.instantiate()
+	tut.finished.connect(func(_completed: bool) -> void: show_hub.call_deferred())
+	_swap(tut)
 
 
 func show_hub() -> void:
 	var hub := HUB.instantiate()
 	hub.run_requested.connect(func(hard: bool) -> void: start_run(hard))
+	hub.tutorial_requested.connect(show_tutorial)
 	_swap(hub)
 
 

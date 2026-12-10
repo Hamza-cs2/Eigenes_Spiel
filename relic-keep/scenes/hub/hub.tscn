@@ -45,3 +45,8 @@ position = Vector2(180, 192)
 
 [node name="Collector" parent="." instance=ExtResource("7_co")]
 position = Vector2(260, 192)
+
+[node name="TutorialPortal" parent="." instance=ExtResource("4_po")]
+position = Vector2(48, 192)
+title_key = "HUB_PORTAL_TUTORIAL"
+tint = Color(0.6, 0.9, 0.5, 1)
