@@ -94,3 +94,7 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/enemies/frost_archer.png` 16x32, single frame, pale-blue placeholder (figure 10x18 at bottom) (R4)
 - `assets/sprites/hazards/ice_floor.png` 16x8, single frame, tiled x3 (texture_repeat) by ice_floor.tscn (R4)
 - `assets/sprites/hazards/ceiling_icicle.png` 8x16, single frame, placeholder (R4)
+- `assets/sprites/enemies/ember_knight.png` 16x32, single frame, placeholder (R6)
+- `assets/sprites/enemies/ember_shield.png` 4x16, single frame, front shield placeholder (R6)
+- `assets/sprites/hazards/fire_vent.png` 16x4, single frame, vent grate placeholder (R6)
+- `assets/sprites/hazards/fire_vent_column.png` 16x32, single frame, flame column placeholder (scaled to column_height) (R6)

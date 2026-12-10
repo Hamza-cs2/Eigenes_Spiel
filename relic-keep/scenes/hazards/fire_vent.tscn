@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hazards/fire_vent.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hazards/fire_vent.png" id="2_t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hazards/fire_vent_column.png" id="3_c"]
+[ext_resource type="PackedScene" path="res://scenes/combat/hitbox.tscn" id="4_hb"]
+[ext_resource type="Resource" path="res://data/statuses/burn.tres" id="5_b"]
+
+[sub_resource type="RectangleShape2D" id="Shape"]
+size = Vector2(12, 32)
+
+[sub_resource type="Gradient" id="SmokeRamp"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.45, 0.42, 0.4, 0.8, 0.3, 0.28, 0.27, 0)
+
+[sub_resource type="Gradient" id="FlameRamp"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.9, 0.4, 1, 1, 0.45, 0.1, 0.9, 0.4, 0.08, 0.05, 0)
+
+[node name="FireVent" type="Node2D"]
+script = ExtResource("1_s")
+status = ExtResource("5_b")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -2)
+texture = ExtResource("2_t")
+
+[node name="Column" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, -16)
+texture = ExtResource("3_c")
+
+[node name="Smoke" type="CPUParticles2D" parent="."]
+editor_description = "Warning smoke before the flame."
+position = Vector2(0, -3)
+emitting = false
+amount = 8
+lifetime = 0.6
+emission_shape = 3
+emission_rect_extents = Vector2(5, 1)
+direction = Vector2(0, -1)
+spread = 20.0
+gravity = Vector2(0, -15)
+initial_velocity_min = 10.0
+initial_velocity_max = 22.0
+scale_amount_min = 1.5
+scale_amount_max = 3.0
+color_ramp = SubResource("SmokeRamp")
+
+[node name="Flames" type="CPUParticles2D" parent="."]
+editor_description = "Flame column particles (reach ~column_height)."
+position = Vector2(0, -3)
+emitting = false
+amount = 20
+lifetime = 0.45
+emission_shape = 3
+emission_rect_extents = Vector2(5, 1)
+direction = Vector2(0, -1)
+spread = 6.0
+gravity = Vector2(0, -40)
+initial_velocity_min = 55.0
+initial_velocity_max = 70.0
+scale_amount_min = 1.5
+scale_amount_max = 3.0
+color_ramp = SubResource("FlameRamp")
+
+[node name="PlayerHitbox" parent="." instance=ExtResource("4_hb")]
+collision_layer = 16
+once_per_activation = true
+
+[node name="CollisionShape2D" parent="PlayerHitbox" index="0"]
+position = Vector2(0, -16)
+shape = SubResource("Shape")
+
+[node name="EnemyHitbox" parent="." instance=ExtResource("4_hb")]
+collision_layer = 8
+once_per_activation = true
+
+[node name="CollisionShape2D" parent="EnemyHitbox" index="0"]
+position = Vector2(0, -16)
+shape = SubResource("Shape")
+
+[editable path="PlayerHitbox"]
+[editable path="EnemyHitbox"]
