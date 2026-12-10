@@ -86,6 +86,7 @@ func _show_choices() -> void:
 		b.pressed.connect(_close.bind(str(c.get("id", ""))))
 		choice_box.add_child(b)
 	choice_box.visible = true
+	MenuNav.link(choice_box.get_children()) # U9: W/S cycles choices, E picks
 	(choice_box.get_child(0) as Button).grab_focus()
 
 
@@ -116,8 +117,10 @@ func _input(event: InputEvent) -> void:
 		_finish_typing()
 	elif choice_box.visible:
 		var f := get_viewport().gui_get_focus_owner()
-		if f is Button:
+		if f is Button and choice_box.is_ancestor_of(f):
 			(f as Button).pressed.emit()
+		else:
+			MenuNav.focus_first(choice_box) # U9: focus was lost (mouse) -> E refocuses first
 	else:
 		_next_line()
 
@@ -127,6 +130,7 @@ func _close(choice_id: String) -> void:
 	panel.visible = false
 	choice_box.visible = false
 	for c in choice_box.get_children():
+		choice_box.remove_child(c)
 		c.queue_free()
 	get_tree().paused = _was_paused
 	finished.emit(choice_id)

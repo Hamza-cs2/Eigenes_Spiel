@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/dialog_box.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/input_prompt.tscn" id="2_ip"]
 
 [node name="DialogBox" type="CanvasLayer"]
 layer = 60
@@ -48,5 +49,15 @@ layout_mode = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.5)
 theme_override_font_sizes/font_size = 8
-text = "..."
 horizontal_alignment = 2
+
+[node name="NextPrompt" parent="Panel/Margin/VBox/Hint" instance=ExtResource("2_ip")]
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+grow_horizontal = 0
+alignment = 2
+action = &"ui_accept"
+text_after = "NAV_NEXT"
