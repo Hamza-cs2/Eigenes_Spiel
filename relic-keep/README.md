@@ -732,3 +732,15 @@ New stats in `GameState.BASE_STATS` (all 0 = off; usable by relics, upgrades, we
 - `GameState.route_log` (cleared in `start_new_run`): one dict per level `{loop, act, level, region, hard, doors}`, appended by `enter_region()`; `set_route_doors(ids)` (called by Run after computing exit options) stores the offered doors. Texts: `data/text/map_route.csv`. Test: `tools/tests/test_u8.gd`.
 ## A1 – SFX hooks
 No new nodes. One-line `Audio.sfx("id", global_position)` hooks in player, flask, shield/parry dagger, Enemy, Hitbox/Projectile (enemy attacks), BossEnemy, boss/defense rooms, pickups, shop pedestal, gate, exit door, portal, MenuInput, pause menu. The Audio autoload connects `SceneTree.node_added` and gives every `BaseButton` (`pressed` -> `ui_confirm`, `focus_entered` -> `ui_move`) and `Slider` (focus) UI sounds automatically. New signal `Audio.sfx_played(id)` (tests/debug). Id list: `docs/ASSETS.md` (A1). Test: `tools/tests/test_a1.gd` (all ids load, all `Audio.sfx("literal")` ids exist, key events play).
+
+## W11 – Weapon acquisition + falling drops
+- Shops: `shop_weapons_min..max` (balance) random slots always hold a weapon pedestal; other slots roll as before.
+- Price: `GameState.weapon_price(w)` = `weapon_price_base * w.power_score() * weapon_price_rarity_mult[rarity] * depth scaling`. `WeaponData.power_score()` (Rusty Sword ≈ 1) uses DPS, attack speed, reach, hitbox height, statuses, 2H; weapons without melee attacks use `price` as designer value. `EquipmentPickup.shop_price()/sell_price()` use it.
+- Drops: `Enemy.can_drop_weapon` (off for bosses) → `EquipmentPickup.maybe_drop_weapon()` (normal/elite chances + rarities in balance). Only unlocked weapons roll (`ItemDB.random_weapon`).
+- `DropFall` (scripts/items/drop_fall.gd) – child Node of a pickup; ray-cast gravity, bounce, one-way platforms only from above, pops out of walls, stays put if no floor below. Added to:
+```
+HealthOrb (Area2D)          EquipmentPickup / ItemPickup / BlueprintPickup (Area2D)
+├─ Sprite (bobs once landed) └─ … + DropFall (Node, foot_offset 0)
+├─ CollisionShape2D
+└─ DropFall (Node, foot_offset 4)
+```

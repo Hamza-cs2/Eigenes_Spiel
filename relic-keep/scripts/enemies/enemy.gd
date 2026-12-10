@@ -48,6 +48,8 @@ const HEALTH_ORB := preload("res://scenes/items/health_orb.tscn")
 @export_group("Loot")
 ## Coins dropped on death (random between x and y).
 @export var coin_drop := Vector2i(2, 4)
+## W11: rare weapon drop on death (chance in balance.tres, higher for elites). Bosses turn this off.
+@export var can_drop_weapon := true
 @export_range(0.0, 1.0) var key_drop_chance: float = Balance.get_default().enemy_key_chance
 
 var hp := 0
@@ -265,6 +267,8 @@ func _die() -> void:
 		LootPickup.spawn_coins(get_parent(), position + Vector2(0, -12), coins)
 	if randf() < key_drop_chance:
 		LootPickup.spawn_key(get_parent(), position + Vector2(0, -12))
+	if can_drop_weapon: # W11
+		EquipmentPickup.maybe_drop_weapon(get_parent(), position + Vector2(0, -12), has_node("EliteModifier"))
 	died.emit(self)
 	Audio.sfx("enemy_death", global_position)
 	Effects.spawn(Effects.ENEMY_DEATH, global_position + Vector2(0, -10 if uses_gravity else 0))

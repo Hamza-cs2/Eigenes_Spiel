@@ -143,3 +143,46 @@ static func get_default() -> Balance:
 ## L2: chance per level that one uncollected lore note is placed (normal / hard regions).
 @export var lore_note_chance := 0.35
 @export var lore_note_chance_hard := 0.75
+@export_group("Weapon acquisition (W11)")
+## Every shop has this many guaranteed weapon pedestals (random in range, capped by slot count).
+@export var shop_weapons_min := 1
+@export var shop_weapons_max := 2
+## Weapon price = weapon_price_base * power * weapon_price_rarity_mult[rarity] * depth scaling (price_per_level).
+## power = 1.0 for the Rusty Sword; see GameState.weapon_price().
+@export var weapon_price_base := 60.0
+@export var weapon_price_rarity_mult: Array[float] = [1.0, 2.0, 4.0]
+## DPS (damage_mult per second at attack speed 1) that counts as power 1.0. Light combo weighs light_share, heavy the rest.
+@export var weapon_ref_dps := 4.0
+@export_range(0.0, 1.0) var weapon_light_share := 0.75
+## Reach (hitbox front edge, px) and hitbox height that count as 1.0, and how strongly they change power.
+@export var weapon_ref_reach := 30.0
+@export var weapon_reach_weight := 0.5
+@export var weapon_ref_height := 20.0
+@export var weapon_height_weight := 0.25
+## Extra power per attack-speed point above 1 (DPS already includes speed; this is the "feel" bonus).
+@export var weapon_speed_weight := 0.2
+## Added power per status effect (weapon-wide; attack statuses count by status_chance and share of attacks).
+@export var weapon_status_value := 0.25
+## Two-handed / ranged weapons block the off-hand.
+@export var weapon_two_handed_mult := 0.85
+## Weapons without melee attacks (off-hands, bows): power = their `price` / (this * rarity mult) (designer value).
+@export var weapon_fallback_ref_price := 60.0
+@export var weapon_power_min := 0.4
+@export var weapon_power_max := 3.0
+## Enemy weapon drops (bosses/mini bosses excluded; they have their own drops).
+@export_range(0.0, 1.0) var enemy_weapon_drop_chance := 0.01
+@export_range(0.0, 1.0) var elite_weapon_drop_chance := 0.12
+## Rarity of dropped weapons: chance for rare / legendary (elites roll with elite_* values).
+@export_range(0.0, 1.0) var weapon_drop_rare_chance := 0.2
+@export_range(0.0, 1.0) var weapon_drop_legendary_chance := 0.03
+@export_range(0.0, 1.0) var elite_weapon_drop_rare_chance := 0.5
+@export_range(0.0, 1.0) var elite_weapon_drop_legendary_chance := 0.15
+@export_group("Drop physics (W11)")
+## Health orbs, dropped weapons/relics/blueprints fall onto the floor (DropFall component).
+@export var drop_gravity := 900.0
+@export var drop_max_fall_speed := 420.0
+## Share of the landing speed kept as upward bounce; below drop_min_bounce_speed it settles.
+@export var drop_bounce := 0.35
+@export var drop_min_bounce_speed := 60.0
+## Drops spawned with no floor below within this distance stay where they are.
+@export var drop_max_fall_distance := 600.0

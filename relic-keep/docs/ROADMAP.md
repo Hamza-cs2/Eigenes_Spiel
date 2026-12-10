@@ -67,6 +67,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] W8 **1H pack:** Broadsword, Hand Axe (bleed), Rapier (fast, crit), Mace (stun chance).
 - [x] W9 **2H pack:** Greatsword (wide arc), War Hammer (heavy slam, stun), Spear (long reach, lunge).
 - [x] W10 **Status pack:** Ember Blade (burn), Venom Dagger off-hand (poison), Frost Spear (freeze), Serrated Bow (bleed).
+- [x] W11 **Weapon acquisition + falling drops:** every shop has 1–2 guaranteed weapon pedestals; weapon price = power score (DPS, speed, reach, statuses, 2H) × rarity × depth (`GameState.weapon_price`, balance group "Weapon acquisition"); rare enemy weapon drops (more for elites, blueprint-gated); health orbs, weapon/relic/blueprint pickups fall to the floor (`DropFall`), orbs bob on the ground.
 
 ## Wave 4 – Skills + flask (K1 first, then rest)
 - [x] K1 **Skill framework:** `SkillData` + skill base scene, 2 slots (`skill_1`, `skill_2`), cooldowns (stat `skill_cooldown`), HUD skill widget with cooldown overlay.

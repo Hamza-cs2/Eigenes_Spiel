@@ -583,6 +583,14 @@ func price_for(rarity: ItemData.Rarity) -> int:
 	return roundi(base * (1.0 + Balance.get_default().price_per_level * maxi(depth - 1, 0)) / 5.0) * 5
 
 
+## W11: shop price of a weapon = base * power score * rarity multiplier * depth scaling (all in balance.tres).
+func weapon_price(w: WeaponData) -> int:
+	var bal := Balance.get_default()
+	var rarity_mult: float = bal.weapon_price_rarity_mult[clampi(w.rarity, 0, bal.weapon_price_rarity_mult.size() - 1)]
+	var depth_mult := 1.0 + bal.price_per_level * maxi(depth - 1, 0)
+	return maxi(5, roundi(bal.weapon_price_base * w.power_score(bal) * rarity_mult * depth_mult / 5.0) * 5)
+
+
 func vault_coin_cost() -> int:
 	return Balance.get_default().vault_cost_base + Balance.get_default().vault_cost_per_level * maxi(depth - 1, 0)
 
