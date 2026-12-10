@@ -108,3 +108,9 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `hammer_shockwave.png` 32x16, single frame (ring, tweened by `scenes/weapons/hammer_shockwave.tscn`)
 ## U7 tutorial (`assets/sprites/tutorial/`, single frame)
 - `sign.png` 16x16 (wooden sign post), `training_dummy.png` 16x32 (dummy, feet at the bottom)
+
+## W6 off-hand ranged
+- `assets/sprites/weapons/throwing_knives.png` 16x16, `hand_crossbow.png` 16x16 – single frame, icon + sprite (crossbow shown x0.75 on the player)
+- `assets/sprites/weapons/throwing_knife.png` 8x8, `crossbow_bolt.png` 16x8 – single frame projectiles (rotated to flight direction)
+- `assets/sprites/ui/knife_pip.png` 8x8 – HUD charge pip (tinted grey when empty)
+- `assets/audio/sfx/knife_throw.wav`, `knife_regen.wav`, `crossbow_shot.wav`, `crossbow_reload.wav` (tools/gen_placeholder_sfx.py)

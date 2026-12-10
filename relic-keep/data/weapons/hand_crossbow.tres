@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/hand_crossbow.png" id="2_t"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/hand_crossbow.tscn" id="3_s"]
+
+[resource]
+script = ExtResource("1_w")
+id = "hand_crossbow"
+weapon_name = "Hand Crossbow"
+type = 2
+rarity = 1
+lootable = true
+icon = ExtResource("2_t")
+sprite = ExtResource("2_t")
+offhand_scene = ExtResource("3_s")
+statuses = Array[String]([])
+price = 110
+attack_speed_mult = 1.0
+description = "Off-hand. Tap to fire a heavy bolt (x1.5 damage, big knockback, staggers). 1.6 s reload."
