@@ -609,10 +609,17 @@ func _roll_crit(bonus := 0.0) -> bool:
 func _on_hurt(info: DamageInfo) -> void:
 	if dead:
 		return
+	var incoming := info.amount
 	if has_node("OffHandUser"):
 		info = $OffHandUser.modify_incoming_damage(info)
 	if info.amount <= 0:
+		if incoming > 0:
+			GameState.heal_player(roundi(GameState.get_stat("parry_heal")))  # K5
 		return  # parried
+	for b in get_tree().get_nodes_in_group("player_barrier"):  # K3 Relic Barrier
+		info.amount = b.absorb(info.amount)
+	if info.amount <= 0:
+		return
 	if status:
 		status.apply_all(info.statuses)
 	var armor := GameState.get_stat("armor")

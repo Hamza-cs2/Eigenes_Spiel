@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/upgrade_data.gd" id="1_up"]
+
+[resource]
+script = ExtResource("1_up")
+id = "flask_heal_1_0_2"
+upgrade_name = "Flask heals +20% max HP"
+description = "Flask heals +20% max HP"
+rarity = 1
+stat = "flask_heal"
+amount = 0.2
+weight = 3.0

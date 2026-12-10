@@ -58,6 +58,11 @@ SOUNDS = {
     "crossbow_shot": (seq(synth(0.04, 300, 200, "square", 0.6, 0.5, 6), synth(0.2, 900, 250, "saw", 0.4, 0.4, 6)), -4, 0.05),
     "crossbow_reload": (seq(synth(0.05, 1500, 1500, "square", 0.3, 0.3, 8), synth(0.05, 1100, 1100, "square", 0.3, 0.3, 8)), -10, 0.03),
     "knife_regen": (synth(0.08, 1600, 2000, "sine", 0.0, 0.25, 6), -14, 0.02),
+    # K3 skill pack B
+    "skill_turret_shot": (synth(0.12, 900, 300, "square", 0.3, 0.4, 8), -10, 0.05),
+    "skill_barrier": (synth(0.35, 300, 700, "sine", 0.0, 0.5, 3), -6, 0.05),
+    "skill_barrier_break": (synth(0.3, 800, 150, "saw", 0.4, 0.45, 6), -6, 0.05),
+    "skill_shadow_step": (synth(0.2, 200, 1200, "sine", 0.5, 0.4, 5), -6, 0.05),
 }
 
 def main():

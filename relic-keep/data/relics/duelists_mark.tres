@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_name = "Duelist's Mark"
+description = "A successful parry heals 10 HP."
+rarity = 1
+stats = {"parry_heal": 10.0}
+heal = 0

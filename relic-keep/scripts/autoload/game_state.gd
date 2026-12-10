@@ -33,6 +33,12 @@ const BASE_STATS := {
 	"skill_cooldown": 1.0, # multiplier, lower = faster skills
 	"max_mp": 0.0, # bonus on top of Balance.max_mp
 	"mp_regen": 1.0, # multiplier for MP regen
+	# K5 synergy stats (all 0 = off)
+	"status_damage": 0.0, # +fraction damage of status ticks (burn, poison, bleed) on enemies
+	"block_power": 0.0, # fraction less damage on shield-blocked hits (max 0.9)
+	"dmg_vs_burning": 0.0, # +fraction damage vs burning enemies
+	"parry_heal": 0.0, # HP healed on a successful parry
+	"flask_heal": 0.0, # + fraction of max HP per flask (see flask_heal_pct)
 }
 
 ## K1 skills: 2 slots (null = empty), remaining cooldown per slot in seconds. Kept on loop.
@@ -391,6 +397,8 @@ func get_stat(stat: String) -> float:
 			value = maxf(value, 0.0)
 		"armor":
 			value = clampf(value, 0.0, 0.6)
+		"block_power":
+			value = clampf(value, 0.0, 0.9)
 		"crit_chance":
 			value = clampf(value, 0.0, 1.0)
 	return value
@@ -492,7 +500,7 @@ func roll_upgrade_options(count: int) -> Array[UpgradeData]:
 
 ## Readable text for an upgrade total, e.g. "Crit Chance +11%" or "Damage +7".
 static func format_stat(stat: String, value: float) -> String:
-	var percent := stat in ["attack_speed", "move_speed", "dash_cooldown", "skill_cooldown", "lifesteal", "crit_chance", "armor", "heavy_damage"]
+	var percent := stat in ["attack_speed", "move_speed", "dash_cooldown", "skill_cooldown", "lifesteal", "crit_chance", "armor", "heavy_damage", "status_damage", "block_power", "dmg_vs_burning", "flask_heal"]
 	var num := "%d%%" % roundi(value * 100.0) if percent else str(snappedf(value, 0.01))
 	return "%s %s%s" % [stat.capitalize(), "+" if value >= 0.0 else "", num]
 

@@ -702,3 +702,20 @@ PauseMenu (CanvasLayer) > Dim, Frame (Panel), Box > Title, TitleLine, Resume/Set
 - every PNG under `assets/` is pow2; every room template (not `_*`) is a `RoomTemplate` with tiles, exits inside the room and the markers its type needs (START PlayerSpawn, END LevelExit, DEFENSE RelicSpawn, SHOP ShopSlots+Merchant, boss BossSpawn(+LevelExit)).
 - regions: unique ids, enemy kinds exist in `RoomTemplate.ENEMY_SCENES`; route: 3 acts, known regions, hard/normal flags match, boss scenes exist, every region reachable.
 - Allowlist (`ICON_FIELD_MISSING`): relics, upgrades, statuses have no icon field yet (G3).
+## K3 – Skill pack B
+All numbers are `@export` on the scene roots (`scripts/skills/*_skill.gd`); data in `data/skills/*.tres`; sfx `skill_turret_shot`, `skill_barrier`, `skill_barrier_break`, `skill_shadow_step`; text keys `data/text/skills_k3.csv`.
+CrossbowTurret (Node2D, crossbow_turret_skill.gd)   RARE, cd 16, 25 MP
+├─ Sprite2D (crossbow_turret.png, feet at 0)
+└─ Muzzle (Marker2D, 0,-11)
+RelicBarrier (Node2D, relic_barrier_skill.gd)       COMMON, cd 14, 15 MP
+└─ Bubble (Sprite2D, pulse_ring.png x0.5)
+ShadowStep (Node2D, shadow_step_skill.gd)           COMMON, cd 6, 10 MP
+- **Crossbow Turret:** placed at the feet, `lifetime` 8 s; every `fire_interval` 0.8 s shoots a `projectile.tscn` bolt (layer PlayerAttack, `bolt_damage` 6, texture `crossbow_bolt.png`) at the nearest living enemy in `shot_range` 160 with line of sight (World only).
+- **Relic Barrier:** follows the player, joins group `player_barrier`; `Player._on_hurt` calls `absorb(amount) -> int` on every barrier (hook after the parry check). Absorbs `absorb_amount` 30, breaks when used up or after `max_duration` 12 s. A new cast replaces the old barrier.
+- **Shadow Step:** teleports `distance` 72 px in facing direction (World ray, stops `wall_margin` before walls), short i-frames, sets `Player.next_hit_crit`.
+- Effects: `scenes/effects/shadow_step_puff.tscn`, `relic_barrier_break.tscn`. Test: `tools/tests/test_k3.gd`.
+## K5 – Synergy content
+New stats in `GameState.BASE_STATS` (all 0 = off; usable by relics, upgrades, weapons): `status_damage` (StatusComponent tick on enemies x(1+v)), `block_power` (shield-blocked hits x(1-v), max 0.9), `dmg_vs_burning` (Enemy._on_hurt, player-sourced hits on burning enemies x(1+v)), `parry_heal` (HP healed in Player._on_hurt when the off-hand negated a hit), `flask_heal` (already read by `flask_heal_pct()`). `skill_cooldown` existed.
+- Relics (`data/relics/`): Plague Censer (+30% status dmg), Tower Buckle (blocks -40%), Sage Beads (skills -15% cd), Alchemist's Vial (flask +15%), Cinder Idol (RARE, +20% vs burning), Duelist's Mark (RARE, parry heals 10), Archmage Sigil (LEGENDARY, -30% skill cd, +50% status dmg, -15 max HP).
+- Upgrades (`data/upgrades/`): status_damage 15%/35%, block_power 15%, skill_cooldown -8%/-18%, dmg_vs_burning 20%, parry_heal 5, flask_heal 10%/20%.
+- Test: `tools/tests/test_k5.gd`.

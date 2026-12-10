@@ -106,7 +106,10 @@ func _is_moving() -> bool:
 
 func _tick(d: StatusData, stacks: int) -> void:
 	if _owner_node.has_method("apply_status_damage"):
-		_owner_node.apply_status_damage(d.damage_per_tick * stacks, d.tint)
+		var dmg := d.damage_per_tick * stacks
+		if _owner_node is Enemy:  # K5: player's status damage bonus
+			dmg = roundi(dmg * (1.0 + GameState.get_stat("status_damage")))
+		_owner_node.apply_status_damage(dmg, d.tint)
 
 
 func _end(id: StringName) -> void:

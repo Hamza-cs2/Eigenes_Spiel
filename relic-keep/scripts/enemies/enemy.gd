@@ -197,6 +197,8 @@ func _on_hurt(info: DamageInfo) -> void:
 	# Hazards and other enemies (explosions, friendly fire) hurt enemies but must not make them hunt the player.
 	if not _from_world_or_enemy(info):
 		aggroed = true
+		if status and status.has_status(&"burn"):  # K5 "+dmg vs burning"
+			info.amount = roundi(info.amount * (1.0 + GameState.get_stat("dmg_vs_burning")))
 	hp -= info.amount
 	if status:
 		status.apply_all(info.statuses)

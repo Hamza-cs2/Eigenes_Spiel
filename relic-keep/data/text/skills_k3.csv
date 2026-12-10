@@ -1,0 +1,7 @@
+keys,en,de
+SKILL_CROSSBOW_TURRET,Crossbow Turret,Armbrust-Geschütz
+SKILL_CROSSBOW_TURRET_DESC,Deploy a turret for 8 s that shoots the nearest enemy.,"Stellt 8 s lang ein Geschütz auf, das auf den nächsten Gegner schießt."
+SKILL_RELIC_BARRIER,Relic Barrier,Reliktbarriere
+SKILL_RELIC_BARRIER_DESC,A barrier that absorbs the next 30 damage.,"Eine Barriere, die die nächsten 30 Schaden absorbiert."
+SKILL_SHADOW_STEP,Shadow Step,Schattenschritt
+SKILL_SHADOW_STEP_DESC,Teleport a short distance forward. Your next hit crits.,Teleportiert dich ein Stück nach vorne. Dein nächster Treffer ist kritisch.
