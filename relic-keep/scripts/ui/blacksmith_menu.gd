@@ -10,17 +10,24 @@ signal closed
 
 var buttons: Dictionary = {} # id -> Button
 var _was_paused := false
+var _focus_row := -1
 
 
 func _ready() -> void:
 	_was_paused = get_tree().paused
 	get_tree().paused = true
 	close_button.pressed.connect(close)
+	MenuInput.attach(self, $Root, close) # U9: Q / Esc / B closes
+	($Root/Box/Scroll as ScrollContainer).follow_focus = true
 	refresh()
-	close_button.grab_focus()
+	MenuNav.focus_first($Root) # first affordable row, else Close
 
 
 func refresh() -> void:
+	_focus_row = -1
+	var f := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	if f is Button:
+		_focus_row = buttons.values().find(f)
 	shards_label.text = tr("BS_SHARDS") % MetaState.shards
 	for c in list.get_children():
 		c.queue_free()
@@ -48,17 +55,21 @@ func refresh() -> void:
 		row.add_child(b)
 		list.add_child(row)
 		buttons[u.id] = b
+	_link()
+
+
+## U9: W/S cycles rows + Close (wrapping); keeps focus on the same row after a rebuild.
+func _link() -> void:
+	var list_buttons: Array = buttons.values()
+	list_buttons.append(close_button)
+	MenuNav.link(list_buttons)
+	if _focus_row >= 0:
+		(list_buttons[mini(_focus_row, list_buttons.size() - 1)] as Control).grab_focus()
 
 
 func _buy(u: PermUpgradeData) -> void:
 	if u.buy():
 		refresh()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()
-		close()
 
 
 func close() -> void:

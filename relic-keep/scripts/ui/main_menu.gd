@@ -16,4 +16,7 @@ func _ready() -> void:
 	settings.closed.connect(settings_button.grab_focus)
 	quit_button.pressed.connect(get_tree().quit)
 	best_label.text = tr("MENU_BEST") % [GameState.best_depth, GameState.runs_played]
+	MenuNav.link([start_button, settings_button, quit_button])
+	var nav := MenuInput.attach(self, $Box, Callable(), func() -> bool: return not settings.visible)
+	settings.visibility_changed.connect(func() -> void: nav.prompts.visible = not settings.visible)
 	start_button.grab_focus()

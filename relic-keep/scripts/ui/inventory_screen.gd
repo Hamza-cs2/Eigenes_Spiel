@@ -11,6 +11,7 @@ func _ready() -> void:
 	add_to_group("inventory_screen")
 	visible = false
 	panel.swap_finished.connect(func(_replaced: bool) -> void: close())
+	MenuInput.attach(self, self, close) # U9: Q / Esc / B closes (swap mode = cancel)
 
 
 func _unhandled_input(event: InputEvent) -> void:

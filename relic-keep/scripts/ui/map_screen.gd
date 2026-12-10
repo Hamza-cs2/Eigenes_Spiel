@@ -17,6 +17,7 @@ var _time := 0.0
 func _ready() -> void:
 	visible = false
 	view.draw.connect(_draw_map)
+	MenuInput.attach(self, self, _toggle, Callable(), false) # U9: Q / B / Esc closes the map
 
 
 func _unhandled_input(event: InputEvent) -> void:

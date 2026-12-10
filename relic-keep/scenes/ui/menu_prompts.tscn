@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu_prompts.gd" id="1_mp"]
+[ext_resource type="PackedScene" path="res://scenes/ui/input_prompt.tscn" id="2_ip"]
+
+[node name="MenuPrompts" type="HBoxContainer"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -16.0
+offset_right = -8.0
+offset_bottom = -3.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 2
+script = ExtResource("1_mp")
+
+[node name="Confirm" parent="." instance=ExtResource("2_ip")]
+layout_mode = 2
+mouse_filter = 2
+action = &"ui_accept"
+
+[node name="Back" parent="." instance=ExtResource("2_ip")]
+layout_mode = 2
+mouse_filter = 2
+action = &"ui_cancel"

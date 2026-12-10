@@ -69,6 +69,13 @@ func _ready() -> void:
 			MetaState.set_setting("damage_numbers", on))
 	language_option.item_selected.connect(_on_language)
 	back_button.pressed.connect(close)
+	# U9: W/S walks the list (wrapping), A/D changes sliders / toggles / language, Q / Esc / B = back.
+	var order: Array = [sliders[&"Master"], sliders[&"Music"], sliders[&"SFX"], sliders[&"UI"],
+			fullscreen_check, vsync_check, shake_slider, dmg_check, language_option, back_button]
+	MenuNav.link(order)
+	for c: Control in [fullscreen_check, vsync_check, dmg_check, language_option]:
+		MenuNav.make_lr_adjustable(c)
+	MenuInput.attach(self, self, close)
 	visibility_changed.connect(func() -> void:
 		if visible:
 			open())
@@ -98,10 +105,7 @@ func close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause")):
-		close()
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("toggle_fullscreen") and visible:
+	if event.is_action_pressed("toggle_fullscreen") and visible:
 		# GameState toggles the window on F11; mirror it after it ran.
 		get_tree().process_frame.connect(open, CONNECT_ONE_SHOT)
 

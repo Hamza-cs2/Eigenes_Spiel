@@ -1,4 +1,41 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" load_steps=3 format=3]
+
+[sub_resource type="StyleBoxFlat" id="focus_gold"]
+content_margin_left = 2.0
+content_margin_top = 1.0
+content_margin_right = 2.0
+content_margin_bottom = 1.0
+bg_color = Color(1, 0.85, 0.3, 0.12)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.85, 0.3, 1)
+corner_detail = 1
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxFlat" id="focus_gold_slider"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.85, 0.3, 1)
+corner_detail = 1
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+expand_margin_right = 2.0
+expand_margin_bottom = 2.0
 
 [resource]
 default_font_size = 10
+Button/colors/font_focus_color = Color(1, 0.9, 0.5, 1)
+Button/styles/focus = SubResource("focus_gold")
+CheckButton/colors/font_focus_color = Color(1, 0.9, 0.5, 1)
+CheckButton/styles/focus = SubResource("focus_gold")
+OptionButton/colors/font_focus_color = Color(1, 0.9, 0.5, 1)
+OptionButton/styles/focus = SubResource("focus_gold")
+HSlider/styles/focus = SubResource("focus_gold_slider")

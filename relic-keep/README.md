@@ -520,3 +520,12 @@ Lurker (scenes/enemies/lurker.tscn, lurker_enemy.gd extends MeleeEnemy): 34 HP, 
 - Big open rooms are rarer: `great_hall`, `twin_level`, `twin_level_b`, `pit_room`, `junction`, `junction_b` weight 0.4 (`long_hall` already 0.4).
 - Test `tools/tests/test_r8b.gd`: size/exits/markers per new room, exit-to-exit reachability (BFS over standable 1x2 cells, jump 3 up / 5 across, drop-through platforms, UP/DOWN passages as added by `RoomExit.open_passage`), 100 generator seeds. Reuse its BFS when adding rooms (add the name to `NEW_ROOMS`).
 - Note: rebuilding from the JSON rewrites every starter template's unique_ids; only commit the files you actually changed.
+
+## U9 – Keyboard-only menus (Dark Souls style)
+- `project.godot` overrides `ui_accept` (E, Enter, KP Enter, Space, pad A), `ui_cancel` (Q, Esc, pad B), `ui_up/down/left/right` (W/S/A/D, arrows, D-pad, left stick). E/Q only act on focused controls; menus pause the game and HUD has no focusable controls (tested).
+- `scripts/ui/menu_nav.gd` (`MenuNav`, static): `focus_first`, `focus_index`, `link` (wrapping neighbours), `make_lr_adjustable` (A/D toggles CheckButtons / cycles OptionButtons; sliders do it natively).
+- `scripts/ui/menu_input.gd` (`MenuInput`, Node added by `MenuInput.attach(host, focus_root, on_back, gate)`): Esc backs on press, Q / pad B back on **release** (so the press can't also fire skill_1 / dash after unpausing); refocuses the first button if focus got lost; adds the prompt bar. Buttons fire on release too (Godot default), so E can't re-trigger `interact` pickups.
+- `scenes/ui/menu_prompts.tscn` (`MenuPrompts`, HBoxContainer bottom-right): `Confirm`, `Back` = `input_prompt.tscn` (actions ui_accept / ui_cancel) → "[E] Confirm  [Q] Back" (pad: [A]/[B]). Text: `data/text/menu_nav.csv`.
+- Wired: main menu, pause (+ inventory panel rows: W/S rows, A/D inside a row, focus kept after sell/drop), settings, game over, ending, inventory/swap screen, upgrade choice (A/D, no back), Blacksmith, Collector (first affordable row focused, scroll follows focus), dialog (W/S choices, E picks; `Hint/NextPrompt`), map (Q closes).
+- Gold focus frame: `resources/ui_theme.tres` (project theme) `focus` styles for Button / CheckButton / OptionButton / HSlider.
+- Test: `tools/tests/test_u9.gd` (real key events via `Input.parse_input_event`).
