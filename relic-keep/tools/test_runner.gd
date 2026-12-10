@@ -288,7 +288,7 @@ func _play_test() -> void:
 		if is_instance_valid(far[i]) and far[i].global_position.distance_to(start_pos[i]) > 8:
 			moved += 1
 	check(far.size() > 0 and moved >= far.size() / 2, "idle enemies patrol (%d/%d moved)" % [moved, far.size()])
-	var woke := far.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e.aggroed).map(func(e: Enemy) -> String: return "%s d=%d" % [e.name, int(e.global_position.distance_to(player.global_position))])
+	var woke := far.filter(func(e) -> bool: return is_instance_valid(e) and e.aggroed).map(func(e) -> String: return "%s d=%d" % [e.name, int(e.global_position.distance_to(player.global_position))])
 	check(woke.is_empty(), "far enemies are not aggroed %s" % [woke])
 
 	# Aggro needs closeness: put a walker next to the player
