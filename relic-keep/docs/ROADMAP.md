@@ -120,7 +120,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [ ] U8 **Map v2:** route overview (acts, visited regions, chosen doors), hard regions marked.
 
 ## Wave 9 – Audio (parallel)
-- [ ] A1 **SFX hooks** everywhere (player, combat, block/parry, flask, enemies, bosses, pickups, shop, UI, doors), every ID in sound_bank with a generated placeholder.
+- [x] A1 **SFX hooks** everywhere (player, combat, block/parry, flask, enemies, bosses, pickups, shop, UI, doors), every ID in sound_bank with a generated placeholder.
 - [x] A2 **Music + ambience:** IDs per region / hard region / boss / hub / menu / ending, crossfade, placeholder loops via `tools/gen_placeholder_music.py`.
 
 ## Wave 10 – Lore (L1 first)

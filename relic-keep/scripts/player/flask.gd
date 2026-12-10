@@ -36,6 +36,7 @@ func start_drink() -> bool:
 	drinking = true
 	_time_left = Balance.get_default().flask_drink_time
 	drink_started.emit()
+	Audio.sfx("flask_drink", _player.global_position)
 	return true
 
 
@@ -43,6 +44,7 @@ func cancel() -> void:
 	if not drinking:
 		return
 	drinking = false
+	Audio.sfx("flask_cancel")
 	drink_cancelled.emit()
 
 
@@ -62,4 +64,5 @@ func _physics_process(delta: float) -> void:
 		drinking = false
 		GameState.heal_player(roundi(GameState.get_max_hp() * GameState.flask_heal_pct()))
 		Effects.spawn(HEAL_FX, _player.global_position + Vector2(0, -10))
+		Audio.sfx("flask_heal", _player.global_position)
 		drink_finished.emit()

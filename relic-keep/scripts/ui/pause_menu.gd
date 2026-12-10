@@ -48,6 +48,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _toggle() -> void:
 	visible = not visible
+	Audio.sfx("ui_pause" if visible else "ui_back")
 	get_tree().paused = visible
 	if visible:
 		inventory.refresh()

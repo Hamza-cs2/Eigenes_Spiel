@@ -32,6 +32,8 @@ func _ready() -> void:
 
 
 func set_active(value: bool) -> void:
+	if value and not active and once_per_activation and is_instance_valid(source) and source.is_in_group("enemies"):
+		Audio.sfx("enemy_attack", global_position) # A1: enemy melee swing
 	active = value
 	_already_hit.clear()
 	for child in get_children():

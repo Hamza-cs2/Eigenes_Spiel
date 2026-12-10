@@ -122,6 +122,7 @@ func _choose_attack(options: Array[String], _dist: float) -> String:
 
 func _enter_phase2() -> void:
 	phase = 2
+	Audio.sfx("boss_roar", global_position)
 	move_speed *= 1.25
 	sprite.self_modulate = Color(1.4, 0.8, 0.8)
 
@@ -132,6 +133,7 @@ func _next_pause() -> float:
 
 func _windup(time: float, color: Color) -> void:
 	time = maxf(time, min_windup)
+	Audio.sfx("boss_windup", global_position)
 	var tw := create_tween()
 	tw.tween_property(sprite, "modulate", color, time)
 	await get_tree().create_timer(time, false).timeout

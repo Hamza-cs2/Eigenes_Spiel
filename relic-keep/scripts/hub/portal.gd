@@ -42,4 +42,5 @@ func _unhandled_input(event: InputEvent) -> void:
 	if player_inside and not locked and event.is_action_pressed(&"interact"):
 		get_viewport().set_input_as_handled()
 		player_inside = false
+		Audio.sfx("door")
 		activated.emit()

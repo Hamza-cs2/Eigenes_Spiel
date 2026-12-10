@@ -77,6 +77,7 @@ func _break() -> void:
 	remove_from_group("defense_target")
 	crystal.visible = false
 	shatter.emitting = true
+	Audio.sfx("relic_break", global_position)
 	broken_signal.emit()
 	queue_redraw()
 

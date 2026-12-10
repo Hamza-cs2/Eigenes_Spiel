@@ -65,9 +65,11 @@ func buy() -> bool:
 		return false
 	if not GameState.spend_coins(price):
 		prompt.text = "Not enough coins! (%d / %d)" % [GameState.coins, price]
+		Audio.sfx("shop_deny")
 		_flash = 1.2
 		return false
 	sold = true
+	Audio.sfx("shop_buy", global_position)
 	_give()
 	icon.visible = false
 	price_label.text = "SOLD"

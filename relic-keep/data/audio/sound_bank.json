@@ -143,6 +143,168 @@
    "bus": "SFX",
    "volume_db": -6,
    "pitch_rand": 0.05
+  },
+  "air_jump": {
+   "file": "res://assets/audio/sfx/air_jump.wav",
+   "bus": "SFX",
+   "volume_db": -7,
+   "pitch_rand": 0.05
+  },
+  "slam_start": {
+   "file": "res://assets/audio/sfx/slam_start.wav",
+   "bus": "SFX",
+   "volume_db": -7,
+   "pitch_rand": 0.05
+  },
+  "slam_land": {
+   "file": "res://assets/audio/sfx/slam_land.wav",
+   "bus": "SFX",
+   "volume_db": -3,
+   "pitch_rand": 0.05
+  },
+  "heavy_charge": {
+   "file": "res://assets/audio/sfx/heavy_charge.wav",
+   "bus": "SFX",
+   "volume_db": -9,
+   "pitch_rand": 0.03
+  },
+  "player_death": {
+   "file": "res://assets/audio/sfx/player_death.wav",
+   "bus": "SFX",
+   "volume_db": -2,
+   "pitch_rand": 0.0
+  },
+  "flask_drink": {
+   "file": "res://assets/audio/sfx/flask_drink.wav",
+   "bus": "SFX",
+   "volume_db": -7,
+   "pitch_rand": 0.04
+  },
+  "flask_heal": {
+   "file": "res://assets/audio/sfx/flask_heal.wav",
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_rand": 0.0
+  },
+  "flask_cancel": {
+   "file": "res://assets/audio/sfx/flask_cancel.wav",
+   "bus": "SFX",
+   "volume_db": -8,
+   "pitch_rand": 0.0
+  },
+  "block": {
+   "file": "res://assets/audio/sfx/block.wav",
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_rand": 0.08
+  },
+  "parry": {
+   "file": "res://assets/audio/sfx/parry.wav",
+   "bus": "SFX",
+   "volume_db": -3,
+   "pitch_rand": 0.04
+  },
+  "enemy_attack": {
+   "file": "res://assets/audio/sfx/enemy_attack.wav",
+   "bus": "SFX",
+   "volume_db": -9,
+   "pitch_rand": 0.12
+  },
+  "enemy_shoot": {
+   "file": "res://assets/audio/sfx/enemy_shoot.wav",
+   "bus": "SFX",
+   "volume_db": -10,
+   "pitch_rand": 0.1
+  },
+  "boss_windup": {
+   "file": "res://assets/audio/sfx/boss_windup.wav",
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_rand": 0.05
+  },
+  "boss_roar": {
+   "file": "res://assets/audio/sfx/boss_roar.wav",
+   "bus": "SFX",
+   "volume_db": -2,
+   "pitch_rand": 0.03
+  },
+  "boss_intro": {
+   "file": "res://assets/audio/sfx/boss_intro.wav",
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_rand": 0.0
+  },
+  "boss_death": {
+   "file": "res://assets/audio/sfx/boss_death.wav",
+   "bus": "SFX",
+   "volume_db": -2,
+   "pitch_rand": 0.0
+  },
+  "shard": {
+   "file": "res://assets/audio/sfx/shard.wav",
+   "bus": "SFX",
+   "volume_db": -8,
+   "pitch_rand": 0.03
+  },
+  "health_orb": {
+   "file": "res://assets/audio/sfx/health_orb.wav",
+   "bus": "SFX",
+   "volume_db": -7,
+   "pitch_rand": 0.04
+  },
+  "sell": {
+   "file": "res://assets/audio/sfx/sell.wav",
+   "bus": "SFX",
+   "volume_db": -7,
+   "pitch_rand": 0.0
+  },
+  "shop_buy": {
+   "file": "res://assets/audio/sfx/shop_buy.wav",
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_rand": 0.0
+  },
+  "shop_deny": {
+   "file": "res://assets/audio/sfx/shop_deny.wav",
+   "bus": "SFX",
+   "volume_db": -8,
+   "pitch_rand": 0.0
+  },
+  "gate_unlock": {
+   "file": "res://assets/audio/sfx/gate_unlock.wav",
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_rand": 0.03
+  },
+  "door_seal": {
+   "file": "res://assets/audio/sfx/door_seal.wav",
+   "bus": "SFX",
+   "volume_db": -3,
+   "pitch_rand": 0.03
+  },
+  "door_open": {
+   "file": "res://assets/audio/sfx/door_open.wav",
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_rand": 0.03
+  },
+  "relic_break": {
+   "file": "res://assets/audio/sfx/relic_break.wav",
+   "bus": "SFX",
+   "volume_db": -3,
+   "pitch_rand": 0.03
+  },
+  "ui_back": {
+   "file": "res://assets/audio/sfx/ui_back.wav",
+   "bus": "UI",
+   "volume_db": -8,
+   "pitch_rand": 0.0
+  },
+  "ui_pause": {
+   "file": "res://assets/audio/sfx/ui_pause.wav",
+   "bus": "UI",
+   "volume_db": -8,
+   "pitch_rand": 0.0
   }
  },
  "music": {

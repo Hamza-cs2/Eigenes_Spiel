@@ -134,3 +134,19 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/skills/crossbow_turret.png` 16x16 (skill icon + turret sprite), `crossbow_bolt.png` 8x4 (bolt, set on projectile.tscn's Sprite), `relic_barrier.png` 16x16 (icon), `shadow_step.png` 16x16 (icon); barrier bubble reuses `pulse_ring.png` 64x64 at x0.5
 - `scenes/effects/shadow_step_puff.tscn`, `relic_barrier_break.tscn` (CPUParticles2D one-shot)
 - `assets/audio/sfx/skill_turret_shot.wav`, `skill_barrier.wav`, `skill_barrier_break.wav`, `skill_shadow_step.wav` (tools/gen_placeholder_sfx.py)
+
+## A1 SFX hooks (`python3 tools/gen_placeholder_sfx.py`, 22050 Hz mono 16-bit, 0.04–1.3 s)
+Every sfx id = `assets/audio/sfx/<id>.wav`, registered in `data/audio/sound_bank.json` (bus `UI` for `ui_*`, else `SFX`). Replace a sound = overwrite the wav (or point `file` elsewhere). The generator only appends new ids; re-running it rewrites all wavs (restore hand-made ones from git).
+| Group | ids (where hooked) |
+|---|---|
+| Player | `jump`, `air_jump`, `land`, `dash`, `slam_start`, `slam_land`, `hurt`, `player_death` (player.gd) |
+| Combat | `swing`, `heavy_charge`, `heavy_swing` (player.gd), `hit`/`crit` (Enemy._on_hurt, any source) |
+| Block/parry | `block`, `parry` (shield.gd, parry_dagger.gd) |
+| Flask | `flask_drink`, `flask_heal`, `flask_cancel` (flask.gd) |
+| Enemies | `enemy_attack` (Hitbox.set_active, melee hitbox of a node in group `enemies`), `enemy_shoot` (Projectile.launch by an enemy), `enemy_death` (Enemy._die) |
+| Bosses | `boss_windup` (BossEnemy._windup), `boss_roar` (_enter_phase2), `boss_intro`, `boss_death` (boss_arena.gd) |
+| Pickups | `coin`, `key`, `shard` (loot_pickup.gd), `health_orb`, `pickup` (relic/equipment/blueprint/scroll/lore note) |
+| Shop | `shop_buy`, `shop_deny` (pedestal, also gates without key/coins), `sell` (item/equipment sell) |
+| UI | `ui_move` (focus), `ui_confirm` (press) – auto-hooked on every BaseButton/Slider by the Audio autoload; `ui_back` (MenuInput back), `ui_pause` (pause menu) |
+| Doors | `door` (exit door, hub portal), `door_seal`, `door_open` (boss/defense rooms), `gate_unlock` (locked gate), `relic_break` (defense relic) |
+| Older | `clock_tick`, `knife_throw`, `knife_regen`, `crossbow_shot`, `crossbow_reload`, `skill_*` |

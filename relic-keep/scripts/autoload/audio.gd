@@ -3,6 +3,9 @@ extends Node
 ## Ids live in data/audio/sound_bank.json: {"sfx": {id: {file, bus, volume_db, pitch_rand}}, "music": {...}}.
 ## Missing id/file = one warning, silence.
 
+## A1: emitted for every known sfx id that is played (tests, debug overlays).
+signal sfx_played(id: String)
+
 const BANK_PATH := "res://data/audio/sound_bank.json"
 const POOL_SIZE := 12
 const MUSIC_SILENT_DB := -60.0
@@ -35,6 +38,16 @@ func _ready() -> void:
 		add_child(m)
 		_music_players.append(m)
 	reload_bank()
+	get_tree().node_added.connect(_hook_ui) # A1: every button/slider gets UI sounds
+
+
+## A1: UI sounds for all menus without touching each menu script.
+func _hook_ui(n: Node) -> void:
+	if n is BaseButton:
+		(n as BaseButton).pressed.connect(sfx.bind("ui_confirm"))
+		(n as Control).focus_entered.connect(sfx.bind("ui_move"))
+	elif n is Slider:
+		(n as Control).focus_entered.connect(sfx.bind("ui_move"))
 
 
 func reload_bank() -> void:
@@ -58,6 +71,7 @@ func sfx(id: String, world_pos: Variant = null) -> void:
 	if not e is Dictionary:
 		_warn("sfx:" + id, "unknown sfx id '%s'" % id)
 		return
+	sfx_played.emit(id)
 	var stream := _load_stream("sfx:" + id, str(e.get("file", "")))
 	if stream == null:
 		return

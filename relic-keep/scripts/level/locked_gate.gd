@@ -64,11 +64,13 @@ func try_open() -> bool:
 	var ok := GameState.use_key() if lock_type == LockType.KEY else GameState.spend_coins(cost)
 	if not ok:
 		prompt.text = "You need a key!" if lock_type == LockType.KEY else "Not enough coins!"
+		Audio.sfx("shop_deny")
 		_flash = 1.2
 		return false
 	shape.set_deferred("disabled", true)
 	set_process(false)
 	prompt.visible = false
+	Audio.sfx("gate_unlock", global_position)
 	opened.emit()
 	var tw := create_tween()
 	tw.tween_property(self, "modulate:a", 0.0, 0.4)

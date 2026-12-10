@@ -185,6 +185,7 @@ func take() -> bool:
 		return false
 	_taken = true
 	Effects.spawn(Effects.PICKUP_SPARKLE, global_position + Vector2(0, -12), false, rarity_color(equipment))
+	Audio.sfx("pickup", global_position)
 	queue_free()
 	return true
 
@@ -221,6 +222,7 @@ func sell() -> int:
 		return 0
 	_taken = true
 	var value := sell_price(equipment)
+	Audio.sfx("sell", global_position)
 	Effects.spawn(Effects.GOLD_BURST, global_position + Vector2(0, -12))
 	LootPickup.spawn_coins(get_parent(), position + Vector2(0, -14), value)
 	GameState.spawn_damage_number(global_position + Vector2(0, -30), value, Color(1, 0.85, 0.3))
