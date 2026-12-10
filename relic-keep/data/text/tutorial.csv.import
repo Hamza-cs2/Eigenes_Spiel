@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://ce1lhgmxigt6h"
+
+[deps]
+
+files=["res://data/text/tutorial.en.translation", "res://data/text/tutorial.de.translation"]
+
+source_file="res://data/text/tutorial.csv"
+dest_files=["res://data/text/tutorial.en.translation", "res://data/text/tutorial.de.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

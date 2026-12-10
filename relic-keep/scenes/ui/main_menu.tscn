@@ -44,10 +44,20 @@ theme_override_font_sizes/font_size = 8
 text = "MENU_SUBTITLE"
 horizontal_alignment = 1
 
-[node name="StartButton" type="Button" parent="Box"]
+[node name="StartRow" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="StartButton" type="Button" parent="Box/StartRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "MENU_START"
+
+[node name="TutorialButton" type="Button" parent="Box/StartRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MENU_TUTORIAL"
 
 [node name="SettingsButton" type="Button" parent="Box"]
 unique_name_in_owner = true

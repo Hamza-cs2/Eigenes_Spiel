@@ -1,0 +1,16 @@
+keys,en,de
+HUB_PORTAL_TUTORIAL,Tutorial,Tutorial
+MENU_TUTORIAL,Tutorial,Tutorial
+TUT_PORTAL_SKIP,Skip tutorial,Tutorial überspringen
+TUT_PORTAL_EXIT,Finish tutorial,Tutorial beenden
+TUT_MOVE,Move and jump. Hold jump to jump higher.,Laufen und springen. Halte Springen für höhere Sprünge.
+TUT_DROP,Hold down and jump to drop through a platform.,"Halte unten und springe, um durch eine Plattform zu fallen."
+TUT_DASH,Jump and dash over the gap. You can't be hit while dashing.,Springe und dashe über die Lücke. Beim Dashen bist du unverwundbar.
+TUT_ATTACK,Light attack: a fast 3-hit combo.,Leichter Angriff: schnelle 3er-Kombo.
+TUT_HEAVY,Heavy attack: slow but strong. Staggers big enemies.,Schwerer Angriff: langsam aber stark. Bringt große Gegner ins Wanken.
+TUT_OFFHAND,Hold to raise your shield and block hits from the front.,Halten um den Schild zu heben und Treffer von vorne zu blocken.
+TUT_SKILL,Skills cost MP and have a cooldown. Throw a fire bomb at the dummy.,Fähigkeiten kosten MP und haben eine Abklingzeit. Wirf eine Feuerbombe auf die Puppe.
+TUT_FLASK,You're hurt. Drink from your flask to heal. It refills every level.,Du bist verletzt. Trink aus deiner Flasche um dich zu heilen. Sie füllt sich jedes Level auf.
+TUT_RELIC,Relics give passive bonuses. Tap to take - hold to sell for coins.,Relikte geben passive Boni. Tippen zum Nehmen - halten zum Verkaufen.
+TUT_COINS,Coins fly to you. You lose them when you die.,Münzen fliegen zu dir. Beim Tod verlierst du sie.
+TUT_SHOP,Merchants sell items. Stand at a pedestal to buy.,Händler verkaufen Gegenstände. Stell dich an ein Podest um zu kaufen.
