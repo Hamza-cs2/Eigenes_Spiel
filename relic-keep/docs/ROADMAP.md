@@ -88,7 +88,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] B6 **Final boss – phase 2/3:** burning floor sections, summons, desperation attack, death sequence.
 - [x] B7 **Ending + Loop polish:** ending screen (CSV text), "Continue to Loop N", loop counter in HUD, best loop + fastest clear in MetaState.
 - [x] B8 **Elite enemies:** any enemy may roll elite (×2.5 HP, bigger, aura, 1 affix: fast / shielded / burning / splitting); drop shards; `force_elite` flag for Cursed Cathedral. (shard drop hook empty until M1)
-- [ ] B9 **Boss presentation (shared):** intro name card, camera zoom, music switch, death slow-mo.
+- [x] B9 **Boss presentation (shared):** intro name card, camera zoom, music switch, death slow-mo.
 
 ## Wave 6 – Meta & hub (M1–M3 parallel, then M4–M6)
 - [x] M1 **Shards:** pickup scene, HUD counter, `GameState.run_shards`; on death `MetaState.shards += floor(run_shards × shard_keep_pct)`; ×2 in hard regions; game-over shows collected / kept.

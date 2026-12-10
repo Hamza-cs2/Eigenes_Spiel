@@ -650,3 +650,13 @@ TrainingDummy (StaticBody2D layer 3 mask 0, training_dummy.gd; signal hit; never
 ```
 - Main: `main.gd` `show_play()` (tutorial if flag unset, else hub), `show_tutorial()`; `MainMenu.tutorial_pressed`, `Hub.tutorial_requested`. Text: `data/text/tutorial.csv` (TUT_*, MENU_TUTORIAL, HUB_PORTAL_TUTORIAL).
 - Test: `tools/tests/test_u7.gd`.
+## B9 – Boss presentation (shared)
+`scenes/ui/boss_presentation.tscn` (`BossPresentation`), started by `BossArena.start_fight()` with one call: instantiate, `add_child`, `play(boss, music_id)`. Works for every `BossEnemy` (Warden, Keeper, region bosses, Ash King).
+BossPresentation (Node, boss_presentation.gd) -> Card (CanvasLayer, layer 20) -> Root (Control, full rect, mouse ignore)
+  -> Band (ColorRect) -> Name (Label), Title (Label)
+(+ a temporary Camera2D child during the intro)
+- Name card: `BossEnemy.name_key` / `epithet_key` (text in `data/text/boss_presentation.csv`; empty name_key -> `boss_title`).
+- Camera: own top-level Camera2D pans/zooms to the boss and back (real time), then the player camera is current again. The player camera is never modified; player input is never locked.
+- Music: `Audio.music(id)` – `BossEnemy.music_id` wins, else arena default (`miniboss` / `boss` / `final_boss`). On death the previous track comes back.
+- Death: `Engine.time_scale = slowmo_scale` for `slowmo_time` real seconds (held against hit-stop, restored on free). `BossEnemy.presentation_slowmo = false` skips it (Ash King has its own).
+- Tunables: exports on the scene root (card fade/hold, camera times/zoom, slow-mo scale/time).

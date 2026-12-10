@@ -114,3 +114,5 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/weapons/throwing_knife.png` 8x8, `crossbow_bolt.png` 16x8 – single frame projectiles (rotated to flight direction)
 - `assets/sprites/ui/knife_pip.png` 8x8 – HUD charge pip (tinted grey when empty)
 - `assets/audio/sfx/knife_throw.wav`, `knife_regen.wav`, `crossbow_shot.wav`, `crossbow_reload.wav` (tools/gen_placeholder_sfx.py)
+- `assets/audio/music/miniboss.wav` music id `miniboss`, mini boss fights (`tools/gen_placeholder_music.py miniboss`) (B9)
+- `scenes/ui/boss_presentation.tscn` boss name card (ColorRect band + 2 Labels, no textures) (B9)
