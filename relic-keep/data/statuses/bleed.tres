@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/combat/status_data.gd" id="1_s"]
 [ext_resource type="PackedScene" path="res://scenes/effects/status_bleed.tscn" id="2_fx"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/statuses/bleed.png" id="g3_icon"]
 
 [resource]
 script = ExtResource("1_s")
+icon = ExtResource("g3_icon")
 id = &"bleed"
 display_name = "Bleed"
 duration = 4.0

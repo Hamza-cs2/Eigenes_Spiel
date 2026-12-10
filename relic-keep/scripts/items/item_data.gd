@@ -6,6 +6,8 @@ extends Resource
 enum Rarity { COMMON, RARE, LEGENDARY }
 
 @export var item_name := "Item"
+## G3: icon (16x16). Lookup with fallback: Icons.of(item).
+@export var icon: Texture2D
 @export_multiline var description := ""
 @export var rarity: Rarity = Rarity.COMMON
 ## Stat bonuses added to GameState.BASE_STATS. Valid keys:

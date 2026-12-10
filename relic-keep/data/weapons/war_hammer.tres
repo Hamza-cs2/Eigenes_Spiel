@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/weapons/attack_data.gd" id="2_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/weapons/war_hammer.png" id="3_t"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/hammer_shockwave.tscn" id="5_sw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/weapons/war_hammer.png" id="g3_icon"]
 
 [sub_resource type="Resource" id="a1"]
 script = ExtResource("2_a")
@@ -72,7 +73,7 @@ id = "war_hammer"
 weapon_name = "War Hammer"
 type = 1
 rarity = 2
-icon = ExtResource("3_t")
+icon = ExtResource("g3_icon")
 sprite = ExtResource("3_t")
 light_combo = Array[ExtResource("2_a")]([SubResource("a1"), SubResource("a2"), SubResource("a3")])
 heavy = SubResource("h1")

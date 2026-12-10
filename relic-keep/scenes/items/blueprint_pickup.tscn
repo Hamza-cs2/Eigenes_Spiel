@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/items/drop_fall.gd" id="w11_df"]
 
 [ext_resource type="Script" path="res://scripts/items/blueprint_pickup.gd" id="1_s"]
-[ext_resource type="Texture2D" path="res://assets/sprites/items/blueprint.png" id="2_t"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup_visual.tscn" id="g3_pv"]
 
 [sub_resource type="RectangleShape2D" id="Shape"]
 size = Vector2(16, 16)
@@ -13,9 +13,8 @@ collision_layer = 32
 collision_mask = 2
 script = ExtResource("1_s")
 
-[node name="Icon" type="Sprite2D" parent="."]
+[node name="Icon" parent="." instance=ExtResource("g3_pv")]
 position = Vector2(0, -12)
-texture = ExtResource("2_t")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -12)

@@ -19,7 +19,7 @@ var _player_inside := false
 var _started := false
 var _time := 0.0
 
-@onready var crystal: Sprite2D = $Crystal
+@onready var crystal: PickupVisual = $Crystal
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var interact_area: Area2D = $InteractArea
 @onready var prompt: Label = $Prompt
@@ -35,7 +35,7 @@ func _ready() -> void:
 	interact_area.body_exited.connect(func(b: Node2D) -> void: if b is Player: _set_inside(false))
 	prompt.visible = false
 	if item:
-		crystal.modulate = item.rarity_color().lerp(Color(0.6, 1, 1), 0.3)
+		crystal.show_content(item)
 
 
 func _set_inside(value: bool) -> void:
