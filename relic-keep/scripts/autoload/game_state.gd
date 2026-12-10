@@ -60,6 +60,9 @@ var next_region_id := ""
 var visited_regions: Array[String] = []
 var hard_taken := false
 var region_hard := false
+## U8: route of this run, one entry per level entered:
+## {loop, act, level, region, hard, doors: Array[String] (exit doors offered there)}.
+var route_log: Array[Dictionary] = []
 ## B8: force every room's elite roll to succeed (hard regions).
 var force_elite := false
 ## R11: Cursed Cathedral twist; no enemy health orbs. Reset by enter_region()/start_new_run().
@@ -149,6 +152,7 @@ func start_new_run(hard := false) -> void:
 	run_active = true
 	region_id = ""
 	visited_regions.clear()
+	route_log.clear() # U8
 	hard_taken = false
 	region_hard = false
 	force_elite = false
@@ -223,6 +227,16 @@ func enter_region(id: String) -> void:
 	region_hard = rd != null and rd.is_hard
 	if region_hard:
 		hard_taken = true
+	route_log.append({"loop": loop, "act": act, "level": act_level, "region": id, "hard": region_hard,
+			"doors": [] as Array[String]}) # U8
+
+
+## U8: stores the exit doors offered in the current level (route map shows them).
+func set_route_doors(ids: Array[String]) -> void:
+	if not route_log.is_empty():
+		var doors: Array[String] = []
+		doors.assign(ids)
+		route_log[-1]["doors"] = doors
 
 
 func is_boss_level() -> bool:

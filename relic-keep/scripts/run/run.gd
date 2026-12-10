@@ -54,6 +54,7 @@ func _build_next_level() -> void:
 	GameState.enter_region(GameState.next_region_id)
 	level.region_id = GameState.region_id
 	level.exit_options = RouteData.get_default().exit_options(GameState.act, GameState.act_level, GameState.visited_regions, GameState.rng)
+	GameState.set_route_doors(level.exit_options) # U8
 	level.build(GameState.rng, GameState.depth, next_region, with_defense, boss_stage)
 	if level.has_defense:
 		GameState.levels_since_defense = 0
