@@ -116,3 +116,7 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/audio/sfx/knife_throw.wav`, `knife_regen.wav`, `crossbow_shot.wav`, `crossbow_reload.wav` (tools/gen_placeholder_sfx.py)
 - `assets/audio/music/miniboss.wav` music id `miniboss`, mini boss fights (`tools/gen_placeholder_music.py miniboss`) (B9)
 - `scenes/ui/boss_presentation.tscn` boss name card (ColorRect band + 2 Labels, no textures) (B9)
+
+## U6 main menu v2 / credits (no image files)
+- `scenes/ui/menu_background.tscn`: generated `GradientTexture2D` 256x256 (radial glow + vignette) + CPUParticles2D embers (no texture, 1-2 px squares). Swap Base color / gradients / particles freely.
+- `data/text/credits.txt`: placeholder credits (`# Heading`, `## comment`, plain lines, empty = spacer).

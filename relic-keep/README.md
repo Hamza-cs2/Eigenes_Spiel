@@ -660,3 +660,20 @@ BossPresentation (Node, boss_presentation.gd) -> Card (CanvasLayer, layer 20) ->
 - Music: `Audio.music(id)` – `BossEnemy.music_id` wins, else arena default (`miniboss` / `boss` / `final_boss`). On death the previous track comes back.
 - Death: `Engine.time_scale = slowmo_scale` for `slowmo_time` real seconds (held against hit-stop, restored on free). `BossEnemy.presentation_slowmo = false` skips it (Ash King has its own).
 - Tunables: exports on the scene root (card fade/hold, camera times/zoom, slow-mo scale/time).
+
+## U6 – Main menu v2 + credits + pause polish
+- Main menu: `Background` = `scenes/ui/menu_background.tscn` (dark base, radial glow, rising embers, vignette – all generated, no files), title with outline/shadow + gold line, `VersionLabel` bottom-left (`application/config/version`, else `MainMenu.fallback_version` "0.1.0-dev"), `CreditsButton` right of Quit (A/D; W/S from it act like from Quit; vertical Start/Settings/Quit order unchanged).
+- `scenes/ui/credits_screen.tscn` (`CreditsScreen`, `scripts/ui/credits_screen.gd`): reads `credits_path` (default `res://data/text/credits.txt`; `# Heading` (tr()'d), `## comment`, empty line = spacer). Auto-scrolls (`auto_scroll_speed`), W/S hold to scroll (`manual_scroll_speed`, auto resumes after `auto_resume_delay`), E on Back / Q / Esc closes (`closed` signal). Export note: add `*.txt` to the export include filter.
+- `scenes/ui/confirm_box.tscn` (`ConfirmBox`, reusable): `ask(text)`, signals `confirmed` / `cancelled`; No focused first, A/D switch, Q/Esc = No.
+- Pause menu: framed panel + gold title; Abandon opens `ConfirmAbandon` (ConfirmBox) before `abandon_requested`.
+- Text: `data/text/u6.csv` (MENU_CREDITS, MENU_VERSION, CREDITS_*, PAUSE_CONFIRM_ABANDON, CONFIRM_YES/NO).
+```
+MainMenu (Control, main_menu.gd)
+├─ Background (menu_background.tscn), Box (VBox) > Title, TitleLine, Subtitle, Spacer,
+│     StartRow > StartButton, TutorialButton; SettingsButton; QuitRow > QuitButton, CreditsButton; BestLabel
+├─ VersionLabel, Settings (settings_menu.tscn), Credits (credits_screen.tscn), MenuInput, MenuPrompts
+MenuBackground (Control, mouse ignore) > Base (ColorRect), Glow (TextureRect), Embers (Node2D) > Particles (CPUParticles2D), Vignette (TextureRect)
+CreditsScreen (Control, always) > Dim, Box (VBox) > Title, Scroll (ScrollContainer, bar hidden) > Lines (VBox, built from file), BackButton
+ConfirmBox (Control, always) > Dim, Panel (PanelContainer) > VBox > Message, Buttons > NoButton, YesButton
+PauseMenu (CanvasLayer) > Dim, Frame (Panel), Box > Title, TitleLine, Resume/Settings/AbandonButton; Inventory, Settings, ConfirmAbandon
+- Test: `tools/tests/test_u6.gd`.
