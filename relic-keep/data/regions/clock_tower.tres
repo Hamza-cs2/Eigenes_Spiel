@@ -3,9 +3,11 @@
 [ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/pendulum.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/level/decorators/gear_decorator.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/regions/clock_tower.png" id="q1_icon"]
 
 [resource]
 script = ExtResource("1")
+icon = ExtResource("q1_icon")
 id = "clock_tower"
 order = 4
 name_key = "REGION_CLOCK_TOWER"

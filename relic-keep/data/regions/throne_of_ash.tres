@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/fire_vent.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/regions/throne_of_ash.png" id="q1_icon"]
 
 [resource]
 script = ExtResource("1")
+icon = ExtResource("q1_icon")
 id = "throne_of_ash"
 order = 5
 name_key = "REGION_THRONE_OF_ASH"
