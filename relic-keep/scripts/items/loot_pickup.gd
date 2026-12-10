@@ -97,6 +97,7 @@ func _collect() -> void:
 	if _collected:
 		return
 	_collected = true
+	Audio.sfx(["coin", "key", "shard"][kind], global_position)
 	if kind == Kind.COIN:
 		GameState.add_coins(value)
 		GameState.spawn_damage_number(global_position + Vector2(0, -8), value, Color(1, 0.85, 0.3))

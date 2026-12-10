@@ -66,6 +66,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed(&"pause"):
 			_armed = false
 			get_viewport().set_input_as_handled()
+			Audio.sfx("ui_back")
 			back_pressed.emit()
 		elif event.is_action_pressed(&"ui_cancel"):
 			_armed = true
@@ -73,6 +74,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_released(&"ui_cancel") and _armed:
 			_armed = false
 			get_viewport().set_input_as_handled()
+			Audio.sfx("ui_back")
 			back_pressed.emit()
 		return
 	var f := get_viewport().gui_get_focus_owner()

@@ -225,6 +225,8 @@ func _physics_process(delta: float) -> void:
 			_request_attack()
 
 	move_and_slide()
+	if is_on_floor() and not on_floor and not is_slamming:
+		Audio.sfx("land", global_position)
 	if is_on_floor() and is_slamming:
 		_land_slam()
 	_update_visuals(delta)
@@ -248,12 +250,14 @@ func _handle_jump() -> void:
 		jump_buffer_timer.stop()
 		_squash(Vector2(0.75, 1.25))
 		Effects.dust(global_position)
+		Audio.sfx("jump", global_position)
 	elif air_jumps_left > 0 and Input.is_action_just_pressed("jump"):
 		air_jumps_left -= 1
 		velocity.y = AIR_JUMP_VELOCITY
 		jump_buffer_timer.stop()
 		_squash(Vector2(0.8, 1.2))
 		Effects.dust(global_position, Color(0.8, 0.9, 1.2))
+		Audio.sfx("air_jump", global_position)
 
 
 func _standing_on_one_way() -> bool:
@@ -274,6 +278,7 @@ func _start_dash(dir: float) -> void:
 	dash_cooldown_timer.start(BASE_DASH_COOLDOWN * GameState.get_stat("dash_cooldown"))
 	sprite.modulate = Color(0.6, 0.9, 1.5)
 	dash_trail.emitting = true
+	Audio.sfx("dash", global_position)
 
 
 func _end_dash() -> void:
@@ -331,6 +336,7 @@ func _start_slam() -> void:
 	slam_fall_hitbox.damage = roundi(fall_dmg)
 	slam_fall_hitbox.knockback = SLAM_FALL_KNOCKBACK
 	slam_fall_hitbox.set_active(true)
+	Audio.sfx("slam_start", global_position)
 
 
 func _land_slam() -> void:
@@ -347,6 +353,7 @@ func _land_slam() -> void:
 	slam_hitbox.set_active(true)
 	slam_dust.restart()
 	slam_landed.emit()
+	Audio.sfx("slam_land", global_position)
 	shake(6.0)
 	_squash(Vector2(1.5, 0.6))
 	await get_tree().create_timer(SLAM_ACTIVE_TIME, false).timeout
@@ -437,6 +444,7 @@ func _swing() -> void:
 	hitbox.damage = roundi(dmg)
 	hitbox.knockback = atk.knockback
 	hitbox.set_active(true)
+	Audio.sfx("swing", global_position)
 	slash.visible = true
 	slash.flip_v = combo_index == 1
 	slash.scale = Vector2.ONE * (1.3 if combo_index == 2 else 1.0)
@@ -528,6 +536,7 @@ func _heavy_swing() -> void:
 		facing = 1 if dir > 0.0 else -1
 	attack_pivot.scale.x = facing
 	heavy_charge.emitting = true
+	Audio.sfx("heavy_charge", global_position)
 	sprite.modulate = Color(1.5, 1.15, 0.8)
 
 	await get_tree().create_timer(atk.windup / spd, false).timeout
@@ -544,6 +553,7 @@ func _heavy_swing() -> void:
 	heavy_hitbox.knockback = atk.knockback
 	_apply_attack_data(heavy_hitbox, atk, w)
 	heavy_hitbox.set_active(true)
+	Audio.sfx("heavy_swing", global_position)
 	heavy_slash.visible = true
 	if atk.spawn_scene != null:
 		var fx := atk.spawn_scene.instantiate() as Node2D
@@ -625,6 +635,7 @@ func _on_hurt(info: DamageInfo) -> void:
 	var armor := GameState.get_stat("armor")
 	var dmg := maxi(1, roundi(info.amount * (1.0 - armor)))
 	GameState.damage_player(dmg)
+	Audio.sfx("hurt", global_position)
 	GameState.spawn_damage_number(global_position + Vector2(0, -24), dmg, Color(1, 0.3, 0.3))
 	Effects.spawn(Effects.PLAYER_HURT, global_position + Vector2(0, -10))
 	var dir := signf(global_position.x - info.origin.x)
@@ -660,6 +671,7 @@ func _die() -> void:
 	velocity = Vector2.ZERO
 	var tw := create_tween()
 	tw.tween_property(sprite, "modulate", Color(1, 0.2, 0.2, 0.0), 0.8)
+	Audio.sfx("player_death", global_position)
 	died.emit()
 
 

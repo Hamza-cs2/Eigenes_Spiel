@@ -20,5 +20,6 @@ func _process(delta: float) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if body is Player and GameState.hp < GameState.get_max_hp():
 		GameState.heal_player(heal_amount)
+		Audio.sfx("health_orb", global_position)
 		GameState.spawn_damage_number(global_position, heal_amount, Color(0.4, 1, 0.4))
 		queue_free()

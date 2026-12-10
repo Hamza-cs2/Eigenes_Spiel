@@ -63,6 +63,8 @@ func start_fight() -> void:
 	add_child(presentation)
 	presentation.play(boss, music_id)
 	boss.activate()
+	Audio.sfx("door_seal")
+	Audio.sfx("boss_intro")
 	boss_started.emit(boss, boss.boss_title)
 	message.emit("%s awakens!" % boss.boss_title)
 
@@ -76,6 +78,8 @@ func _on_summon(kind: String, global_pos: Vector2) -> void:
 
 func _on_boss_died(_e: Enemy) -> void:
 	finished = true
+	Audio.sfx("boss_death")
+	Audio.sfx("door_open")
 	for ex in get_exits():
 		if ex.connected:
 			ex.unseal(get_tiles())

@@ -53,6 +53,7 @@ func collect() -> void:
 		return
 	_taken = true
 	MetaState.set_flag(flag_name(item_id))
+	Audio.sfx("pickup", global_position)
 	var it := ItemDB.item_by_id(item_id)
 	var hud := get_tree().get_first_node_in_group("hud")
 	if hud and hud.has_method("show_toast"):

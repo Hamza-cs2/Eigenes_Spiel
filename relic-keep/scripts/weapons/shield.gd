@@ -67,6 +67,7 @@ func modify_incoming_damage(info: DamageInfo) -> DamageInfo:
 		return info
 	var block := 1.0 - GameState.get_stat("block_power")  # K5
 	info.amount = maxi(1, roundi(info.amount * (rare_front_mult if _rare else front_mult) * block))
+	Audio.sfx("block", player.global_position)
 	return info
 
 
@@ -83,6 +84,7 @@ func _on_parry(player: Node2D, info: DamageInfo) -> void:
 		player.set("next_hit_crit", true)
 	var facing: int = player.get("facing") if player.get("facing") != null else 1
 	Effects.spawn(PARRY_FX, player.global_position + Vector2(facing * 12, -10), facing < 0)
+	Audio.sfx("parry", player.global_position)
 
 
 func _place(player: Node2D) -> void:

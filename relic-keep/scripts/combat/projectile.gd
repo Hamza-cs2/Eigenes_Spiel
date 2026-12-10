@@ -19,6 +19,8 @@ func launch(dir: Vector2, p_speed: float, p_damage: int, p_source: Node2D) -> vo
 	damage = p_damage
 	source = p_source
 	rotation = dir.angle()
+	if is_instance_valid(p_source) and p_source.is_in_group("enemies"):
+		Audio.sfx("enemy_shoot", p_source.global_position) # A1
 
 
 func _ready() -> void:

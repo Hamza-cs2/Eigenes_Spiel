@@ -34,4 +34,5 @@ func _set_inside(value: bool) -> void:
 func _process(_delta: float) -> void:
 	if _player_inside and not locked and Input.is_action_just_pressed("interact"):
 		_player_inside = false
+		Audio.sfx("door")
 		entered.emit()

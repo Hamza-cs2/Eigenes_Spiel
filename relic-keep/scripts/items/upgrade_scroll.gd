@@ -20,6 +20,7 @@ func _ready() -> void:
 			_taken = true
 			remove_from_group("upgrade_scrolls")
 			Effects.spawn(Effects.SCROLL_BURST, global_position + Vector2(0, -12))
+			Audio.sfx("pickup", global_position)
 			var menu := get_tree().get_first_node_in_group("upgrade_choice")
 			if menu:
 				menu.call_deferred("open")

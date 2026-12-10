@@ -216,6 +216,7 @@ func _on_hurt(info: DamageInfo) -> void:
 		status.apply_all(info.statuses)
 	GameState.spawn_damage_number(global_position + Vector2(0, health_bar_offset),
 			info.amount, Color(1, 0.85, 0.2) if info.is_crit else Color.WHITE)
+	Audio.sfx("crit" if info.is_crit else "hit", global_position)
 	sprite.modulate = Color(4, 4, 4)
 	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.15)
 	Effects.hit(hurtbox.global_position + Vector2(0, -10 if uses_gravity else 0), info.origin, info.is_heavy or info.is_crit)
@@ -265,6 +266,7 @@ func _die() -> void:
 	if randf() < key_drop_chance:
 		LootPickup.spawn_key(get_parent(), position + Vector2(0, -12))
 	died.emit(self)
+	Audio.sfx("enemy_death", global_position)
 	Effects.spawn(Effects.ENEMY_DEATH, global_position + Vector2(0, -10 if uses_gravity else 0))
 	var tw := create_tween()
 	tw.tween_property(self, "modulate", Color(1, 1, 1, 0), 0.25)
