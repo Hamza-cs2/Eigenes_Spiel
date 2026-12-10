@@ -42,6 +42,13 @@ static func candidate_cells(room: RoomTemplate, all_rooms: Array = []) -> Array[
 	for holder in ["EnemySpawns", "ItemSpawns"]:
 		for m in room.get_markers(holder):
 			avoid.append(m.position)
+	# Enemies already spawned (also on generated spawn points) and the guarded key: no hazard under them.
+	if room.guarded_key_spot != Vector2.INF:
+		avoid.append(room.guarded_key_spot)
+	if room.enemies_root:
+		for e in room.enemies_root.get_children():
+			if e is Node2D:
+				avoid.append(room.to_local((e as Node2D).global_position))
 	for n in ["PlayerSpawn", "LevelExit", "RelicSpawn", "BossSpawn"]:
 		var m := room.get_node_or_null(n) as Node2D
 		if m:

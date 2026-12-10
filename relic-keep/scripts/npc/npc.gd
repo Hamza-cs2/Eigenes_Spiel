@@ -17,6 +17,9 @@ const DIALOG_SCENE := preload("res://scenes/ui/dialog_box.tscn")
 
 var player_inside := false
 var _box: DialogBox
+## FIX2: process frame in which the dialog/menu closed; interact is ignored in it and the next one,
+## so the press that closed it can't open it again.
+var _closed_frame := -10
 
 @onready var prompt: InputPrompt = $InputPrompt
 
@@ -43,7 +46,14 @@ func _is_talking() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if player_inside and not _is_talking() and event.is_action_pressed(&"interact"):
 		get_viewport().set_input_as_handled()
-		talk()
+		if Engine.get_process_frames() - _closed_frame > 1:
+			talk()
+
+
+## Call when the dialog/menu closed (starts the one-frame interact cooldown).
+func _mark_closed() -> void:
+	_closed_frame = Engine.get_process_frames()
+	prompt.visible = player_inside
 
 
 func talk() -> bool:
@@ -59,5 +69,5 @@ func talk() -> bool:
 func _on_finished(choice_id: String) -> void:
 	_box.queue_free()
 	_box = null
-	prompt.visible = player_inside
+	_mark_closed()
 	dialog_finished.emit(choice_id)

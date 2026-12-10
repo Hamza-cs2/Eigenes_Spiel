@@ -12,7 +12,7 @@ func talk() -> bool:
 		return false
 	menu = MENU_SCENE.instantiate() as CollectorMenu
 	get_tree().root.add_child(menu)
-	menu.tree_exited.connect(func() -> void: prompt.visible = player_inside)
+	menu.tree_exited.connect(_mark_closed)
 	prompt.visible = false
 	return true
 

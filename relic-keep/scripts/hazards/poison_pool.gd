@@ -16,6 +16,7 @@ var _life := 0.0
 
 func _ready() -> void:
 	add_to_group("hazards")
+	add_to_group("patrol_avoid") # enemies turn around before it while patrolling
 	_life = lifetime
 	_t = apply_interval
 

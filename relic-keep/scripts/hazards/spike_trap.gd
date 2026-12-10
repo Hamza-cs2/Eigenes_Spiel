@@ -41,6 +41,7 @@ func _ready() -> void:
 	player_hitbox.damage = damage
 	enemy_hitbox.damage = damage
 	add_to_group("hazards")
+	add_to_group("patrol_avoid") # enemies turn around before it while patrolling
 	enemy_hitbox.source = self
 	player_hitbox.source = self
 	_set_state(State.HIDDEN)
