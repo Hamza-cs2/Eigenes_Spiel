@@ -1,18 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://hbkp2s710ale"]
 
-[ext_resource type="Script" path="res://scripts/enemies/archer_enemy.gd" id="1_s"]
-[ext_resource type="Texture2D" path="res://assets/sprites/archer.png" id="2_t"]
+[ext_resource type="Script" uid="uid://bgvtju7iw7vi4" path="res://scripts/enemies/archer_enemy.gd" id="1_s"]
+[ext_resource type="Texture2D" uid="uid://bcrt5nt1ftgyc" path="res://assets/sprites/archer.png" id="2_t"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
 [ext_resource type="PackedScene" path="res://scenes/combat/projectile.tscn" id="5_ar"]
-
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
+
 [sub_resource type="RectangleShape2D" id="Body"]
 size = Vector2(10, 18)
 
 [sub_resource type="RectangleShape2D" id="Hurt"]
 size = Vector2(12, 18)
 
-[node name="Archer" type="CharacterBody2D"]
+[node name="Archer" type="CharacterBody2D" unique_id=1728487056]
 collision_layer = 4
 collision_mask = 193
 script = ExtResource("1_s")
@@ -21,21 +21,22 @@ max_hp = 22
 move_speed = 45.0
 attack_damage = 8
 aggro_range = 170.0
-attack_cooldown = 2.0
 vertical_aggro = 90.0
 lose_aggro_range = 300.0
 patrol_radius = 70.0
+attack_range = 16.0
+attack_cooldown = 3.0
 coin_drop = Vector2i(3, 5)
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1790554115]
 position = Vector2(0, -9)
 texture = ExtResource("2_t")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1900904929]
 position = Vector2(0, -9)
 shape = SubResource("Body")
 
-[node name="Hurtbox" parent="." instance=ExtResource("4_hu")]
+[node name="Hurtbox" parent="." unique_id=48917395 instance=ExtResource("4_hu")]
 collision_mask = 8
 rehit_delay = 0.1
 
@@ -43,9 +44,9 @@ rehit_delay = 0.1
 position = Vector2(0, -9)
 shape = SubResource("Hurt")
 
-[node name="Muzzle" type="Marker2D" parent="."]
+[node name="Muzzle" type="Marker2D" parent="." unique_id=556546028]
 position = Vector2(8, -12)
 
-[editable path="Hurtbox"]
+[node name="StatusComponent" parent="." unique_id=1530553195 instance=ExtResource("99_status")]
 
-[node name="StatusComponent" parent="." instance=ExtResource("99_status")]
+[editable path="Hurtbox"]

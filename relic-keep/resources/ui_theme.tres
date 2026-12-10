@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=3 format=3]
+[gd_resource type="Theme" format=3 uid="uid://bixpt574ulia6"]
 
 [sub_resource type="StyleBoxFlat" id="focus_gold"]
 content_margin_left = 2.0
@@ -36,6 +36,6 @@ Button/colors/font_focus_color = Color(1, 0.9, 0.5, 1)
 Button/styles/focus = SubResource("focus_gold")
 CheckButton/colors/font_focus_color = Color(1, 0.9, 0.5, 1)
 CheckButton/styles/focus = SubResource("focus_gold")
+HSlider/styles/focus = SubResource("focus_gold_slider")
 OptionButton/colors/font_focus_color = Color(1, 0.9, 0.5, 1)
 OptionButton/styles/focus = SubResource("focus_gold")
-HSlider/styles/focus = SubResource("focus_gold_slider")
