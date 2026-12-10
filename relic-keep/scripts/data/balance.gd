@@ -112,3 +112,8 @@ static func get_default() -> Balance:
 @export_range(0.0, 1.0) var vault_equipment_chance := 0.35
 ## Chance that a mini boss additionally drops a weapon/skill.
 @export_range(0.0, 1.0) var miniboss_equipment_chance := 0.6
+@export_group("Collapse")
+@export var collapse_delay := 6.0
+@export var collapse_speed := 38.0
+@export var collapse_damage := 25
+@export var collapse_tick := 0.5

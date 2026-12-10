@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level/collapse_zone.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://scenes/combat/hitbox.tscn" id="2_hb"]
+
+[sub_resource type="RectangleShape2D" id="Shape"]
+size = Vector2(640, 320)
+
+[sub_resource type="Gradient" id="Ramp"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.85, 0.7, 0.5, 0.8, 0.5, 0.4, 0.3, 0)
+
+[node name="CollapseZone" type="Node2D"]
+script = ExtResource("1_s")
+
+[node name="Hitbox" parent="." instance=ExtResource("2_hb")]
+collision_layer = 16
+once_per_activation = true
+
+[node name="CollisionShape2D" parent="Hitbox" index="0"]
+shape = SubResource("Shape")
+
+[node name="Rocks" type="CPUParticles2D" parent="."]
+amount = 24
+lifetime = 1.6
+emission_shape = 3
+emission_rect_extents = Vector2(320, 2)
+direction = Vector2(0, 1)
+spread = 6.0
+gravity = Vector2(0, 300)
+initial_velocity_min = 20.0
+initial_velocity_max = 60.0
+scale_amount_min = 1.5
+scale_amount_max = 3.0
+color = Color(0.45, 0.38, 0.3, 1)
+
+[node name="Dust" type="CPUParticles2D" parent="."]
+amount = 20
+lifetime = 2.0
+emission_shape = 3
+emission_rect_extents = Vector2(320, 2)
+direction = Vector2(0, 1)
+spread = 30.0
+gravity = Vector2(0, 8)
+initial_velocity_min = 5.0
+initial_velocity_max = 20.0
+scale_amount_min = 3.0
+scale_amount_max = 6.0
+color_ramp = SubResource("Ramp")
+
+[editable path="Hitbox"]

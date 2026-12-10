@@ -503,3 +503,9 @@ Level
 Lurker (scenes/enemies/lurker.tscn, lurker_enemy.gd extends MeleeEnemy): 34 HP, fast; Sprite alpha 0 unless inside any enabled "light_sources" light.
 ```
 1-2 lanterns per room on floor spots (HazardPlacer cells). Lights are only created when lit, so <= ~12 active. `lurker` added to RoomTemplate.ENEMY_SCENES. Test: tools/tests/test_r9.gd.
+
+## R10 – Collapsing Mine
+- `CollapseTwist` (`scripts/level/twists/collapse_twist.gd`, Node, set as `collapsing_mine.tres` `twist_script`): `critical_path(rooms)` = BFS start -> nearest END over rooms whose connected exits share a door position; spawns the front.
+- `scenes/level/collapse_front.tscn` (`CollapseFront` Node2D: Wall Polygon2D, Embers CPUParticles2D, child `CollapseWarning`): starts after `delay` (Balance `collapse_delay` 6 s), moves along room centres at `collapse_speed` 38 px/s; each room it reaches gets `collapse_zone.tscn` (`CollapseZone` Node2D: Hitbox layer 5 re-armed every `collapse_tick` 0.5 s for `collapse_damage` 25, source in group `hazards`; `Rocks` + `Dust` CPUParticles2D). Falling rocks (`scenes/hazards/falling_rock.tscn`) drop near the player in rooms ahead of the front.
+- `scenes/ui/collapse_warning.tscn` (own CanvasLayer 90, red vignette shader + `player.shake` pulses within 200 px of the front).
+- Sapper (`scenes/enemies/sapper.tscn`, `SapperEnemy extends Enemy`, 28 HP): chases, `plant_bomb()` -> `scenes/hazards/sapper_bomb.tscn` (`SapperBomb`, PlayerHitbox layer 5 + EnemyHitbox layer 4, fuse 1.2 s, radius 40). Kind `sapper` in `RoomTemplate.ENEMY_SCENES`, weight 3 in the region. Balance group "Collapse". Test: `tools/tests/test_r10.gd`.

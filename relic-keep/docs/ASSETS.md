@@ -73,3 +73,7 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `portrait.png` 32x32, `flask_full.png` / `flask_empty.png` 8x16 (bottle drawn in the middle 12 rows; shown at 8x12)
 
 - `assets/sprites/level/light_soft.png` 128x128, soft radial gradient (R9 light texture); `lantern.png` 16x32; `assets/sprites/enemies/lurker.png` 16x32 (placeholders).
+
+- `assets/sprites/enemies/sapper.png` 16x16, single frame, placeholder (R10)
+- `assets/sprites/hazards/sapper_bomb.png` 8x8, single frame, placeholder (R10)
+- `assets/sprites/hazards/falling_rock.png` 8x8, single frame, placeholder (R10)
