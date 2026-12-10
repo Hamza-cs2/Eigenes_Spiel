@@ -94,3 +94,8 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/enemies/frost_archer.png` 16x32, single frame, pale-blue placeholder (figure 10x18 at bottom) (R4)
 - `assets/sprites/hazards/ice_floor.png` 16x8, single frame, tiled x3 (texture_repeat) by ice_floor.tscn (R4)
 - `assets/sprites/hazards/ceiling_icicle.png` 8x16, single frame, placeholder (R4)
+
+- `assets/sprites/enemies/clockwork_sentry.png` 16x16, `clockwork_sentry_barrel.png` 8x4, single frame, placeholders (R5)
+- `assets/sprites/hazards/gear_platform.png` 16x8 (tiled to width via region + texture_repeat), `gear_cog.png` 16x16 (R5)
+- `assets/sprites/hazards/pendulum_mount.png` 16x8, `pendulum_rod.png` 4x32 (scaled to `length`), `pendulum_blade.png` 16x16 (shown rotated 45°, x0.75) (R5)
+- `assets/audio/sfx/clock_tick.wav` sfx id `clock_tick` (tools/gen_placeholder_sfx.py) (R5)
