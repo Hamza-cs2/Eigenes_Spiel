@@ -27,6 +27,8 @@ signal summon_requested(kind: String, global_pos: Vector2)
 @export var projectile_scene: PackedScene
 @export var summon_kinds: PackedStringArray = []
 @export var max_summons := 3
+## Telegraphs never get shorter than this (phase 2 speeds wind-ups up). 0 = off.
+@export var min_windup := 0.0
 
 var active := false
 var phase := 1
@@ -96,13 +98,18 @@ func _ai(delta: float) -> void:
 	if options.is_empty():
 		velocity.x = facing * move_speed
 		return
-	var choice: String = options[randi() % options.size()]
+	var choice := _choose_attack(options, dist)
 	call("_attack_" + choice)
 
 
 ## Override in subclasses: extra attack names (calls _attack_<name>) available this turn.
 func _extra_options(_dist: float) -> Array[String]:
 	return []
+
+
+## Override in subclasses: pick one of the options (default: uniform random).
+func _choose_attack(options: Array[String], _dist: float) -> String:
+	return options[randi() % options.size()]
 
 
 func _enter_phase2() -> void:
@@ -116,6 +123,7 @@ func _next_pause() -> float:
 
 
 func _windup(time: float, color: Color) -> void:
+	time = maxf(time, min_windup)
 	var tw := create_tween()
 	tw.tween_property(sprite, "modulate", color, time)
 	await get_tree().create_timer(time, false).timeout

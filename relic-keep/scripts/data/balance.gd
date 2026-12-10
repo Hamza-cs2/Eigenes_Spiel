@@ -129,3 +129,7 @@ static func get_default() -> Balance:
 @export var small_room_area := 600.0
 ## Strength of the small-room preference (0 = off, 1 = weight ∝ small_room_area / area).
 @export var room_size_bias := 1.0
+
+@export_group("Bosses")
+## B10: Warden mini boss base HP (level/loop scaling is applied on top by the arena).
+@export var warden_hp := 550

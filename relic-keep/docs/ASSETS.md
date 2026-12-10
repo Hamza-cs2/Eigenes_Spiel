@@ -79,3 +79,6 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/hazards/falling_rock.png` 8x8, single frame, placeholder (R10)
 
 - `assets/sprites/enemies/penitent.png` 16x32, single frame, placeholder (R11)
+
+- `assets/sprites/bosses/warden_chain.png` 128x16, single frame, placeholder (B10 chain sweep, shown at 112x10)
+- `assets/sprites/bosses/warden_shield.png` 16x32, single frame, placeholder (B10 shield bash)

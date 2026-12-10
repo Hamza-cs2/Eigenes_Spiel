@@ -514,3 +514,14 @@ Lurker (scenes/enemies/lurker.tscn, lurker_enemy.gd extends MeleeEnemy): 34 HP, 
 - `data/regions/cursed_cathedral.tres` → `twist_script = scripts/level/twists/curse_twist.gd` (child "Twist" of the level, `setup(level)`): sets `GameState.force_elite`, `no_health_orbs`, `flask_disabled`; makes already-spawned enemies elite (random affix); adds `scenes/effects/curse_motes.tscn` (CPUParticles2D, follows camera).
 - Flags are cleared in `GameState.enter_region()` / `start_new_run()`. Shards x`Balance.curse_shard_mult` (3.0) in `GameState.add_shards` when `region_id == "cursed_cathedral"`.
 - `scenes/enemies/penitent.tscn` (`PenitentEnemy` extends Enemy): CharacterBody2D > Sprite, CollisionShape2D, Hurtbox, StatusComponent. 40 HP, slow walker; on death spawns `PenitentBlast` (Node2D, 0.6 s telegraph, r=48, 25 dmg to player + enemies). Placeholder sprite `assets/sprites/enemies/penitent.png` 16x32 (copy of ghoul).
+
+## B10 – Warden rework
+Mini boss `scenes/enemies/warden.tscn` now uses `scripts/enemies/warden_boss.gd` (`WardenBoss extends BossEnemy`). Base HP = `Balance.warden_hp` (550, group "Bosses"); arena level/loop scaling on top. Drops unchanged.
+- Attacks: slash, charge (base) + shield_bash (short knockback + 0.6 s stun), leap_slam (lands on the player's spot, small shockwaves both ways), chain_sweep (wide low swipe – jump it). Every telegraph 0.4–0.7 s (`min_windup`) = color flash + lean-back pose.
+- Choice: `close_weights` / `far_weights` (by `close_range`), never 3× the same (`BossEnemy._choose_attack` hook). Phase 2 (50 %): faster, adds `combo` (2 slashes), roars once → 2 walkers (`roar_summons`).
+```
+Warden (CharacterBody2D, WardenBoss) ... as before, plus
+  AttackPivot/ShieldBash  (warden_shield_bash.tscn: Hitbox L5 26x32 + Shield sprite)
+  AttackPivot/ChainSweep  (warden_chain_sweep.tscn: Hitbox L5 112x10 at ground + Chain sprite = ground telegraph)
+shockwave_scene = scenes/combat/warden_shockwave.tscn (small, short-lived Projectile)
+```
