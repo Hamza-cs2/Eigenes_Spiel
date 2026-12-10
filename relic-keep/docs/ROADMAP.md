@@ -33,7 +33,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 
 ## Wave 7 (2026-12-10, user feedback)
 - [x] D1 **Feel/density (coordinator):** player z_index above world objects, longer jumps (AIR_SPEED_MULT 1.3 + floaty apex), enemy count scales with room area + generated spawn points on real floor, template weights favour small rooms (Balance "Density"), hazards/spawns only inside rooms between exits, run dust from the trailing foot.
-- [ ] FIX1 **Close enemy spawns in generated corridors** (core test "no enemies spawn inside each other").
+- [x] FIX1 **Close enemy spawns in generated corridors** (core test "no enemies spawn inside each other").
 - [ ] U9 **Keyboard-only menus (Dark Souls style):** every menu navigable with WASD/arrows (+ D-pad), E = confirm, Q = back (+ gamepad A/B), first button focused on open, no Enter/mouse needed.
 - [ ] B10 **Warden rework:** more HP and attack variety (user: too little HP, too few attacks).
 - [ ] R8b **Small dense room pack:** many small, complex rooms with verticality and plenty of spawn markers.
