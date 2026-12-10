@@ -121,7 +121,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] U3 **InputPrompt** label scene showing the current key/button, auto-switches keyboard/gamepad.
 - [x] U4 **HUD v2 (Blasphemous-style):** top-left portrait frame + red HP bar + blue MP bar + flask bottle icons (full/empty) + relic icons + status icons; top-right framed coins/shards/keys + act/loop; bottom-right framed main hand / off-hand / skill Q / skill R slots with key prompts + cooldown/MP-cost overlay; all frames = pow2 NinePatch placeholders. (status icons + relic icons pending)
 - [ ] U5 **Inventory v2:** tooltips with stat compare, weapon + skill sections.
-- [ ] U6 **Main menu v2 + credits + pause polish** (credits from `data/text/credits.txt`).
+- [x] U6 **Main menu v2 + credits + pause polish** (credits from `data/text/credits.txt`).
 - [x] U7 **Tutorial:** 5 hand-built rooms (move/jump, dash, light/heavy, off-hand + skill + flask, pickups + shop), signs with InputPrompt, skippable, flag in MetaState.
 - [ ] U8 **Map v2:** route overview (acts, visited regions, chosen doors), hard regions marked.
 

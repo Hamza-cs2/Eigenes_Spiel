@@ -662,7 +662,7 @@ BossPresentation (Node, boss_presentation.gd) -> Card (CanvasLayer, layer 20) ->
 - Tunables: exports on the scene root (card fade/hold, camera times/zoom, slow-mo scale/time).
 
 ## M6 – Codex screen, L2 – Lore notes
-`scenes/ui/codex_screen.tscn` (`CodexScreen`), opened with `CodexScreen.open(any_node)` (pauses, restores the pause state on close). Entry points: main menu `CodexButton` (appended after Quit), pause menu `CodexButton` (appended after Abandon), hub `CodexLectern` (E).
+`scenes/ui/codex_screen.tscn` (`CodexScreen`), opened with `CodexScreen.open(any_node)` (pauses, restores the pause state on close). Entry points: main menu `CodexButton` (in QuitRow: Quit → D → Credits → D → Codex), pause menu `CodexButton` (between Settings and Abandon, so Abandon stays last), hub `CodexLectern` (E).
 ```
 CodexScreen (CanvasLayer, layer 25, process always, codex_screen.gd)
 └─ Root (Control) > Dim (ColorRect), Box (VBox)
@@ -676,3 +676,20 @@ LoreNote (Area2D layer 6 mask 2, lore_note_pickup.gd `LoreNotePickup`) > Icon (S
 - Data: `CodexScreen.entries_for(tab)`; progress in `CodexBook` (static, `scripts/meta/codex_book.gd`) = arrays in `MetaState.flags`: `codex_seen`, `lore_notes`, `regions_visited`. Hooks (one line each in GameState): `item_picked_up`, `equip_weapon`, `equip_skill`, start weapon, `enter_region`.
 - Lore notes: `LoreNoteData` .tres in `data/lore_notes/` (auto-loaded; id, order, title_key, body_key, optional region_id = preferred region). 20 notes, text in `data/text/lore_notes.csv`. Level calls `LoreNotePickup.place_in_level()` after the scrolls: chance `Balance.lore_note_chance` (0.35) / `lore_note_chance_hard` (0.75), one uncollected note on a normal-room spot.
 - Text: `data/text/codex.csv` (CX_*). Tests: `tools/tests/test_m6.gd`, `test_l2.gd`.
+
+## U6 – Main menu v2 + credits + pause polish
+- Main menu: `Background` = `scenes/ui/menu_background.tscn` (dark base, radial glow, rising embers, vignette – all generated, no files), title with outline/shadow + gold line, `VersionLabel` bottom-left (`application/config/version`, else `MainMenu.fallback_version` "0.1.0-dev"), `CreditsButton` right of Quit (A/D; W/S from it act like from Quit; vertical Start/Settings/Quit order unchanged).
+- `scenes/ui/credits_screen.tscn` (`CreditsScreen`, `scripts/ui/credits_screen.gd`): reads `credits_path` (default `res://data/text/credits.txt`; `# Heading` (tr()'d), `## comment`, empty line = spacer). Auto-scrolls (`auto_scroll_speed`), W/S hold to scroll (`manual_scroll_speed`, auto resumes after `auto_resume_delay`), E on Back / Q / Esc closes (`closed` signal). Export note: add `*.txt` to the export include filter.
+- `scenes/ui/confirm_box.tscn` (`ConfirmBox`, reusable): `ask(text)`, signals `confirmed` / `cancelled`; No focused first, A/D switch, Q/Esc = No.
+- Pause menu: framed panel + gold title; Abandon opens `ConfirmAbandon` (ConfirmBox) before `abandon_requested`.
+- Text: `data/text/u6.csv` (MENU_CREDITS, MENU_VERSION, CREDITS_*, PAUSE_CONFIRM_ABANDON, CONFIRM_YES/NO).
+```
+MainMenu (Control, main_menu.gd)
+├─ Background (menu_background.tscn), Box (VBox) > Title, TitleLine, Subtitle, Spacer,
+│     StartRow > StartButton, TutorialButton; SettingsButton; QuitRow > QuitButton, CreditsButton; BestLabel
+├─ VersionLabel, Settings (settings_menu.tscn), Credits (credits_screen.tscn), MenuInput, MenuPrompts
+MenuBackground (Control, mouse ignore) > Base (ColorRect), Glow (TextureRect), Embers (Node2D) > Particles (CPUParticles2D), Vignette (TextureRect)
+CreditsScreen (Control, always) > Dim, Box (VBox) > Title, Scroll (ScrollContainer, bar hidden) > Lines (VBox, built from file), BackButton
+ConfirmBox (Control, always) > Dim, Panel (PanelContainer) > VBox > Message, Buttons > NoButton, YesButton
+PauseMenu (CanvasLayer) > Dim, Frame (Panel), Box > Title, TitleLine, Resume/Settings/AbandonButton; Inventory, Settings, ConfirmAbandon
+- Test: `tools/tests/test_u6.gd`.

@@ -4,6 +4,15 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="2_p"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="3_set"]
+[ext_resource type="PackedScene" path="res://scenes/ui/confirm_box.tscn" id="4_cb"]
+
+[sub_resource type="StyleBoxFlat" id="pause_frame"]
+bg_color = Color(0.07, 0.05, 0.11, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.85, 0.4, 0.6)
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -16,22 +25,41 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0, 0, 0, 0.6)
 
+[node name="Frame" type="Panel" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -316.0
+offset_top = -64.0
+offset_right = -124.0
+offset_bottom = 60.0
+theme_override_styles/panel = SubResource("pause_frame")
+
 [node name="Box" type="VBoxContainer" parent="."]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -300.0
-offset_top = -56.0
-offset_right = -160.0
-offset_bottom = 56.0
+offset_left = -308.0
+offset_top = -66.0
+offset_right = -132.0
+offset_bottom = 62.0
 theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="Box"]
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 16
 text = "PAUSE_TITLE"
 horizontal_alignment = 1
+
+[node name="TitleLine" type="ColorRect" parent="Box"]
+custom_minimum_size = Vector2(0, 1)
+color = Color(1, 0.85, 0.4, 0.4)
 
 [node name="ResumeButton" type="Button" parent="Box"]
 unique_name_in_owner = true
@@ -41,13 +69,14 @@ text = "PAUSE_RESUME"
 unique_name_in_owner = true
 text = "S_BUTTON"
 
-[node name="AbandonButton" type="Button" parent="Box"]
-unique_name_in_owner = true
-text = "PAUSE_ABANDON"
-
 [node name="CodexButton" type="Button" parent="Box"]
 unique_name_in_owner = true
 text = "CX_BUTTON"
+
+[node name="AbandonButton" type="Button" parent="Box"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(1, 0.6, 0.55, 1)
+text = "PAUSE_ABANDON"
 
 [node name="Inventory" parent="." instance=ExtResource("2_p")]
 unique_name_in_owner = true
@@ -57,5 +86,9 @@ offset_right = 620.0
 offset_bottom = 340.0
 
 [node name="Settings" parent="." instance=ExtResource("3_set")]
+unique_name_in_owner = true
+visible = false
+
+[node name="ConfirmAbandon" parent="." instance=ExtResource("4_cb")]
 unique_name_in_owner = true
 visible = false
