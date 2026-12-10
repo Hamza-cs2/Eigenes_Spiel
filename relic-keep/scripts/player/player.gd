@@ -393,7 +393,7 @@ func _apply_attack_data(hb: Hitbox, a: AttackData, w: WeaponData) -> void:
 		if cs.shape is RectangleShape2D:
 			(cs.shape as RectangleShape2D).size = a.hitbox_size
 	var list: Array = []
-	for id in w.statuses + a.statuses:
+	for id in w.statuses + (a.statuses if randf() < a.status_chance else []):
 		var path := "res://data/statuses/%s.tres" % id
 		if ResourceLoader.exists(path):
 			list.append(load(path))
@@ -431,7 +431,7 @@ func _swing() -> void:
 	if atk.lunge != 0.0 and is_on_floor() and knockback_time <= 0.0:
 		velocity.x = facing * atk.lunge
 	var dmg: float = GameState.get_stat("damage") * atk.damage_mult
-	hitbox.is_crit = _roll_crit()
+	hitbox.is_crit = _roll_crit(atk.crit_bonus)
 	if hitbox.is_crit:
 		dmg *= 2.0
 	hitbox.damage = roundi(dmg)
@@ -537,7 +537,7 @@ func _heavy_swing() -> void:
 	sprite.modulate = Color.WHITE
 	_apply_aim_assist(dir, heavy_slash)
 	var dmg := GameState.get_stat("damage") * atk.damage_mult * GameState.get_stat("heavy_damage")
-	heavy_hitbox.is_crit = _roll_crit()
+	heavy_hitbox.is_crit = _roll_crit(atk.crit_bonus)
 	if heavy_hitbox.is_crit:
 		dmg *= 2.0
 	heavy_hitbox.damage = roundi(dmg)
@@ -545,6 +545,11 @@ func _heavy_swing() -> void:
 	_apply_attack_data(heavy_hitbox, atk, w)
 	heavy_hitbox.set_active(true)
 	heavy_slash.visible = true
+	if atk.spawn_scene != null:
+		var fx := atk.spawn_scene.instantiate() as Node2D
+		fx.position = get_parent().to_local(heavy_hitbox.global_position + Vector2(atk.hitbox_offset.x * facing, 0))
+		get_parent().add_child(fx)
+		fx.call("setup", self, heavy_hitbox.damage, heavy_hitbox.statuses)
 	if is_on_floor() and knockback_time <= 0.0:
 		velocity.x = facing * atk.lunge
 	_squash(Vector2(1.3, 0.8))
@@ -592,11 +597,11 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 var next_hit_crit := false
 
 
-func _roll_crit() -> bool:
+func _roll_crit(bonus := 0.0) -> bool:
 	if next_hit_crit:
 		next_hit_crit = false
 		return true
-	return randf() < GameState.get_stat("crit_chance")
+	return randf() < GameState.get_stat("crit_chance") + bonus
 
 
 # ---------------------------------------------------------------- getting hurt
@@ -604,10 +609,17 @@ func _roll_crit() -> bool:
 func _on_hurt(info: DamageInfo) -> void:
 	if dead:
 		return
+	var incoming := info.amount
 	if has_node("OffHandUser"):
 		info = $OffHandUser.modify_incoming_damage(info)
 	if info.amount <= 0:
+		if incoming > 0:
+			GameState.heal_player(roundi(GameState.get_stat("parry_heal")))  # K5
 		return  # parried
+	for b in get_tree().get_nodes_in_group("player_barrier"):  # K3 Relic Barrier
+		info.amount = b.absorb(info.amount)
+	if info.amount <= 0:
+		return
 	if status:
 		status.apply_all(info.statuses)
 	var armor := GameState.get_stat("armor")

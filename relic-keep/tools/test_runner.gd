@@ -259,6 +259,14 @@ func _play_test() -> void:
 	check(GameState.depth == 1, "run starts on level 1 (%s)" % lvl.region.name)
 	check(player.is_on_floor(), "player stands on the floor in the start room")
 	check(player.camera.limit_right == int(lvl.bounds.end.x), "camera limited to the whole level")
+	# Guarded keys, checked again under "locked rooms + keys". The test teleports the player all
+	# over the level (platforms, ledges, ...), so the key magnet may legitimately pick one up.
+	var guarded_keys_picked: Array[Node] = []
+	for r in lvl.rooms:
+		if r.guarded_key:
+			for k in r.get_children():
+				if k is LootPickup and k.kind == LootPickup.Kind.KEY:
+					k.tree_exiting.connect(func() -> void: if k._collected: guarded_keys_picked.append(r))
 
 	# Movement
 	var x0 := player.global_position.x
@@ -734,7 +742,13 @@ func _play_test() -> void:
 	var coins0 := GameState.coins
 	var victim: Enemy = start_room.spawn_enemy("brute", start_room.to_local(spawn + Vector2(40, -1)))
 	await wait(0.4)
+	var death_pos := victim.global_position
 	victim._die()
+	# Coins bounce up to ~40 px sideways; stand where the brute died so every coin lands inside
+	# the magnet range (from 40 px away a coin flying the other way could land out of reach).
+	await wait(0.1)
+	player.global_position = death_pos + Vector2(0, -1)
+	player.velocity = Vector2.ZERO
 	await wait(2.0)
 	check(GameState.coins > coins0, "killing an enemy drops coins that fly to you (%d -> %d)" % [coins0, GameState.coins])
 
@@ -803,7 +817,8 @@ func _play_test() -> void:
 	if key_room:
 		await wait(0.2)
 		var keys_in_room := key_room.get_children().filter(func(n: Node) -> bool: return n is LootPickup and n.kind == LootPickup.Kind.KEY)
-		check(keys_in_room.size() == 1, "guarded key lies in its room")
+		var picked := guarded_keys_picked.has(key_room)
+		check(keys_in_room.size() + int(picked) == 1, "guarded key lies in its room (%d there, picked up by the test player: %s)" % [keys_in_room.size(), picked])
 
 	print("--- mini boss")
 	var arena: BossArena = null

@@ -10,7 +10,8 @@ enum Rarity { COMMON, RARE, LEGENDARY }
 @export var rarity: Rarity = Rarity.COMMON
 ## Stat bonuses added to GameState.BASE_STATS. Valid keys:
 ## max_hp, damage, attack_speed, move_speed, dash_cooldown, extra_jumps, lifesteal, crit_chance, armor,
-## heavy_damage
+## heavy_damage, skill_cooldown, max_mp, mp_regen,
+## status_damage, block_power, dmg_vs_burning, parry_heal, flask_heal (K5)
 @export var stats: Dictionary = {}
 ## Instant heal when picked up.
 @export var heal := 0

@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="PermUpgradeData" format=3]
 
 [ext_resource type="Script" path="res://scripts/meta/perm_upgrade_data.gd" id="1_p"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/perm_upgrades/shop_reroll.png" id="q1_icon"]
 
 [resource]
 script = ExtResource("1_p")
+icon = ExtResource("q1_icon")
 id = &"shop_reroll"
 name_key = "PU_SHOP_REROLL"
 desc_key = "PU_SHOP_REROLL_DESC"

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/crossbow_turret_skill.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://scenes/combat/projectile.tscn" id="2_p"]
+[ext_resource type="Texture2D" path="res://assets/sprites/skills/crossbow_turret.png" id="3_t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/skills/crossbow_bolt.png" id="4_b"]
+
+[node name="CrossbowTurret" type="Node2D"]
+script = ExtResource("1_s")
+bolt_scene = ExtResource("2_p")
+bolt_texture = ExtResource("4_b")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -8)
+texture = ExtResource("3_t")
+
+[node name="Muzzle" type="Marker2D" parent="."]
+position = Vector2(0, -11)

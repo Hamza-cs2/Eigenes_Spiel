@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://ch6r87omk7g75"
+
+[deps]
+
+files=["res://data/text/boss_presentation.en.translation", "res://data/text/boss_presentation.de.translation"]
+
+source_file="res://data/text/boss_presentation.csv"
+dest_files=["res://data/text/boss_presentation.en.translation", "res://data/text/boss_presentation.de.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

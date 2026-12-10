@@ -17,3 +17,10 @@ extends Resource
 @export var anim := "slash"
 ## Status effect ids applied on hit (data/statuses once they exist).
 @export var statuses: Array[String] = []
+## W8: chance (0..1) that this attack's own `statuses` apply on a hit (weapon statuses always apply).
+@export_range(0.0, 1.0) var status_chance := 1.0
+## W8: added to the crit_chance stat for this attack.
+@export var crit_bonus := 0.0
+## W8: optional scene spawned at the hitbox when the hit comes out (e.g. hammer shockwave).
+## Its root gets `setup(source, damage, statuses)` if it has that method.
+@export var spawn_scene: PackedScene

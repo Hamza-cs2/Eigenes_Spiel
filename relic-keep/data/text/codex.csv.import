@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://p6d8yumuc0pr"
+
+[deps]
+
+files=["res://data/text/codex.en.translation", "res://data/text/codex.de.translation"]
+
+source_file="res://data/text/codex.csv"
+dest_files=["res://data/text/codex.en.translation", "res://data/text/codex.de.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

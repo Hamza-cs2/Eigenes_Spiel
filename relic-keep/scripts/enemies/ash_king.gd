@@ -32,7 +32,7 @@ extends BossEnemy
 @export var fire_wave_scene: PackedScene
 @export var wave_speed := 150.0
 @export_group("Embers (B6)")
-## Summoned helper (placeholder: walker tinted orange, burning hits) until an Ember Knight exists.
+## Summoned helper: R6 Ember Knight (scenes/enemies/ember_knight.tscn).
 @export var ember_scene: PackedScene
 @export var ember_count := 2
 @export var ember_tint := Color(1.8, 0.75, 0.35)

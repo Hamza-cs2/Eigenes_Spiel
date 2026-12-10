@@ -37,6 +37,7 @@ const MOUSE_BUTTONS: Dictionary = {
 
 
 func _ready() -> void:
+	add_to_group(&"input_prompts") # U2: Keybinds.refresh_prompts() after a rebind
 	_device.device_changed.connect(func(_g: bool) -> void: _refresh())
 	_refresh()
 
@@ -74,6 +75,11 @@ static func _axis_label(ev: InputEventJoypadMotion) -> String:
 		JOY_AXIS_TRIGGER_RIGHT:
 			return "RT"
 	return side + " Stick"
+
+
+## Re-reads the binding (called by Keybinds after rebinding).
+func refresh() -> void:
+	_refresh()
 
 
 func _refresh() -> void:

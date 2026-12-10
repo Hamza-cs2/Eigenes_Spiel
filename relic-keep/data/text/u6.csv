@@ -1,0 +1,9 @@
+keys,en,de
+MENU_CREDITS,Credits,Mitwirkende
+MENU_VERSION,v%s,v%s
+CREDITS_TITLE,CREDITS,MITWIRKENDE
+CREDITS_BACK,Back,Zurück
+CREDITS_MISSING,Credits file not found.,Credits-Datei nicht gefunden.
+PAUSE_CONFIRM_ABANDON,Abandon this run?\nIt counts as a death - everything is lost.,Diesen Durchlauf aufgeben?\nEr zählt als Tod - alles geht verloren.
+CONFIRM_YES,Yes,Ja
+CONFIRM_NO,No,Nein

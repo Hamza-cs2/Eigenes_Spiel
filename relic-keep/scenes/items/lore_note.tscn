@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/items/lore_note_pickup.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/lore_note.png" id="2_t"]
+
+[sub_resource type="RectangleShape2D" id="Shape"]
+size = Vector2(16, 16)
+
+[node name="LoreNote" type="Area2D"]
+collision_layer = 32
+collision_mask = 2
+script = ExtResource("1_s")
+
+[node name="Icon" type="Sprite2D" parent="."]
+position = Vector2(0, -8)
+texture = ExtResource("2_t")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -8)
+shape = SubResource("Shape")

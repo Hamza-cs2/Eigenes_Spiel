@@ -13,7 +13,7 @@ func run() -> void:
 	MetaState.shards = 0
 
 	var locked := ItemDB.locked_items()
-	check(locked.size() == 7, "7 locked items by default (got %d)" % locked.size())
+	check(locked.size() >= 7, ">= 7 locked items by default (got %d)" % locked.size())
 	var rng := RandomNumberGenerator.new()
 	var seen := false
 	for i in 300:

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LoreNoteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/lore_note_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ash_king"
+order = 13
+title_key = "LN_ASH_KING_TITLE"
+body_key = "LN_ASH_KING_BODY"
+region_id = "throne_of_ash"

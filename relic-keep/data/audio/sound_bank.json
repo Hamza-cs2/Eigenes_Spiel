@@ -89,6 +89,60 @@
    "bus": "SFX",
    "volume_db": -4,
    "pitch_rand": 0.05
+  },
+  "clock_tick": {
+   "file": "res://assets/audio/sfx/clock_tick.wav",
+   "bus": "SFX",
+   "volume_db": -8,
+   "pitch_rand": 0.04
+  },
+  "knife_throw": {
+   "file": "res://assets/audio/sfx/knife_throw.wav",
+   "bus": "SFX",
+   "volume_db": -8,
+   "pitch_rand": 0.1
+  },
+  "crossbow_shot": {
+   "file": "res://assets/audio/sfx/crossbow_shot.wav",
+   "bus": "SFX",
+   "volume_db": -4,
+   "pitch_rand": 0.05
+  },
+  "crossbow_reload": {
+   "file": "res://assets/audio/sfx/crossbow_reload.wav",
+   "bus": "SFX",
+   "volume_db": -10,
+   "pitch_rand": 0.03
+  },
+  "knife_regen": {
+   "file": "res://assets/audio/sfx/knife_regen.wav",
+   "bus": "SFX",
+   "volume_db": -14,
+   "pitch_rand": 0.02
+  },
+  "skill_turret_shot": {
+   "file": "res://assets/audio/sfx/skill_turret_shot.wav",
+   "bus": "SFX",
+   "volume_db": -10,
+   "pitch_rand": 0.05
+  },
+  "skill_barrier": {
+   "file": "res://assets/audio/sfx/skill_barrier.wav",
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_rand": 0.05
+  },
+  "skill_barrier_break": {
+   "file": "res://assets/audio/sfx/skill_barrier_break.wav",
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_rand": 0.05
+  },
+  "skill_shadow_step": {
+   "file": "res://assets/audio/sfx/skill_shadow_step.wav",
+   "bus": "SFX",
+   "volume_db": -6,
+   "pitch_rand": 0.05
   }
  },
  "music": {
@@ -142,6 +196,10 @@
   },
   "final_boss": {
    "file": "res://assets/audio/music/final_boss.wav",
+   "volume_db": -9
+  },
+  "miniboss": {
+   "file": "res://assets/audio/music/miniboss.wav",
    "volume_db": -9
   },
   "ending": {

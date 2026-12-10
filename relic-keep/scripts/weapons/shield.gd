@@ -65,7 +65,8 @@ func modify_incoming_damage(info: DamageInfo) -> DamageInfo:
 		info.statuses = []
 		_on_parry(player, info)
 		return info
-	info.amount = maxi(1, roundi(info.amount * (rare_front_mult if _rare else front_mult)))
+	var block := 1.0 - GameState.get_stat("block_power")  # K5
+	info.amount = maxi(1, roundi(info.amount * (rare_front_mult if _rare else front_mult) * block))
 	return info
 
 

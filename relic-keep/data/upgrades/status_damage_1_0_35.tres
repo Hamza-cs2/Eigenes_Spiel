@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/upgrade_data.gd" id="1_up"]
+
+[resource]
+script = ExtResource("1_up")
+id = "status_damage_1_0_35"
+upgrade_name = "+35% status damage"
+description = "+35% status damage"
+rarity = 1
+stat = "status_damage"
+amount = 0.35
+weight = 3.0

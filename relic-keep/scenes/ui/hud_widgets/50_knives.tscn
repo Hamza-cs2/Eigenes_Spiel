@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud_widgets/knives_widget.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/knife_pip.png" id="2_t"]
+
+[node name="KnivesWidget" type="HBoxContainer"]
+script = ExtResource("1_s")
+pip_texture = ExtResource("2_t")
+
+[node name="Label" type="Label" parent="."]
+theme_override_font_sizes/font_size = 8
+text = "HUD_KNIVES"
+
+[node name="Pips" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 1
+
+[node name="Regen" type="ProgressBar" parent="."]
+custom_minimum_size = Vector2(16, 4)
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.0
+show_percentage = false

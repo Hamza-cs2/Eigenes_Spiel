@@ -53,6 +53,16 @@ SOUNDS = {
     "ui_move": (synth(0.04, 700, 700, "square", 0, 0.25, 4), -10, 0.0),
     "ui_confirm": (seq(synth(0.06, 600, 600, "square", 0, 0.3, 3), synth(0.1, 900, 900, "square", 0, 0.3, 5)), -8, 0.0),
     "door": (synth(0.45, 90, 50, "saw", 0.5, 0.5, 3), -4, 0.05),
+    "clock_tick": (seq(synth(0.03, 2400, 2000, "square", 0.3, 0.35, 9), synth(0.05, 1200, 900, "sine", 0.2, 0.3, 8)), -8, 0.04),
+    "knife_throw": (synth(0.1, 1800, 700, "saw", 0.6, 0.3, 7), -8, 0.1),
+    "crossbow_shot": (seq(synth(0.04, 300, 200, "square", 0.6, 0.5, 6), synth(0.2, 900, 250, "saw", 0.4, 0.4, 6)), -4, 0.05),
+    "crossbow_reload": (seq(synth(0.05, 1500, 1500, "square", 0.3, 0.3, 8), synth(0.05, 1100, 1100, "square", 0.3, 0.3, 8)), -10, 0.03),
+    "knife_regen": (synth(0.08, 1600, 2000, "sine", 0.0, 0.25, 6), -14, 0.02),
+    # K3 skill pack B
+    "skill_turret_shot": (synth(0.12, 900, 300, "square", 0.3, 0.4, 8), -10, 0.05),
+    "skill_barrier": (synth(0.35, 300, 700, "sine", 0.0, 0.5, 3), -6, 0.05),
+    "skill_barrier_break": (synth(0.3, 800, 150, "saw", 0.4, 0.45, 6), -6, 0.05),
+    "skill_shadow_step": (synth(0.2, 200, 1200, "sine", 0.5, 0.4, 5), -6, 0.05),
 }
 
 def main():

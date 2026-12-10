@@ -3,9 +3,11 @@
 [ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
 
 [ext_resource type="Script" path="res://scripts/level/twists/darkness_twist.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/regions/sunken_catacombs.png" id="q1_icon"]
 
 [resource]
 script = ExtResource("1")
+icon = ExtResource("q1_icon")
 id = "sunken_catacombs"
 order = 6
 name_key = "REGION_SUNKEN_CATACOMBS"

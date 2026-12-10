@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/hazards/dive_shadow.tscn" id="9_ds"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/floor_fire.tscn" id="10_ff"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/fire_wave.tscn" id="11_fw"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/walker.tscn" id="12_em"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ember_knight.tscn" id="12_em"]
 [ext_resource type="PackedScene" path="res://scenes/effects/ember_burst.tscn" id="13_eb"]
 
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
@@ -35,6 +35,7 @@ dive_shadow_scene = ExtResource("9_ds")
 floor_fire_scene = ExtResource("10_ff")
 fire_wave_scene = ExtResource("11_fw")
 ember_scene = ExtResource("12_em")
+ember_tint = Color(1, 1, 1, 1)
 death_burst_scene = ExtResource("13_eb")
 shockwave_scene = ExtResource("7_sw")
 max_hp = 1500
@@ -49,6 +50,9 @@ health_bar_offset = -58.0
 coin_drop = Vector2i(150, 200)
 key_drop_chance = 0.0
 boss_title = "The Ash King"
+name_key = "BOSS_ASH_KING"
+epithet_key = "BOSS_ASH_KING_TITLE"
+presentation_slowmo = false
 attacks = PackedStringArray()
 phase2_ratio = 0.6
 attack_pause = 0.9

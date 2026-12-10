@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_name = "Tower Buckle"
+description = "Shield blocks take 40% less damage."
+rarity = 0
+stats = {"block_power": 0.4}
+heal = 0

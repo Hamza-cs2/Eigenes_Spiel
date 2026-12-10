@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/serrated_bow.png" id="3_t"]
+
+[resource]
+script = ExtResource("1_w")
+id = "serrated_bow"
+weapon_name = "Serrated Bow"
+type = 3
+rarity = 1
+icon = ExtResource("3_t")
+sprite = ExtResource("3_t")
+statuses = Array[String](["bleed"])
+price = 110
+attack_speed_mult = 1
+lootable = true
+description = "Two-handed. Charge shots like the Hunting Bow; every arrow makes enemies bleed."

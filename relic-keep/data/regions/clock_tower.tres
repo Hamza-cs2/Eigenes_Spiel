@@ -1,18 +1,25 @@
 [gd_resource type="Resource" script_class="RegionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/pendulum.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/level/decorators/gear_decorator.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/regions/clock_tower.png" id="q1_icon"]
 
 [resource]
 script = ExtResource("1")
+icon = ExtResource("q1_icon")
 id = "clock_tower"
 order = 4
 name_key = "REGION_CLOCK_TOWER"
 tint = Color(1.15, 0.9, 0.7, 1)
 clear_color = Color(0.11, 0.07, 0.05, 1)
 enemy_weights = {
-"archer": 2,
+"archer": 1,
 "brute": 1,
+"clockwork_sentry": 2,
 "walker": 3
 }
+hazards = Array[PackedScene]([ExtResource("2")])
 music_id = "clock_tower"
 is_hard = false
+decorator_script = ExtResource("3")

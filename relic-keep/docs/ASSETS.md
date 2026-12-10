@@ -94,3 +94,43 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/enemies/frost_archer.png` 16x32, single frame, pale-blue placeholder (figure 10x18 at bottom) (R4)
 - `assets/sprites/hazards/ice_floor.png` 16x8, single frame, tiled x3 (texture_repeat) by ice_floor.tscn (R4)
 - `assets/sprites/hazards/ceiling_icicle.png` 8x16, single frame, placeholder (R4)
+
+- `assets/sprites/enemies/clockwork_sentry.png` 16x16, `clockwork_sentry_barrel.png` 8x4, single frame, placeholders (R5)
+- `assets/sprites/hazards/gear_platform.png` 16x8 (tiled to width via region + texture_repeat), `gear_cog.png` 16x16 (R5)
+- `assets/sprites/hazards/pendulum_mount.png` 16x8, `pendulum_rod.png` 4x32 (scaled to `length`), `pendulum_blade.png` 16x16 (shown rotated 45°, x0.75) (R5)
+- `assets/audio/sfx/clock_tick.wav` sfx id `clock_tick` (tools/gen_placeholder_sfx.py) (R5)
+- `assets/sprites/enemies/ember_knight.png` 16x32, single frame, placeholder (R6)
+- `assets/sprites/enemies/ember_shield.png` 4x16, single frame, front shield placeholder (R6)
+- `assets/sprites/hazards/fire_vent.png` 16x4, single frame, vent grate placeholder (R6)
+- `assets/sprites/hazards/fire_vent_column.png` 16x32, single frame, flame column placeholder (scaled to column_height) (R6)
+## W8 weapon packs (`assets/sprites/weapons/`, 16x16 single frame, used as icon + sprite; made by a PIL script)
+- `broadsword.png`, `hand_axe.png`, `rapier.png`, `mace.png`, `greatsword.png`, `war_hammer.png`, `spear.png`, `ember_blade.png`, `venom_dagger.png`, `frost_spear.png`, `serrated_bow.png`
+- `hammer_shockwave.png` 32x16, single frame (ring, tweened by `scenes/weapons/hammer_shockwave.tscn`)
+## U7 tutorial (`assets/sprites/tutorial/`, single frame)
+- `sign.png` 16x16 (wooden sign post), `training_dummy.png` 16x32 (dummy, feet at the bottom)
+
+## W6 off-hand ranged
+- `assets/sprites/weapons/throwing_knives.png` 16x16, `hand_crossbow.png` 16x16 – single frame, icon + sprite (crossbow shown x0.75 on the player)
+- `assets/sprites/weapons/throwing_knife.png` 8x8, `crossbow_bolt.png` 16x8 – single frame projectiles (rotated to flight direction)
+- `assets/sprites/ui/knife_pip.png` 8x8 – HUD charge pip (tinted grey when empty)
+- `assets/audio/sfx/knife_throw.wav`, `knife_regen.wav`, `crossbow_shot.wav`, `crossbow_reload.wav` (tools/gen_placeholder_sfx.py)
+- `assets/audio/music/miniboss.wav` music id `miniboss`, mini boss fights (`tools/gen_placeholder_music.py miniboss`) (B9)
+- `scenes/ui/boss_presentation.tscn` boss name card (ColorRect band + 2 Labels, no textures) (B9)
+
+## M6 / L2 codex + lore notes
+- `assets/sprites/items/lore_note.png` 16x16, single frame – lore note pickup (`scenes/items/lore_note.tscn`)
+- `assets/sprites/npcs/codex_lectern.png` 32x32, single frame – hub codex lectern (`scenes/hub/codex_lectern.tscn`)
+- `scenes/ui/codex_screen.tscn` – no textures; shows item/region `icon` from the data .tres (black modulate = silhouette)
+
+## U6 main menu v2 / credits (no image files)
+- `scenes/ui/menu_background.tscn`: generated `GradientTexture2D` 256x256 (radial glow + vignette) + CPUParticles2D embers (no texture, 1-2 px squares). Swap Base color / gradients / particles freely.
+- `data/text/credits.txt`: placeholder credits (`# Heading`, `## comment`, plain lines, empty = spacer).
+
+## Q1 placeholder icons (16x16, single frame, `PlaceholderMaker`)
+- `assets/sprites/ui/regions/<region_id>.png` – 9 region icons (`RegionData.icon`), tinted by region tint (hard regions purple)
+- `assets/sprites/ui/perm_upgrades/<id>.png` – 8 Blacksmith upgrade icons (`PermUpgradeData.icon`)
+- `data/weapons/test_buckler.tres` uses the existing `assets/sprites/weapons/shield.png` as icon
+## K3 skill pack B (`tools/make_placeholder.tscn`)
+- `assets/sprites/skills/crossbow_turret.png` 16x16 (skill icon + turret sprite), `crossbow_bolt.png` 8x4 (bolt, set on projectile.tscn's Sprite), `relic_barrier.png` 16x16 (icon), `shadow_step.png` 16x16 (icon); barrier bubble reuses `pulse_ring.png` 64x64 at x0.5
+- `scenes/effects/shadow_step_puff.tscn`, `relic_barrier_break.tscn` (CPUParticles2D one-shot)
+- `assets/audio/sfx/skill_turret_shot.wav`, `skill_barrier.wav`, `skill_barrier_break.wav`, `skill_shadow_step.wav` (tools/gen_placeholder_sfx.py)

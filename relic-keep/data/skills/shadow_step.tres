@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/skill_data.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://scenes/skills/shadow_step.tscn" id="2_sc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/skills/shadow_step.png" id="3_t"]
+
+[resource]
+script = ExtResource("1_s")
+id = "shadow_step"
+skill_name = "Shadow Step"
+description = "Teleport a short distance forward. Your next hit crits."
+icon = ExtResource("3_t")
+rarity = 0
+cooldown = 6.0
+scene = ExtResource("2_sc")
+price = 40
+lootable = true
+mp_cost = 10.0

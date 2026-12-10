@@ -98,13 +98,15 @@ func _test_boss() -> void:
 	await wait(0.3)
 	check(is_instance_valid(wave) and absf(wave.global_position.x - x0) > 20.0, "fire wave sweeps")
 	# --- death
+	var shards_before := GameState.run_shards
 	boss.hp = 5
 	_hurt(boss, 50)
 	check(boss.dying and not boss.dead and Engine.time_scale < 1.0, "death sequence: slow-mo")
 	await wait(1.5)
 	check(died[0] and is_equal_approx(Engine.time_scale, 1.0), "boss dead, time scale restored")
 	await wait(0.2)
-	var shards := 0
+	# shards may already have flown into the nearby player (magnet) -> count those too
+	var shards := 1 if GameState.run_shards > shards_before else 0
 	var items := 0
 	for c in arena.get_children():
 		if c is LootPickup and c.kind == LootPickup.Kind.SHARD:

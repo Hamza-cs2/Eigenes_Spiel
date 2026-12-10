@@ -190,7 +190,8 @@ func _plan(templates: Array[Dictionary], with_defense: bool, strict := true) -> 
 				return Vector2(a.origin).distance_to(first.origin) > Vector2(b.origin).distance_to(first.origin))
 		if _attach_to_any(placed, far_end, ends):
 			end_count += 1
-	if end_count == 0:
+	# Strict attempts want both exits (else a route choice is lost); fallback accepts one.
+	if end_count == 0 or (strict and end_count < 2):
 		return []
 
 	# 5. Treasure side rooms, most of them locked.
@@ -404,6 +405,7 @@ func _instantiate(plan: Array) -> void:
 	var end_count := plan.filter(func(e: Dictionary) -> bool:
 		return e.meta.type == RoomTemplate.RoomType.END).size()
 	var exit_regions := _pick_exit_regions(end_count) if exit_options.is_empty() else []
+	var end_rooms_left := end_count
 	for entry in plan:
 		var room: RoomTemplate = _build_connector(entry.meta) if entry.meta.has("connector") else entry.meta.scene.instantiate()
 		room.origin_tiles = entry.origin
@@ -437,11 +439,20 @@ func _instantiate(plan: Array) -> void:
 				room.visited = true
 			RoomTemplate.RoomType.END:
 				if not exit_options.is_empty():
-					var id: String = exit_options[end_door_i % exit_options.size()]
-					end_door_i += 1
-					var door := _add_route_door(room, id, 0.0)
-					door.set_locked(false)
-					door.prompt.text = door.get_meta("open_text")
+					# Each END room gets one option; the last END room takes all remaining ones,
+					# so no route option is ever dropped when fewer END rooms were placed.
+					end_rooms_left -= 1
+					var ids: Array[String] = []
+					if end_rooms_left <= 0:
+						for k in range(end_door_i, exit_options.size()):
+							ids.append(exit_options[k])
+					if ids.is_empty():
+						ids.append(exit_options[end_door_i % exit_options.size()])
+					end_door_i += ids.size()
+					for k in ids.size():
+						var door := _add_route_door(room, ids[k], (k - (ids.size() - 1) / 2.0) * 28.0)
+						door.set_locked(false)
+						door.prompt.text = door.get_meta("open_text")
 					continue
 				var target_region: int = exit_regions.pop_front()
 				var door: ExitDoor = EXIT_DOOR.instantiate()
@@ -478,6 +489,14 @@ func _instantiate(plan: Array) -> void:
 	if rd.decorator_script: # R3: region tile decorator (RegionData.decorator_script)
 		rd.decorator_script.new().decorate(self, rooms, _rng)
 	_place_upgrade_scrolls()
+	LoreNotePickup.place_in_level(rooms, rd, _lore_rng()) # L2
+
+
+## L2: own RNG (derived from the level RNG's seed) so lore notes don't shift later level generation.
+func _lore_rng() -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([_rng.seed, level_index, region_id])
+	return r
 
 
 ## 2-3 scrolls of power per level, on random ground spots in normal rooms (Dead Cells style).

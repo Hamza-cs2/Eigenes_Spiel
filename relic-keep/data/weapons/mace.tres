@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_data.gd" id="2_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/mace.png" id="3_t"]
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2_a")
+windup = 0.08
+active = 0.1
+recovery = 0.18
+damage_mult = 1.2
+hitbox_size = Vector2(24, 22)
+hitbox_offset = Vector2(14, -10)
+lunge = 0
+knockback = 120
+anim = "slash"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2_a")
+windup = 0.08
+active = 0.1
+recovery = 0.18
+damage_mult = 1.2
+hitbox_size = Vector2(24, 22)
+hitbox_offset = Vector2(14, -10)
+lunge = 0
+knockback = 120
+anim = "slash_up"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2_a")
+windup = 0.08
+active = 0.1
+recovery = 0.18
+damage_mult = 1.8
+hitbox_size = Vector2(24, 22)
+hitbox_offset = Vector2(14, -10)
+lunge = 0
+knockback = 220
+anim = "slash_big"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="h1"]
+script = ExtResource("2_a")
+windup = 0.36
+active = 0.12
+recovery = 0.34
+damage_mult = 3
+hitbox_size = Vector2(36, 30)
+hitbox_offset = Vector2(18, -12)
+lunge = 100
+knockback = 300
+anim = "heavy"
+statuses = Array[String](["stun"])
+status_chance = 0.35
+crit_bonus = 0
+
+[resource]
+script = ExtResource("1_w")
+id = "mace"
+weapon_name = "Mace"
+type = 0
+rarity = 1
+icon = ExtResource("3_t")
+sprite = ExtResource("3_t")
+light_combo = Array[ExtResource("2_a")]([SubResource("a1"), SubResource("a2"), SubResource("a3")])
+heavy = SubResource("h1")
+statuses = Array[String]([])
+price = 100
+attack_speed_mult = 0.95
+lootable = true
+description = "Heavy blows with big knockback. Heavy has a 35% chance to stun."

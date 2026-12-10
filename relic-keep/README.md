@@ -422,6 +422,15 @@ Input `offhand` = F / gamepad LT. `OffHand` virtuals: `on_press/on_release/on_ho
 **Ceiling icicle** (`scenes/hazards/ceiling_icicle.tscn`, `CeilingIcicle`, group `hazards`): Node2D (origin = ceiling surface) > Sprite (8x16, hangs below), Flakes (CPUParticles2D), Trigger (Area2D mask 2, auto-sized down to the floor). Player below -> shakes `shake_time` 0.45 s -> drops a B3 `Icicle` (`scenes/combat/icicle.tscn`, freeze, `damage` 10, `fall_speed`) -> regrows after `regrow_time` 6 s. `var placement := "ceiling"`.
 **HazardPlacer ceiling mode**: hazards with `placement == "ceiling"` go to `ceiling_cells()` (solid tile, 3 free cells below in all rooms, interior, over the walk span, never above an exit/spawn column) at `ceiling_spot()`; floor hazards with `width_tiles > 1` use `wide_cells()`. Region: `data/regions/frozen_ramparts.tres` (frost_archer weight 2, hazards ice floor + icicle). Test: `tools/tests/test_r4.gd`.
 
+## R5 – Clock Tower
+**Clockwork Sentry** (`scenes/enemies/clockwork_sentry.tscn`, `ClockworkSentryEnemy extends Enemy`): CharacterBody2D (layer 3) > Sprite 16x16, CollisionShape2D 16x16, Hurtbox 16x16, `Head` (Node2D, rotates) > `Barrel` (8x4) + `Muzzle`, StatusComponent. Stationary (move_speed 0, knockback_resist 1), 30 HP / 7 dmg. Aggroed + in sight -> Head turns (`turn_speed`); every `attack_cooldown` 2.5 s: glow `telegraph_time` 0.6 s, then `burst_count` 3 bolts (shared `projectile.tscn`, tinted) `burst_interval` apart. Only heavy hits interrupt -> burst cancelled + `heavy_stun_time` 1.5 s. Kind `clockwork_sentry` in `RoomTemplate.ENEMY_SCENES`, weight 2 in `clock_tower.tres`.
+**Gear platform** (`scenes/hazards/gear_platform.tscn`, `GearPlatform` AnimatableBody2D layer 7, sync_to_physics, groups `hazards`/`gear_platforms`; origin = tile top centre): `Cog` (16x16, spins), `Strip` (16x8 repeated to `width_tiles`), CollisionShape2D one-way (resized at runtime). Ping-pongs `travel` px from `home` at `speed`, `end_pause` at ends; carries the player.
+**GearDecorator** (`scripts/level/decorators/gear_decorator.gd`, `RegionData.decorator_script` of Clock Tower): in NORMAL rooms replaces `Balance.gear_ratio` (0.25, group "Clock Tower") of the platform RUNS (<= 5 tiles) with gear platforms (holder `Gears`), travel 3–5 tiles L/R/U/D. A run is used only if its swept path + 2 tiles head room is empty in all rooms, inside the interior, away from exit openings and UP/DOWN exit columns, with no marker/enemy/pickup on it; the platform always returns home.
+**Pendulum** (`scenes/hazards/pendulum.tscn`, `Pendulum`, group `hazards`, `placement = "ceiling"`): Node2D (origin = ceiling surface) > `Arm` (rotates) > Rod (4x32), Blade (16x16), PlayerHitbox (layer 5) + EnemyHitbox (layer 4) circle r7 at `length` 34; `Mount` 16x8. Swings ±`amplitude_deg` 60 (shrunk on the first frame until the blade clears walls), `period` 2.4 s, `damage` 12. At each end of the swing: sfx `clock_tick` + blade flash (signal `ticked`). Region hazards: pendulum. Test: `tools/tests/test_r5.gd`.
+## R6 – Throne of Ash
+**Ember Knight** (`scenes/enemies/ember_knight.tscn`, `EmberKnightEnemy extends MeleeEnemy`): Sprite 16x32, `Shield` (Sprite2D 4x16, x mirrors with facing), CollisionShape2D 12x30, Hurtbox 16x32, AttackPivot/Hitbox 24x30 + Slash, StatusComponent. 70 HP / 14 dmg, slow (28), `knockback_resist` 0.9, not interruptible (heavy still staggers). Shield: LIGHT hits whose origin is in front are blocked (signal `blocked`, spark + shield flash); heavy hits, hazards/explosions and hits from behind go through. Turns only after the target stayed behind it for `turn_delay` 0.6 s. Attack = overhead slam: `windup` 0.8 s (sprite lifts + glows), applies `slam_status` (burn) and leaves a short `FloorFire` (B6 `floor_fire.tscn`, `fire_width` 32, `fire_time` 1.2 s) in front if there is floor. Kind `ember_knight` in `RoomTemplate.ENEMY_SCENES`. Ash King phase-2 summons now use it (`ash_king.tscn` `ember_scene`, `ember_tint` white).
+**Fire vent** (`scenes/hazards/fire_vent.tscn`, `FireVent`, group `hazards`; floor mode of HazardPlacer, origin = floor surface): Sprite (16x4 grate), Column (Sprite2D 16x32, scaled to `column_height`), Smoke + Flames (CPUParticles2D), PlayerHitbox (layer 5) + EnemyHitbox (layer 4), 12x`column_height`, one hit per eruption. Cycle `idle_time` 2.5 s -> `warning_time` 0.6 s smoke -> `flame_time` 1 s column (`column_height` 32 = 2 tiles), `damage` 10 + `status` burn, hurts enemies too (no aggro). `random_start` desyncs vents. Region: `data/regions/throne_of_ash.tres` (ember_knight weight 2, hazard fire vent). Test: `tools/tests/test_r6.gd`.
+
 ## B1 – Act route
 `RouteData` (`scripts/level/route_data.gd`, `data/run/route.tres`) holds one `ActRoute` per act: `first_region`, `normal_pool`, `hard_region`, `boss_scene` (placeholder Keeper). `GameState`: `region_id`, `next_region_id`, `visited_regions` (cleared each act), `hard_taken`, `region_hard`; `enter_region(id)`; `start_new_run(hard)`. Level exits offer 2 unvisited pool regions (`RouteData.exit_options`); the boss exit offers the next act's 2 options plus its hard region (skull door, prompt `"[E] ☠ " + ROUTE_HARD`, `data/text/route.csv`). Taking a hard region makes it the act's only normal level (`advance_level` skips to the boss). Hard regions scale `Balance.hard_region_scaling_levels` deeper. Hub HardPortal -> `start_run(true)` -> Sunken Catacombs when MetaState flag `hard_act1_unlocked` (set on reaching the Act 1 boss). Level: `region_id`, `exit_options`, signal `route_exit_entered(id)`; BossArena: `exit_doors` (3 `ExitDoor`s spaced 28 px around `LevelExit`). Hard-region twists are not built yet.
 
@@ -497,12 +506,52 @@ Skill MP cost: `SkillData.get("mp_cost")`, hidden if null/0. Off-hand slot is gr
 - `scenes/items/blueprint_pickup.tscn` (`BlueprintPickup` Area2D, layer 32/mask 2: Icon, CollisionShape2D, Label; `assets/sprites/items/blueprint.png` 16x16). `BlueprintPickup.maybe_drop(parent,pos,chance)` for a random locked item without found blueprint: elites 5% (`elite_modifier.gd`), mini-bosses/bosses 35% (`boss_arena.gd`); Balance group "Blueprints". Pickup sets MetaState flag `blueprint_<id>` + HUD toast (HUD now in group "hud").
 - `scenes/hub/collector.tscn` (inherits Npc, script `Collector`; hub at CollectorSpot) -> `scenes/ui/collector_menu.tscn` (same layout as blacksmith menu; `CollectorMenu.try_unlock(id)` = spend_shards + unlock). Texts: `data/text/collector.csv`. Test: tools/tests/test_m5.gd.
 
+## W6 – Off-hand ranged (throwing knives, hand crossbow)
+```
+ThrowingKnives (Node2D, scenes/weapons/throwing_knives.tscn, scripts/weapons/throwing_knives.gd, extends OffHandLauncher)
+HandCrossbow (Node2D, scenes/weapons/hand_crossbow.tscn, scripts/weapons/hand_crossbow.gd, extends OffHandLauncher)
+└─ Pivot (Node2D, scale.x = facing) └─ Sprite (hand_crossbow.png, dimmed while reloading)
+ThrowingKnife / CrossbowBolt (Area2D + Projectile script, scenes/weapons/throwing_knife.tscn / crossbow_bolt.tscn, layer 4 PlayerAttack, mask 1)
+└─ Sprite, CollisionShape2D
+KnivesWidget (HBox, scenes/ui/hud_widgets/50_knives.tscn, scripts/ui/hud_widgets/knives_widget.gd)
+├─ Label "HUD_KNIVES", Pips (HBox, one knife_pip.png per max charge, built at runtime), Regen (ProgressBar 16x4)
+```
+`OffHandLauncher` (scripts/weapons/offhand_launcher.gd, extends OffHand) = shared base: `launch(player, dir)` spawns `projectile_scene` toward `facing` with damage = stat damage x`damage_mult`, `projectile_knockback`, `heavy`, `fire_sfx`. Data: `data/weapons/throwing_knives.tres` (common, 75) and `hand_crossbow.tres` (rare, 110), both lootable (shop/vault/drops via ItemDB auto-load).
+- Knives: tap `offhand` = throw (x0.5, 320 px/s, 0.15 s cooldown); 3 charges, one regenerates every 2.5 s (`charges_changed` signal, `regen_progress()`). Joins group `offhand_charges` – the widget polls that group (shown only while knives are equipped).
+- Crossbow: tap = heavy bolt (x1.5, 380 px/s, knockback 260, `heavy` = staggers), 1.6 s reload (`is_loaded()`), 0.12 s recoil (`is_busy`).
+- Sfx: `knife_throw`, `knife_regen`, `crossbow_shot`, `crossbow_reload`. Text: `data/text/w6.csv`. All numbers are @export on the scene roots. Test: tools/tests/test_w6.gd.
+
 ## W7 – Weapon + skill loot (incl. K4)
 ```
 EquipmentPickup (Area2D, scenes/items/equipment_pickup.tscn, scripts/items/equipment_pickup.gd; layer 6, mask 2)
 ├─ Glow, Icon (Sprite2D), CollisionShape2D, SellRing (Node2D), Prompt (Label: name, rarity, stats)
 ```
 `equipment` = WeaponData or SkillData. Tap E = take (swap; replaced gear drops as new pickups), hold E = sell. Weapons by type to main/off-hand (2H also drops the off-hand; off-hand refused while 2H). Skills: first empty slot, else slot 1 (Q) is replaced. Static helpers: `EquipmentPickup.spawn/equip/roll/stats_text`. Shop pedestals roll weapon/skill (`Balance` group "Loot": shop_weapon_chance 0.25, shop_skill_chance 0.2); vaults (vault_equipment_chance) and mini bosses (miniboss_equipment_chance) drop them too. Inventory panel lists main hand, off-hand, skills Q/R. Shields, bow, dagger now lootable. Test: tools/tests/test_w7.gd.
+
+## W8 – Weapon packs (W8 1H, W9 2H, W10 status)
+Data only in `data/weapons/` (rarity / price / locked = Collector unlock cost):
+| id | type | rarity | price | notes |
+|---|---|---|---|---|
+| broadsword | 1H | common | 60 | balanced, 30x22 box |
+| hand_axe | 1H | common | 65 | 3rd hit + heavy apply bleed |
+| rapier | 1H | rare | 110 | 4-hit fast thrusts, crit_bonus 0.2-0.4, lunge heavy; locked 80 |
+| mace | 1H | rare | 100 | big knockback, heavy 35% stun |
+| greatsword | 2H | rare | 140 | slow, 48x34 / 64x44 arcs |
+| war_hammer | 2H | legendary | 220 | heavy = stun + shockwave; locked 140 |
+| spear | 2H | common | 90 | 52-64 px thrusts, lunges |
+| ember_blade | 1H | rare | 120 | burn on every hit |
+| venom_dagger | off-hand | rare | 95 | quick poison stab; locked 80 |
+| frost_spear | 2H | legendary | 200 | freeze stacks, long reach; locked 120 |
+| serrated_bow | ranged | rare | 110 | bow with bleed arrows (BowHandler uses weapon statuses) |
+
+New generic `AttackData` fields (used by `player.gd`): `status_chance` (0..1, the attack's own statuses; weapon statuses always apply), `crit_bonus` (added to crit_chance; `_roll_crit(bonus)`), `spawn_scene` (spawned at the heavy hit, `setup(source, damage, statuses)`).
+```
+HammerShockwave (Node2D, scenes/weapons/hammer_shockwave.tscn, AttackShockwave: damage_mult 0.5, radius 36, knockback, duration 0.25, burst_fx dust_puff)
+├─ Hitbox (layer 4 PlayerAttack, CircleShape2D r36 at (0,-6), heavy)
+└─ Ring (Sprite2D 32x16, scale/alpha tween, then queue_free)
+VenomDagger (scenes/weapons/venom_dagger.tscn = parry_dagger.tscn with VenomDagger extends ParryDagger: parry_window 0.06, stab 0.8x, cooldown 0.35, hit_statuses [poison] on Stab/Riposte hitboxes)
+```
+Fix: `OffHandUser` is now a Node2D (was Node, so off-hand hitboxes sat at world 0,0 and never hit enemies). `test_m5` locked count is now `>= 7`. Test: `tools/tests/test_w8.gd`.
 
 ## R9 – Sunken Catacombs (darkness)
 ```
@@ -531,6 +580,19 @@ Lurker (scenes/enemies/lurker.tscn, lurker_enemy.gd extends MeleeEnemy): 34 HP, 
 - Big open rooms are rarer: `great_hall`, `twin_level`, `twin_level_b`, `pit_room`, `junction`, `junction_b` weight 0.4 (`long_hall` already 0.4).
 - Test `tools/tests/test_r8b.gd`: size/exits/markers per new room, exit-to-exit reachability (BFS over standable 1x2 cells, jump 3 up / 5 across, drop-through platforms, UP/DOWN passages as added by `RoomExit.open_passage`), 100 generator seeds. Reuse its BFS when adding rooms (add the name to `NEW_ROOMS`).
 - Note: rebuilding from the JSON rewrites every starter template's unique_ids; only commit the files you actually changed.
+
+## U2 – Keybind remapping
+- `scripts/ui/keybinds.gd` (`Keybinds`, static): `ACTIONS` (15 gameplay actions), `rebind(action, event)` replaces the action's primary keyboard key / gamepad input (the one InputPrompt shows); if another gameplay action used it, that action gets the old input (swap, returns its name). Defaults = `ProjectSettings "input/<action>"`, so `ui_*` (menu E/Q) are never changed. Saved as `MetaState.settings["keybinds"]` = {action: [{t:key|mouse|pad|axis,...}]} (only actions differing from default); `apply_saved()` (called by `SettingsMenu.apply_saved`), `reset_to_defaults()`. After every change all InputPrompts (group `input_prompts`, new `refresh()`) update.
+- Settings menu: new `ControlsButton` (S_CONTROLS) above Back opens the child `Keybinds` (keybind_menu.tscn); settings' MenuInput is gated while it's open.
+```
+KeybindMenu (Control, keybind_menu.gd, process ALWAYS; signal closed; open())
+├─ Dim (ColorRect)
+└─ Box (VBox): Title, Header (Action/Keyboard/Gamepad labels), Scroll (follow_focus) > Rows (VBox, rows added in code),
+   Status (Label: "press a key…" / swap warning), ResetButton, BackButton
+KeybindRow (HBox, keybind_row.gd; signal rebind_requested(action, pad)): Name (Label), Key (Button), Pad (Button)
+```
+- Keys: W/S rows, A/D keyboard ↔ gamepad column, E = capture ("…"), next key (keyboard column) or pad button / trigger (gamepad column) binds; Esc / Q cancel the capture (so Q itself can't be captured; reset restores it), Q/Esc otherwise = back. Text: `data/text/settings.csv` (S_KB_*, S_ACT_*).
+- Test: `tools/tests/test_u2.gd`.
 
 ## U9 – Keyboard-only menus (Dark Souls style)
 - `project.godot` overrides `ui_accept` (E, Enter, KP Enter, Space, pad A), `ui_cancel` (Q, Esc, pad B), `ui_up/down/left/right` (W/S/A/D, arrows, D-pad, left stick). E/Q only act on focused controls; menus pause the game and HUD has no focusable controls (tested).
@@ -569,3 +631,91 @@ EndingScreen (CanvasLayer 100, scenes/ui/ending_screen.tscn, EndingScreen)
 ```
 - Ending: lines `line_keys` (LORE_ENDING_1..3 from `data/text/lore.csv`), E/accept/attack = finish line → next line → choices. "Continue to Loop N" = `GameState.start_next_loop()` (inventory kept); "Return to hub" = `GameState.end_run(false)` (all run shards kept) → `Run.hub_requested` → Main shows hub.
 - `GameState.loop_start_msec`, `clear_loop()` → `MetaState.record_clear(loop, time)` (stats `clears`, `fastest_clear`); `start_next_loop()` → `MetaState.record_loop(n)` (`best_loop`). HUD: currency panel already shows "Act X · Loop N" when loop > 0. Texts: `data/text/run.csv` (END_*). Test: `tools/tests/test_b6.gd`.
+
+## U7 – Tutorial
+- `scenes/tutorial/tutorial.tscn` (`Tutorial`, `scripts/tutorial/tutorial.gd`): 5 hand-built rooms in one TileMapLayer (1 move/jump + drop-through, 2 jump+dash over a pit, 3 light/heavy on dummies, 4 off-hand + skill + flask, 5 relic pickup + coins + shop pedestal). Gives a tutorial loadout (`offhand_id` wooden shield, `skill_id` fire bomb); room 4 `RefillZone` keeps MP/flask full and lowers HP to `refill_hp_pct`; `PitResets` teleport back. `finish(completed)` sets `MetaState` flag `tutorial_done` (also on skip), resets the run state, emits `finished(completed)`.
+- Skippable: `SkipPortal` next to the spawn, or pause menu → abandon. Started by main menu Start Run while the flag is unset (first run), by the main menu `TutorialButton` (right of Start, A/D), and by the hub `TutorialPortal`.
+- Layout is (re)generated by `tools/build_tutorial.tscn` (overwrites the scene; edit in the editor afterwards).
+```
+Tutorial (Node2D, tutorial.gd)
+├─ Tiles (TileMapLayer), PlayerSpawn (Marker2D), Player, SkipPortal / ExitPortal (portal.tscn)
+├─ Signs (Node2D) > SignMove, SignDrop, SignDash, SignAttack, SignHeavy, SignOffhand, SignSkill, SignFlask, SignRelic, SignCoins, SignShop
+├─ Dummies (Node2D) > Dummy1..3 (training_dummy.tscn)
+├─ PitResets (Node2D) > DashPit (Area2D mask 2) > Respawn (Marker2D)
+├─ RefillZone (Area2D mask 2), Pickups (Node2D) > Relic (item_pickup), Coin1..6, ShopPedestal
+└─ HUD, PauseMenu
+TutorialSign (Area2D layer 0 mask 2, tutorial_sign.gd; text_key, actions, joiner): Sprite, CollisionShape2D,
+   Panel (VBox, shown while the player is inside) > Text (Label), Prompts (HBox, one InputPrompt per action → shows the current rebound key)
+TrainingDummy (StaticBody2D layer 3 mask 0, training_dummy.gd; signal hit; never dies): Sprite, CollisionShape2D, Hurtbox (mask 4)
+```
+- Main: `main.gd` `show_play()` (tutorial if flag unset, else hub), `show_tutorial()`; `MainMenu.tutorial_pressed`, `Hub.tutorial_requested`. Text: `data/text/tutorial.csv` (TUT_*, MENU_TUTORIAL, HUB_PORTAL_TUTORIAL).
+- Test: `tools/tests/test_u7.gd`.
+## B9 – Boss presentation (shared)
+`scenes/ui/boss_presentation.tscn` (`BossPresentation`), started by `BossArena.start_fight()` with one call: instantiate, `add_child`, `play(boss, music_id)`. Works for every `BossEnemy` (Warden, Keeper, region bosses, Ash King).
+BossPresentation (Node, boss_presentation.gd) -> Card (CanvasLayer, layer 20) -> Root (Control, full rect, mouse ignore)
+  -> Band (ColorRect) -> Name (Label), Title (Label)
+(+ a temporary Camera2D child during the intro)
+- Name card: `BossEnemy.name_key` / `epithet_key` (text in `data/text/boss_presentation.csv`; empty name_key -> `boss_title`).
+- Camera: own top-level Camera2D pans/zooms to the boss and back (real time), then the player camera is current again. The player camera is never modified; player input is never locked.
+- Music: `Audio.music(id)` – `BossEnemy.music_id` wins, else arena default (`miniboss` / `boss` / `final_boss`). On death the previous track comes back.
+- Death: `Engine.time_scale = slowmo_scale` for `slowmo_time` real seconds (held against hit-stop, restored on free). `BossEnemy.presentation_slowmo = false` skips it (Ash King has its own).
+- Tunables: exports on the scene root (card fade/hold, camera times/zoom, slow-mo scale/time).
+
+## M6 – Codex screen, L2 – Lore notes
+`scenes/ui/codex_screen.tscn` (`CodexScreen`), opened with `CodexScreen.open(any_node)` (pauses, restores the pause state on close). Entry points: main menu `CodexButton` (in QuitRow: Quit → D → Credits → D → Codex), pause menu `CodexButton` (between Settings and Abandon, so Abandon stays last), hub `CodexLectern` (E).
+```
+CodexScreen (CanvasLayer, layer 25, process always, codex_screen.gd)
+└─ Root (Control) > Dim (ColorRect), Box (VBox)
+   ├─ Title, TabRow (HBox: Weapons, Relics, Skills, Lore, Stats, Regions Labels), CountLabel
+   ├─ Body (HBox) > Scroll > List (VBox, one Button per entry) | Detail (VBox) > IconFrame (ColorRect) > Icon (TextureRect), NameLabel, DescLabel
+   └─ Hint   (+ MenuInput / MenuPrompts added at runtime)
+CodexLectern (hub, inherits npc.tscn, codex_lectern.gd): talk() opens the codex
+LoreNote (Area2D layer 6 mask 2, lore_note_pickup.gd `LoreNotePickup`) > Icon (Sprite2D), CollisionShape2D
+```
+- Keys: W/S entries, A/D tabs (wraps), E select, Q/Esc close. Unseen items/regions/notes = "???" + black silhouette of the icon, no text.
+- Data: `CodexScreen.entries_for(tab)`; progress in `CodexBook` (static, `scripts/meta/codex_book.gd`) = arrays in `MetaState.flags`: `codex_seen`, `lore_notes`, `regions_visited`. Hooks (one line each in GameState): `item_picked_up`, `equip_weapon`, `equip_skill`, start weapon, `enter_region`.
+- Lore notes: `LoreNoteData` .tres in `data/lore_notes/` (auto-loaded; id, order, title_key, body_key, optional region_id = preferred region). 20 notes, text in `data/text/lore_notes.csv`. Level calls `LoreNotePickup.place_in_level()` after the scrolls: chance `Balance.lore_note_chance` (0.35) / `lore_note_chance_hard` (0.75), one uncollected note on a normal-room spot.
+- Text: `data/text/codex.csv` (CX_*). Tests: `tools/tests/test_m6.gd`, `test_l2.gd`.
+
+## U6 – Main menu v2 + credits + pause polish
+- Main menu: `Background` = `scenes/ui/menu_background.tscn` (dark base, radial glow, rising embers, vignette – all generated, no files), title with outline/shadow + gold line, `VersionLabel` bottom-left (`application/config/version`, else `MainMenu.fallback_version` "0.1.0-dev"), `CreditsButton` right of Quit (A/D; W/S from it act like from Quit; vertical Start/Settings/Quit order unchanged).
+- `scenes/ui/credits_screen.tscn` (`CreditsScreen`, `scripts/ui/credits_screen.gd`): reads `credits_path` (default `res://data/text/credits.txt`; `# Heading` (tr()'d), `## comment`, empty line = spacer). Auto-scrolls (`auto_scroll_speed`), W/S hold to scroll (`manual_scroll_speed`, auto resumes after `auto_resume_delay`), E on Back / Q / Esc closes (`closed` signal). Export note: add `*.txt` to the export include filter.
+- `scenes/ui/confirm_box.tscn` (`ConfirmBox`, reusable): `ask(text)`, signals `confirmed` / `cancelled`; No focused first, A/D switch, Q/Esc = No.
+- Pause menu: framed panel + gold title; Abandon opens `ConfirmAbandon` (ConfirmBox) before `abandon_requested`.
+- Text: `data/text/u6.csv` (MENU_CREDITS, MENU_VERSION, CREDITS_*, PAUSE_CONFIRM_ABANDON, CONFIRM_YES/NO).
+```
+MainMenu (Control, main_menu.gd)
+├─ Background (menu_background.tscn), Box (VBox) > Title, TitleLine, Subtitle, Spacer,
+│     StartRow > StartButton, TutorialButton; SettingsButton; QuitRow > QuitButton, CreditsButton; BestLabel
+├─ VersionLabel, Settings (settings_menu.tscn), Credits (credits_screen.tscn), MenuInput, MenuPrompts
+MenuBackground (Control, mouse ignore) > Base (ColorRect), Glow (TextureRect), Embers (Node2D) > Particles (CPUParticles2D), Vignette (TextureRect)
+CreditsScreen (Control, always) > Dim, Box (VBox) > Title, Scroll (ScrollContainer, bar hidden) > Lines (VBox, built from file), BackButton
+ConfirmBox (Control, always) > Dim, Panel (PanelContainer) > VBox > Message, Buttons > NoButton, YesButton
+PauseMenu (CanvasLayer) > Dim, Frame (Panel), Box > Title, TitleLine, Resume/Settings/AbandonButton; Inventory, Settings, ConfirmAbandon
+- Test: `tools/tests/test_u6.gd`.
+
+## Q1 – Content validation
+`tools/tests/test_q1.gd` (no scene) scans the project and fails once per problem:
+- every `data/**/*.tres` loads; weapons/skills/regions/perm_upgrades have an `icon` whose file exists; `name_key`/`desc_key`/`effect_per_level` resolve in a `data/text/*.csv` with non-empty `en` + `de`; display names non-empty; `id` = file name.
+- dialog JSON keys and `tr("KEY")` literals resolve the same way; every CSV's `.en/.de.translation` is in `project.godot`, no stale `.translation` without CSV.
+- every `sound_bank.json` entry has its file; every id from `Audio.sfx/music("x")`, `*_sfx`/`music_id` values (scripts, .tscn, .tres) and region music is registered.
+- every PNG under `assets/` is pow2; every room template (not `_*`) is a `RoomTemplate` with tiles, exits inside the room and the markers its type needs (START PlayerSpawn, END LevelExit, DEFENSE RelicSpawn, SHOP ShopSlots+Merchant, boss BossSpawn(+LevelExit)).
+- regions: unique ids, enemy kinds exist in `RoomTemplate.ENEMY_SCENES`; route: 3 acts, known regions, hard/normal flags match, boss scenes exist, every region reachable.
+- Allowlist (`ICON_FIELD_MISSING`): relics, upgrades, statuses have no icon field yet (G3).
+## K3 – Skill pack B
+All numbers are `@export` on the scene roots (`scripts/skills/*_skill.gd`); data in `data/skills/*.tres`; sfx `skill_turret_shot`, `skill_barrier`, `skill_barrier_break`, `skill_shadow_step`; text keys `data/text/skills_k3.csv`.
+CrossbowTurret (Node2D, crossbow_turret_skill.gd)   RARE, cd 16, 25 MP
+├─ Sprite2D (crossbow_turret.png, feet at 0)
+└─ Muzzle (Marker2D, 0,-11)
+RelicBarrier (Node2D, relic_barrier_skill.gd)       COMMON, cd 14, 15 MP
+└─ Bubble (Sprite2D, pulse_ring.png x0.5)
+ShadowStep (Node2D, shadow_step_skill.gd)           COMMON, cd 6, 10 MP
+- **Crossbow Turret:** placed at the feet, `lifetime` 8 s; every `fire_interval` 0.8 s shoots a `projectile.tscn` bolt (layer PlayerAttack, `bolt_damage` 6, texture `crossbow_bolt.png`) at the nearest living enemy in `shot_range` 160 with line of sight (World only).
+- **Relic Barrier:** follows the player, joins group `player_barrier`; `Player._on_hurt` calls `absorb(amount) -> int` on every barrier (hook after the parry check). Absorbs `absorb_amount` 30, breaks when used up or after `max_duration` 12 s. A new cast replaces the old barrier.
+- **Shadow Step:** teleports `distance` 72 px in facing direction (World ray, stops `wall_margin` before walls), short i-frames, sets `Player.next_hit_crit`.
+- Effects: `scenes/effects/shadow_step_puff.tscn`, `relic_barrier_break.tscn`. Test: `tools/tests/test_k3.gd`.
+## K5 – Synergy content
+New stats in `GameState.BASE_STATS` (all 0 = off; usable by relics, upgrades, weapons): `status_damage` (StatusComponent tick on enemies x(1+v)), `block_power` (shield-blocked hits x(1-v), max 0.9), `dmg_vs_burning` (Enemy._on_hurt, player-sourced hits on burning enemies x(1+v)), `parry_heal` (HP healed in Player._on_hurt when the off-hand negated a hit), `flask_heal` (already read by `flask_heal_pct()`). `skill_cooldown` existed.
+- Relics (`data/relics/`): Plague Censer (+30% status dmg), Tower Buckle (blocks -40%), Sage Beads (skills -15% cd), Alchemist's Vial (flask +15%), Cinder Idol (RARE, +20% vs burning), Duelist's Mark (RARE, parry heals 10), Archmage Sigil (LEGENDARY, -30% skill cd, +50% status dmg, -15 max HP).
+- Upgrades (`data/upgrades/`): status_damage 15%/35%, block_power 15%, skill_cooldown -8%/-18%, dmg_vs_burning 20%, parry_heal 5, flask_heal 10%/20%.
+- Test: `tools/tests/test_k5.gd`.

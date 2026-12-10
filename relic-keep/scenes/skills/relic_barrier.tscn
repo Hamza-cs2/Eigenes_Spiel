@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/skills/relic_barrier_skill.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/skills/pulse_ring.png" id="2_t"]
+[ext_resource type="PackedScene" path="res://scenes/effects/relic_barrier_break.tscn" id="3_fx"]
+
+[node name="RelicBarrier" type="Node2D"]
+script = ExtResource("1_s")
+break_fx = ExtResource("3_fx")
+
+[node name="Bubble" type="Sprite2D" parent="."]
+position = Vector2(0, -12)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_t")

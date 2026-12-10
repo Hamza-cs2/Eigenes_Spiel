@@ -1,8 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_s"]
-
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="2_set"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_background.tscn" id="3_bg"]
+[ext_resource type="PackedScene" path="res://scenes/ui/credits_screen.tscn" id="4_cr"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -11,12 +12,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1_s")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" parent="." instance=ExtResource("3_bg")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0.07, 0.05, 0.1, 1)
 
 [node name="Box" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -26,46 +23,107 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -110.0
-offset_top = -80.0
+offset_top = -110.0
 offset_right = 110.0
-offset_bottom = 80.0
+offset_bottom = 100.0
 theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="Box"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_colors/font_shadow_color = Color(0.15, 0.05, 0.3, 0.9)
+theme_override_colors/font_outline_color = Color(0.02, 0.02, 0.05, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 34
 text = "RELIC KEEP"
 horizontal_alignment = 1
 
+[node name="TitleLine" type="ColorRect" parent="Box"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(1, 0.85, 0.4, 0.5)
+
 [node name="Subtitle" type="Label" parent="Box"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.72, 0.8, 1)
 theme_override_font_sizes/font_size = 8
 text = "MENU_SUBTITLE"
 horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="StartButton" type="Button" parent="Box"]
+[node name="Spacer" type="Control" parent="Box"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="StartRow" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="StartButton" type="Button" parent="Box/StartRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "MENU_START"
+
+[node name="TutorialButton" type="Button" parent="Box/StartRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MENU_TUTORIAL"
 
 [node name="SettingsButton" type="Button" parent="Box"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "S_BUTTON"
 
-[node name="QuitButton" type="Button" parent="Box"]
+[node name="QuitRow" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="QuitButton" type="Button" parent="Box/QuitRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "MENU_QUIT"
+
+[node name="CreditsButton" type="Button" parent="Box/QuitRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MENU_CREDITS"
+
+[node name="CodexButton" type="Button" parent="Box/QuitRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "CX_BUTTON"
 
 [node name="BestLabel" type="Label" parent="Box"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.68, 0.75, 1)
 theme_override_font_sizes/font_size = 8
 horizontal_alignment = 1
 
+[node name="VersionLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -15.0
+offset_right = 160.0
+offset_bottom = -3.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.55, 0.52, 0.6, 1)
+theme_override_font_sizes/font_size = 8
+
 [node name="Settings" parent="." instance=ExtResource("2_set")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="Credits" parent="." instance=ExtResource("4_cr")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

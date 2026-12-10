@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tutorial/tutorial_sign.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tutorial/sign.png" id="2_t"]
+
+[sub_resource type="RectangleShape2D" id="Shape"]
+size = Vector2(96, 64)
+
+[node name="TutorialSign" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_s")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -8)
+texture = ExtResource("2_t")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -32)
+shape = SubResource("Shape")
+
+[node name="Panel" type="VBoxContainer" parent="."]
+offset_left = -70.0
+offset_top = -76.0
+offset_right = 70.0
+offset_bottom = -20.0
+alignment = 2
+theme_override_constants/separation = 1
+
+[node name="Text" type="Label" parent="Panel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
+[node name="Prompts" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 4

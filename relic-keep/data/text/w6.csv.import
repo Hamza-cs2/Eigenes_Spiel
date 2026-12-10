@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://v63f8ycbdhif"
+
+[deps]
+
+files=["res://data/text/w6.en.translation", "res://data/text/w6.de.translation"]
+
+source_file="res://data/text/w6.csv"
+dest_files=["res://data/text/w6.en.translation", "res://data/text/w6.de.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

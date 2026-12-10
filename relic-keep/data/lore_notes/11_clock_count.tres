@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LoreNoteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/meta/lore_note_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "clock_count"
+order = 11
+title_key = "LN_CLOCK_COUNT_TITLE"
+body_key = "LN_CLOCK_COUNT_BODY"
+region_id = "clock_tower"
