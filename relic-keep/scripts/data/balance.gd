@@ -96,3 +96,9 @@ static func get_default() -> Balance:
 @export var shards_miniboss := 10
 @export var shards_boss := 25
 @export var hard_region_shard_mult := 2.0
+
+@export_group("Collapse")
+@export var collapse_delay := 6.0
+@export var collapse_speed := 38.0
+@export var collapse_damage := 25
+@export var collapse_tick := 0.5
