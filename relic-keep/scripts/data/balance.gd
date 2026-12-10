@@ -119,3 +119,13 @@ static func get_default() -> Balance:
 @export var collapse_tick := 0.5
 @export_group("Curse")
 @export var curse_shard_mult := 3.0
+
+@export_group("Density")
+## Extra enemies per room tile (w*h) in normal rooms, added to the base count (0.006 ≈ +5 in a 40x22 room).
+@export var enemies_per_tile := 0.006
+## Hard cap of enemies in one normal room.
+@export var room_enemies_cap := 12
+## Template choice: room area (tiles) that keeps its normal weight; smaller rooms are picked more often.
+@export var small_room_area := 600.0
+## Strength of the small-room preference (0 = off, 1 = weight ∝ small_room_area / area).
+@export var room_size_bias := 1.0

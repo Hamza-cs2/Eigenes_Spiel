@@ -31,6 +31,13 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - Flask: 2 charges, heals 40% max HP, 0.8 s drink (interruptible), refills at each level exit.
 - Shard keep %: base 50%, Blacksmith +10% per level, max 90%.
 
+## Wave 7 (2026-12-10, user feedback)
+- [x] D1 **Feel/density (coordinator):** player z_index above world objects, longer jumps (AIR_SPEED_MULT 1.3 + floaty apex), enemy count scales with room area + generated spawn points on real floor, template weights favour small rooms (Balance "Density"), hazards/spawns only inside rooms between exits, run dust from the trailing foot.
+- [ ] FIX1 **Close enemy spawns in generated corridors** (core test "no enemies spawn inside each other").
+- [ ] U9 **Keyboard-only menus (Dark Souls style):** every menu navigable with WASD/arrows (+ D-pad), E = confirm, Q = back (+ gamepad A/B), first button focused on open, no Enter/mouse needed.
+- [ ] B10 **Warden rework:** more HP and attack variety (user: too little HP, too few attacks).
+- [ ] R8b **Small dense room pack:** many small, complex rooms with verticality and plenty of spawn markers.
+
 ## Wave 0 – Setup (coordinator, no agents)
 - [x] S0.1 Clone GitHub repo, install Godot 4.7.2 headless, run tests. Found + fixed 2 failures (`Enemy._can_interrupt` hook missing in `enemy.gd` → archer shot was cancelled by normal hits).
 - [x] S0.2 Deleted the 6 old placeholder files; test runner now also runs every `tools/tests/test_*.gd` (`TestCase`), `-- --only=` filter; added `.gitignore` (`.godot/`), `docs/AGENT_RULES.md`, `docs/ROADMAP.md`.

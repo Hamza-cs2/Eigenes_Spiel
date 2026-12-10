@@ -140,14 +140,24 @@ func enemy_count() -> int:
 			return 0 if vault else rng.randi_range(Balance.get_default().branch_enemies_min, Balance.get_default().branch_enemies_max)
 		RoomType.END:
 			return rng.randi_range(Balance.get_default().end_enemies_min, Balance.get_default().end_enemies_min + level_index / 2)
-	return rng.randi_range(Balance.get_default().room_enemies_min + level_index / 2, Balance.get_default().room_enemies_max + level_index)
+	var b := Balance.get_default()
+	# Base count + density by room size (bigger rooms get more enemies), capped.
+	var base := rng.randi_range(b.room_enemies_min + level_index / 2, b.room_enemies_max + level_index)
+	var by_area := int(round(size_tiles.x * size_tiles.y * b.enemies_per_tile))
+	return mini(base + by_area, b.room_enemies_cap)
 
 
 func _spawn_enemies() -> void:
 	var spawns := get_markers("EnemySpawns")
 	_shuffle(spawns)
-	var count := mini(enemy_count(), spawns.size())
+	var wanted := enemy_count()
+	if wanted > spawns.size():
+		spawns.append_array(_generated_ground_spawns(wanted - spawns.size(), spawns))
+	var count := mini(wanted, spawns.size())
 	var used: Array[Vector2] = []
+	for e in enemies_root.get_children():
+		if e is Node2D:
+			used.append((e as Node2D).position)
 	var elite_done := false
 	for sp in spawns:
 		if used.size() >= count:
@@ -323,3 +333,34 @@ func _draw() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(4, -6),
 			"%s  %dx%d tiles" % [RoomType.keys()[room_type], size_tiles.x, size_tiles.y],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.3, 0.6, 1.0))
+
+
+## Rooms with too few EnemySpawns markers get extra ground spawn points on real floor
+## (same rules as hazards: solid tile, 2 free tiles above, away from exits and markers).
+func _generated_ground_spawns(n: int, existing: Array) -> Array[Marker2D]:
+	var out: Array[Marker2D] = []
+	var holder := Node2D.new() # owns the generated markers so they are freed with the room
+	holder.name = "GeneratedSpawns"
+	add_child(holder)
+	var lvl_rooms: Array = get_parent().get("rooms") if get_parent() and get_parent().get("rooms") != null else [self]
+	var cells := HazardPlacer.candidate_cells(self, lvl_rooms)
+	_shuffle(cells)
+	var taken: Array[Vector2] = []
+	for m in existing:
+		taken.append((m as Marker2D).position)
+	for e in enemies_root.get_children(): # also keep away from enemies already in the room
+		if e is Node2D:
+			taken.append((e as Node2D).position)
+	for cell in cells:
+		if out.size() >= n:
+			break
+		var p := HazardPlacer.spot(get_tiles(), cell)
+		if taken.any(func(t: Vector2) -> bool: return t.distance_to(p) < MIN_ENEMY_SPACING * 1.5):
+			continue
+		var m := Marker2D.new()
+		m.position = p
+		m.name = "GenSpawn%d" % out.size()
+		holder.add_child(m)
+		out.append(m)
+		taken.append(p)
+	return out

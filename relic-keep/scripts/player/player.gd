@@ -25,6 +25,11 @@ const GROUND_FRICTION := 1600.0
 const ICE_MULT := 0.2
 var ice_contacts := 0
 const AIR_ACCEL := 900.0
+## Horizontal speed in the air relative to RUN_SPEED (longer jumps without more height).
+const AIR_SPEED_MULT := 1.3
+## Floaty apex: while jump is held and |velocity.y| < APEX_WINDOW, gravity is scaled down.
+const APEX_WINDOW := 60.0
+const APEX_GRAVITY_MULT := 0.5
 const JUMP_VELOCITY := -330.0
 const AIR_JUMP_VELOCITY := -300.0
 const JUMP_CUT := 0.45
@@ -178,7 +183,10 @@ func _physics_process(delta: float) -> void:
 	elif is_dashing:
 		velocity = Vector2(facing * DASH_SPEED, 0.0)
 	else:
-		velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL_SPEED)
+		var g := GRAVITY
+		if not is_on_floor() and absf(velocity.y) < APEX_WINDOW and Input.is_action_pressed("jump"):
+			g *= APEX_GRAVITY_MULT
+		velocity.y = minf(velocity.y + g * delta, MAX_FALL_SPEED)
 		if knockback_time > 0.0:
 			knockback_time -= delta
 			velocity.x = move_toward(velocity.x, 0.0, 400.0 * delta)
@@ -193,6 +201,8 @@ func _physics_process(delta: float) -> void:
 				speed *= 0.3
 			elif heavy_attacking and on_floor:
 				speed *= 0.15
+			if not on_floor:
+				speed *= AIR_SPEED_MULT
 			var accel := GROUND_ACCEL if on_floor else AIR_ACCEL
 			if on_floor and ice_contacts > 0:
 				accel *= ICE_MULT
@@ -686,6 +696,9 @@ func _update_visuals(delta: float) -> void:
 		Effects.dust(global_position)
 	_was_on_floor = on_floor
 	run_dust.emitting = on_floor and not is_dashing and absf(velocity.x) > RUN_DUST_SPEED
+	# Dust comes from behind the trailing foot (not the middle of the body) and flies backwards.
+	run_dust.position = Vector2(-facing * 5.0, -1.0)
+	run_dust.direction = Vector2(-facing, -0.6)
 	if _shake > 0.0:
 		camera.offset = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake))
 		_shake = move_toward(_shake, 0.0, 30.0 * delta)
