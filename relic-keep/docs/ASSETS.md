@@ -103,3 +103,6 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/enemies/ember_shield.png` 4x16, single frame, front shield placeholder (R6)
 - `assets/sprites/hazards/fire_vent.png` 16x4, single frame, vent grate placeholder (R6)
 - `assets/sprites/hazards/fire_vent_column.png` 16x32, single frame, flame column placeholder (scaled to column_height) (R6)
+## W8 weapon packs (`assets/sprites/weapons/`, 16x16 single frame, used as icon + sprite; made by a PIL script)
+- `broadsword.png`, `hand_axe.png`, `rapier.png`, `mace.png`, `greatsword.png`, `war_hammer.png`, `spear.png`, `ember_blade.png`, `venom_dagger.png`, `frost_spear.png`, `serrated_bow.png`
+- `hammer_shockwave.png` 32x16, single frame (ring, tweened by `scenes/weapons/hammer_shockwave.tscn`)

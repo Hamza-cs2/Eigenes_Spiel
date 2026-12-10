@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_data.gd" id="2_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/frost_spear.png" id="3_t"]
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2_a")
+windup = 0.09
+active = 0.1
+recovery = 0.18
+damage_mult = 1.2
+hitbox_size = Vector2(50, 10)
+hitbox_offset = Vector2(29, -12)
+lunge = 60
+knockback = 100
+anim = "slash"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2_a")
+windup = 0.09
+active = 0.1
+recovery = 0.18
+damage_mult = 1.2
+hitbox_size = Vector2(50, 10)
+hitbox_offset = Vector2(29, -12)
+lunge = 60
+knockback = 100
+anim = "slash_up"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2_a")
+windup = 0.09
+active = 0.1
+recovery = 0.18
+damage_mult = 1.7
+hitbox_size = Vector2(50, 10)
+hitbox_offset = Vector2(29, -12)
+lunge = 120
+knockback = 170
+anim = "slash_big"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="h1"]
+script = ExtResource("2_a")
+windup = 0.28
+active = 0.14
+recovery = 0.3
+damage_mult = 2.8
+hitbox_size = Vector2(62, 12)
+hitbox_offset = Vector2(35, -12)
+lunge = 300
+knockback = 240
+anim = "heavy"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[resource]
+script = ExtResource("1_w")
+id = "frost_spear"
+weapon_name = "Frost Spear"
+type = 1
+rarity = 2
+icon = ExtResource("3_t")
+sprite = ExtResource("3_t")
+light_combo = Array[ExtResource("2_a")]([SubResource("a1"), SubResource("a2"), SubResource("a3")])
+heavy = SubResource("h1")
+statuses = Array[String](["freeze"])
+price = 200
+attack_speed_mult = 1
+lootable = true
+description = "Two-handed. Long frozen thrusts: hits stack Freeze (3 stacks = frozen solid)."
+unlocked_by_default = false
+unlock_cost = 120
