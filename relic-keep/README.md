@@ -67,7 +67,7 @@ Made for **Godot 4.7.2**. Open `project.godot` and press **F5** (Play Project).
   - **tap E** to take it (it goes into a free relic slot, otherwise into the backpack),
   - **hold E** (~0.7 s, a gold ring fills up) to **sell** it: it turns into coins (40% of its shop price, more for rarer relics and later levels).
   - All slots full? Tapping E opens the **swap menu**: pick which relic (or the backpack) gets replaced. The old one is left lying on the ground, so you can still sell it.
-- **Inventory (I, or in the Esc menu):** shows weapons (coming later), your 3 relics, the backpack and your upgrades. Relics can be **dropped**, moved **to the backpack**, **equipped** from it, or **sold**.
+- **Inventory (I, or in the Esc menu):** shows weapons, skills, your 3 relics, the backpack and your upgrades. Focus or hover a row for a tooltip with stats; relics are compared (green/red) with the backpack relic, or with the new relic while swapping. Relics can be **dropped**, moved **to the backpack**, **equipped** from it, or **sold**.
 - **Scrolls of Power:** 2-3 per level (not on boss stages), lying on the ground. Once you've seen their room they show up on the map as **purple diamonds**. Touching one pauses the game and offers **3 different upgrades**:
   - **Common** (grey): small boosts like +15 max HP, +2 damage, +6% attack speed, -8% dash cooldown, +25% heavy damage
   - **Rare** (blue): +5 damage, +35 max HP, +8% crit, +2% lifesteal, +60% heavy damage
@@ -719,3 +719,9 @@ New stats in `GameState.BASE_STATS` (all 0 = off; usable by relics, upgrades, we
 - Relics (`data/relics/`): Plague Censer (+30% status dmg), Tower Buckle (blocks -40%), Sage Beads (skills -15% cd), Alchemist's Vial (flask +15%), Cinder Idol (RARE, +20% vs burning), Duelist's Mark (RARE, parry heals 10), Archmage Sigil (LEGENDARY, -30% skill cd, +50% status dmg, -15 max HP).
 - Upgrades (`data/upgrades/`): status_damage 15%/35%, block_power 15%, skill_cooldown -8%/-18%, dmg_vs_burning 20%, parry_heal 5, flask_heal 10%/20%.
 - Test: `tools/tests/test_k5.gd`.
+
+## U5 – Inventory v2
+- `scenes/ui/inventory_entry.tscn` (`InventoryEntry`, HBoxContainer): `Select` Button > `Content` HBox > `Icon` (TextureRect 16×16, shows `item.icon` if the resource has one, else hidden) + `Name` Label; `Actions` HBox (Drop / Sell / ...). Focus or hover emits `hovered`.
+- `scenes/ui/item_tooltip.tscn` (`ItemTooltip`, top_level PanelContainer) > `VBox` > `Name`, `Kind`, `Desc`, `Vs`, `Stats`. `show_for(res, ref)`; static `compare(res, ref)` gives per-stat deltas (`better` 1/-1; cooldowns + MP cost: lower is better).
+- `InventoryPanel`: sections WEAPONS / SKILLS / RELICS / BACKPACK / UPGRADES, one shared tooltip. Compare: weapon/skill = none (equipped), relic slot vs backpack relic, swap mode: slots vs the new relic.
+- Text: `data/text/u5.csv` (`INV_SKILLS`, `INV_SLOT_*`, `TT_*`, `TT_STAT_<STAT>`).
