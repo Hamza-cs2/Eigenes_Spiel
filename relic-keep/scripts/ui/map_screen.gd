@@ -2,6 +2,9 @@ extends CanvasLayer
 ## Full-screen map (M / Tab), Dead-Cells style: shows the rooms you've explored,
 ## where you are, the relic room, scrolls of power (purple diamonds) and the level exits with the
 ## region they lead to.
+## U8: second tab "Route" (RouteMap scene): acts, visited regions, chosen doors. A / D switch tabs.
+
+enum Tab { ROOMS, ROUTE }
 
 const MAP_AREA := Rect2(16, 40, 608, 290)
 const MAX_SCALE := 3.0
@@ -9,14 +12,19 @@ const MAX_SCALE := 3.0
 var level: Level
 var _textures := {}
 var _time := 0.0
+var tab: Tab = Tab.ROOMS
 
 @onready var view: Control = $View
 @onready var title: Label = $Title
+@onready var route: RouteMap = $Route
+@onready var hint: Label = $Hint
+@onready var tab_labels: Array[Label] = [$Tabs/Rooms, $Tabs/RouteTab]
 
 
 func _ready() -> void:
 	visible = false
 	view.draw.connect(_draw_map)
+	show_tab(Tab.ROOMS)
 	MenuInput.attach(self, self, _toggle, Callable(), false) # U9: Q / B / Esc closes the map
 
 
@@ -27,6 +35,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif visible and event.is_action_pressed("pause"):
 		_toggle()
 		get_viewport().set_input_as_handled()
+	elif visible and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
+		show_tab(Tab.ROUTE if tab == Tab.ROOMS else Tab.ROOMS)
+		get_viewport().set_input_as_handled()
+
+
+## U8: switches between the room map and the route overview.
+func show_tab(t: Tab) -> void:
+	tab = t
+	view.visible = t == Tab.ROOMS
+	route.visible = t == Tab.ROUTE
+	hint.text = "MAP_HINT" if t == Tab.ROOMS else "MAP_ROUTE_HINT"
+	for i in tab_labels.size():
+		tab_labels[i].modulate = Color(1, 0.85, 0.3) if i == t else Color(0.55, 0.55, 0.65)
+	if t == Tab.ROUTE:
+		route.refresh()
 
 
 func _toggle() -> void:
@@ -37,10 +60,12 @@ func _toggle() -> void:
 	if visible and level:
 		title.text = tr("MAP_TITLE_LEVEL") % [level.region.name, level.level_index]
 		view.queue_redraw()
+	if visible and tab == Tab.ROUTE:
+		route.refresh()
 
 
 func _process(delta: float) -> void:
-	if visible:
+	if visible and tab == Tab.ROOMS:
 		_time += delta
 		view.queue_redraw()
 

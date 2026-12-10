@@ -1,0 +1,9 @@
+keys,en,de
+MAP_TAB_ROOMS,Rooms,Räume
+MAP_TAB_ROUTE,Route,Route
+MAP_ROUTE_ACT,Act %d,Akt %d
+MAP_ROUTE_LOOP,Loop %d,Durchlauf %d
+MAP_ROUTE_UNKNOWN,???,???
+MAP_ROUTE_HERE,< you,< du
+MAP_ROUTE_DOORS,Doors:,Türen:
+MAP_ROUTE_HINT,M / Tab: close    A / D: switch tab    > chosen door    ☠ hard region,M / Tab: schließen    A / D: Tab wechseln    > gewählte Tür    ☠ harte Region

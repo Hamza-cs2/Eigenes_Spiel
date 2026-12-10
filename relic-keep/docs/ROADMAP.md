@@ -117,7 +117,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [ ] U5 **Inventory v2:** tooltips with stat compare, weapon + skill sections.
 - [x] U6 **Main menu v2 + credits + pause polish** (credits from `data/text/credits.txt`).
 - [x] U7 **Tutorial:** 5 hand-built rooms (move/jump, dash, light/heavy, off-hand + skill + flask, pickups + shop), signs with InputPrompt, skippable, flag in MetaState.
-- [ ] U8 **Map v2:** route overview (acts, visited regions, chosen doors), hard regions marked.
+- [x] U8 **Map v2:** route overview (acts, visited regions, chosen doors), hard regions marked.
 
 ## Wave 9 – Audio (parallel)
 - [ ] A1 **SFX hooks** everywhere (player, combat, block/parry, flask, enemies, bosses, pickups, shop, UI, doors), every ID in sound_bank with a generated placeholder.

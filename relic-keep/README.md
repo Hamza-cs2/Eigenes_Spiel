@@ -719,3 +719,9 @@ New stats in `GameState.BASE_STATS` (all 0 = off; usable by relics, upgrades, we
 - Relics (`data/relics/`): Plague Censer (+30% status dmg), Tower Buckle (blocks -40%), Sage Beads (skills -15% cd), Alchemist's Vial (flask +15%), Cinder Idol (RARE, +20% vs burning), Duelist's Mark (RARE, parry heals 10), Archmage Sigil (LEGENDARY, -30% skill cd, +50% status dmg, -15 max HP).
 - Upgrades (`data/upgrades/`): status_damage 15%/35%, block_power 15%, skill_cooldown -8%/-18%, dmg_vs_burning 20%, parry_heal 5, flask_heal 10%/20%.
 - Test: `tools/tests/test_k5.gd`.
+
+## U8 – Map v2 (route tab)
+- Map screen (M / Tab) has two tabs, switched with A / D (`ui_left`/`ui_right`): **Rooms** (old room map, `View`) and **Route**. `map_screen.tscn` adds `Tabs` (HBox: Rooms, RouteTab labels) and `Route` (instance of `scenes/ui/route_map.tscn`); `MapScreen.show_tab(Tab.ROOMS|ROUTE)`.
+- `scenes/ui/route_map.tscn`: RouteMap (Control, `route_map.gd`, class `RouteMap`) → LoopLabel (Label), Columns (HBoxContainer). `refresh()` builds one VBox per act (Header, then per level `Entry_<id>` [Icon, Name] + `Doors` row of `Door_<id>` labels; chosen door green with ">", hard = ☠ + red; unreached act "???"). Only the current loop is shown.
+- Region icons: `RouteMap.region_icon(region_id, hard)` returns a colored placeholder square – swap that one function for real icons.
+- `GameState.route_log` (cleared in `start_new_run`): one dict per level `{loop, act, level, region, hard, doors}`, appended by `enter_region()`; `set_route_doors(ids)` (called by Run after computing exit options) stores the offered doors. Texts: `data/text/map_route.csv`. Test: `tools/tests/test_u8.gd`.
