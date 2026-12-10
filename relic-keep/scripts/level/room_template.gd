@@ -202,6 +202,7 @@ func _spawn_guarded_key(spawns: Array) -> void:
 	if free.is_empty():
 		return
 	var spot: Marker2D = free[rng.randi_range(0, free.size() - 1)]
+	guarded_key_spot = spot.position
 	var key := LootPickup.spawn_key(self, spot.position + Vector2(0, -10))
 	key.linear_velocity = Vector2.ZERO
 	var others := ground.filter(func(m: Marker2D) -> bool: return m != spot and not m in _used_spawns)
@@ -228,6 +229,8 @@ func _spawn_guarded_key(spawns: Array) -> void:
 				break
 
 
+## Room-local floor spot of the guarded key (INF = none); hazards keep away from it.
+var guarded_key_spot := Vector2.INF
 ## Set by the level from RegionData.enemy_weights (empty = default mix below).
 var enemy_weights: Dictionary = {}
 ## Set by the level from RegionData.hazards.

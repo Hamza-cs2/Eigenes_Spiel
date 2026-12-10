@@ -4,6 +4,9 @@ extends TestCase
 
 const SEEDS := 10
 const SETTLE := 1.0
+## "Floating" must hold for this many physics frames in a row: the apex of a knockback hop
+## (enemy hit by a spike trap / pendulum) has vel.y ~ 0 for one frame, a stuck enemy stays.
+const FLOAT_FRAMES := 4
 
 
 func run() -> void:
@@ -27,6 +30,13 @@ func run() -> void:
 		add_child(lvl)
 		lvl.build(rng, GameState.depth, i % 6, i % 2 == 0)
 		await wait(SETTLE)
+		var float_count := {}
+		for k in FLOAT_FRAMES:
+			await get_tree().physics_frame
+			for room in lvl.rooms:
+				for e in room.enemies_root.get_children():
+					if e is Enemy and not e.dead and e.uses_gravity and not e.is_on_floor() and absf(e.velocity.y) < 5.0:
+						float_count[e] = float_count.get(e, 0) + 1
 		var space := lvl.get_world_2d().direct_space_state
 		for room in lvl.rooms:
 			var room_rect := Rect2(room.global_position, Vector2(room.size_tiles * 16))
@@ -38,7 +48,7 @@ func run() -> void:
 					stuck += 1
 					if examples.size() < 5:
 						examples.append("%s in %s at %s%s vel=%s floor=%s proc=%s" % [e.name, room.name, e.global_position.round(), " (elite)" if e.has_node("EliteModifier") else "", e.velocity.round(), e.is_on_floor(), e.can_process()])
-				if e.uses_gravity and not e.is_on_floor() and absf(e.velocity.y) < 5.0:
+				if float_count.get(e, 0) >= FLOAT_FRAMES:
 					floating += 1
 					if float_examples.size() < 4:
 						float_examples.append("%s in %s at %s vel=%s" % [e.name, room.name, e.global_position.round(), e.velocity.round()])

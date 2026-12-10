@@ -29,6 +29,9 @@ const HEALTH_ORB := preload("res://scenes/items/health_orb.tscn")
 @export var patrol_speed_mult := 0.4
 ## How far from its spawn point the enemy wanders.
 @export var patrol_radius := 90.0
+## Patrolling enemies turn around before a floor hazard (group "patrol_avoid") this close ahead,
+## so they don't keep walking into their own spike traps / poison pools while idle.
+@export var hazard_avoid_distance := 24.0
 @export_group("Combat")
 @export var attack_range := 22.0
 @export var attack_cooldown := 1.4
@@ -176,9 +179,18 @@ func _patrol(delta: float) -> void:
 		_patrol_walk = randf_range(1.5, 3.5)
 		return
 	var too_far := (global_position.x - home.x) * facing > patrol_radius
-	if is_on_wall() or too_far or (is_on_floor() and not has_floor_ahead()):
+	if is_on_wall() or too_far or (is_on_floor() and not has_floor_ahead()) or has_hazard_ahead():
 		facing *= -1
 	velocity.x = facing * move_speed * patrol_speed_mult
+
+
+## Is a floor hazard (spike trap, poison pool) right in front of us at our height?
+func has_hazard_ahead() -> bool:
+	for h in get_tree().get_nodes_in_group("patrol_avoid"):
+		var d: Vector2 = (h as Node2D).global_position - global_position
+		if absf(d.y) < 12.0 and d.x * facing > 0.0 and d.x * facing < hazard_avoid_distance:
+			return true
+	return false
 
 
 ## Is there ground in front of our feet? (so we don't walk off ledges while patrolling)
