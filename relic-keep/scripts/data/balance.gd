@@ -64,7 +64,7 @@ static func get_default() -> Balance:
 
 @export_group("Drops")
 ## Chance an enemy drops a health orb.
-@export_range(0.0, 1.0) var health_orb_chance := 0.15
+@export_range(0.0, 1.0) var health_orb_chance := 0.04
 ## Chance a normal enemy drops a key.
 @export_range(0.0, 1.0) var enemy_key_chance := 0.03
 ## Upgrade roll weight growth per level * rarity.

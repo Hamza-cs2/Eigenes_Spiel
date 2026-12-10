@@ -1,7 +1,7 @@
 extends Area2D
 ## Dropped by enemies. Touch it to heal.
 
-@export var heal_amount := 15
+@export var heal_amount := 10
 
 var _time := 0.0
 var _base_y := 0.0
