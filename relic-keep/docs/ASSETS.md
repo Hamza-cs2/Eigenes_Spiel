@@ -79,3 +79,7 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/hazards/falling_rock.png` 8x8, single frame, placeholder (R10)
 
 - `assets/sprites/enemies/penitent.png` 16x32, single frame, placeholder (R11)
+
+- `assets/sprites/enemies/frost_archer.png` 16x32, single frame, pale-blue placeholder (figure 10x18 at bottom) (R4)
+- `assets/sprites/hazards/ice_floor.png` 16x8, single frame, tiled x3 (texture_repeat) by ice_floor.tscn (R4)
+- `assets/sprites/hazards/ceiling_icicle.png` 8x16, single frame, placeholder (R4)

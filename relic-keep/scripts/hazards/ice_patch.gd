@@ -1,7 +1,7 @@
 class_name IcePatch
 extends Area2D
 ## B3: slippery floor patch (32x8, origin = floor center). While the player overlaps it, accel/friction drop (Player.ice_contacts).
-## Layer 0, Mask 2 (Player). Disappears after `lifetime`.
+## Layer 0, Mask 2 (Player). Disappears after `lifetime` (0 = permanent).
 
 @export var lifetime := 3.0
 
@@ -13,6 +13,8 @@ func _ready() -> void:
 	add_to_group("ice_patches")
 	body_entered.connect(_on_enter)
 	body_exited.connect(_on_exit)
+	if lifetime <= 0.0: # R4: 0 = permanent (IceFloor)
+		return
 	var tw := create_tween()
 	tw.tween_interval(maxf(lifetime - 0.5, 0.0))
 	tw.tween_property(self, "modulate:a", 0.0, 0.5)
