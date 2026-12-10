@@ -475,6 +475,8 @@ func _instantiate(plan: Array) -> void:
 		room.enemy_weights = (region.data as RegionData).enemy_weights
 		room.hazards = (region.data as RegionData).hazards
 		room.populate(level_index, _rng)
+	if rd.decorator_script: # R3: region tile decorator (RegionData.decorator_script)
+		rd.decorator_script.new().decorate(self, rooms, _rng)
 	_place_upgrade_scrolls()
 
 

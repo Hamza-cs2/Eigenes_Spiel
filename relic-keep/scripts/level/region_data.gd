@@ -20,6 +20,9 @@ const DIR := "res://data/regions"
 @export var music_id := ""
 @export var is_hard := false
 @export var twist_script: Script
+## R3: optional RefCounted script with `decorate(level, rooms, rng)`; the level calls it once after
+## all rooms are populated (normal regions too), e.g. to swap tiles for region hazards.
+@export var decorator_script: Script
 
 static var _cache: Array[RegionData] = []
 

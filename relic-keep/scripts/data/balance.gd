@@ -133,3 +133,6 @@ static func get_default() -> Balance:
 @export_group("Bosses")
 ## B10: Warden mini boss base HP (level/loop scaling is applied on top by the arena).
 @export var warden_hp := 550
+@export_group("Ossuary")
+## Share of one-way platform tiles in Ossuary normal rooms replaced by crumbling platforms.
+@export var crumble_ratio := 0.3

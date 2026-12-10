@@ -86,3 +86,7 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/bosses/warden_shield.png` 16x32, single frame, placeholder (B10 shield bash)
 
 - `assets/sprites/hazards/fire_wave.png` 16x32, single frame, placeholder (B6 fire wave)
+
+- `assets/sprites/enemies/bone_revenant.png` 16x32, single frame, placeholder (R3)
+- `assets/sprites/enemies/bone_pile.png` 16x8, single frame, placeholder (R3)
+- `assets/sprites/hazards/crumbling_platform.png` 16x8, single frame, placeholder (R3)
