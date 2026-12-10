@@ -90,3 +90,7 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/enemies/bone_revenant.png` 16x32, single frame, placeholder (R3)
 - `assets/sprites/enemies/bone_pile.png` 16x8, single frame, placeholder (R3)
 - `assets/sprites/hazards/crumbling_platform.png` 16x8, single frame, placeholder (R3)
+
+- `assets/sprites/enemies/frost_archer.png` 16x32, single frame, pale-blue placeholder (figure 10x18 at bottom) (R4)
+- `assets/sprites/hazards/ice_floor.png` 16x8, single frame, tiled x3 (texture_repeat) by ice_floor.tscn (R4)
+- `assets/sprites/hazards/ceiling_icicle.png` 8x16, single frame, placeholder (R4)

@@ -104,6 +104,9 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] R2 **Toxic Sewers:** Sludge Spitter (poison lob), poison pools.
 - [x] R3 **Ossuary:** Bone Revenant (reassembles once unless killed by heavy), crumbling platforms.
 - [ ] R4 **Frozen Ramparts:** Frost Archer (freeze arrows), ice floor.
+
+- [ ] R3 **Ossuary:** Bone Revenant (reassembles once unless killed by heavy), crumbling platforms.
+- [x] R4 **Frozen Ramparts:** Frost Archer (freeze arrows), ice floor.
 - [ ] R5 **Clock Tower:** Clockwork Sentry (stationary burst turret), moving gear platforms + pendulums.
 - [ ] R6 **Throne of Ash:** Ember Knight (front shield, burn), fire vents.
 - [ ] R7 **Tilesets + parallax backgrounds** for all 9 regions: pow2 placeholder sheets, identical atlas layout so artists just repaint.

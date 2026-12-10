@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="RegionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/ice_floor.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/ceiling_icicle.tscn" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -10,9 +12,11 @@ name_key = "REGION_FROZEN_RAMPARTS"
 tint = Color(0.8, 0.9, 1.15, 1)
 clear_color = Color(0.05, 0.08, 0.13, 1)
 enemy_weights = {
-"archer": 2,
+"archer": 1,
 "brute": 1,
+"frost_archer": 2,
 "walker": 3
 }
+hazards = Array[PackedScene]([ExtResource("2"), ExtResource("3")])
 music_id = "frozen_ramparts"
 is_hard = false

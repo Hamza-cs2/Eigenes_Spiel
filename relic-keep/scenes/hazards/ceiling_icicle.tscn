@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hazards/ceiling_icicle.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hazards/ceiling_icicle.png" id="2_t"]
+[ext_resource type="PackedScene" path="res://scenes/combat/icicle.tscn" id="3_ic"]
+
+[sub_resource type="RectangleShape2D" id="Trig"]
+size = Vector2(28, 160)
+
+[sub_resource type="Gradient" id="Ramp"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.9, 0.97, 1, 0.9, 0.8, 0.9, 1, 0)
+
+[node name="CeilingIcicle" type="Node2D"]
+script = ExtResource("1_s")
+icicle_scene = ExtResource("3_ic")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, 8)
+texture = ExtResource("2_t")
+
+[node name="Flakes" type="CPUParticles2D" parent="."]
+position = Vector2(0, 2)
+emitting = false
+amount = 4
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.5
+emission_shape = 3
+emission_rect_extents = Vector2(4, 1)
+direction = Vector2(0, 1)
+spread = 30.0
+gravity = Vector2(0, 60)
+initial_velocity_min = 5.0
+initial_velocity_max = 15.0
+color_ramp = SubResource("Ramp")
+
+[node name="Trigger" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Trigger"]
+position = Vector2(0, 80)
+shape = SubResource("Trig")
