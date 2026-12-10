@@ -107,6 +107,18 @@ func region_icon(region_id: String, hard: bool) -> Control:
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	frame.color = COLOR_HARD if hard else Color(0.15, 0.15, 0.2)
+	var tex: Texture2D = Icons.get_icon("regions", region_id)
+	if tex != null:
+		var img := TextureRect.new()
+		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		img.texture = tex
+		img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		img.position = Vector2(2, 2)
+		img.size = ICON_SIZE - Vector2(4, 4)
+		frame.add_child(img)
+		return frame
 	var fill := ColorRect.new()
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fill.position = Vector2(2, 2)
