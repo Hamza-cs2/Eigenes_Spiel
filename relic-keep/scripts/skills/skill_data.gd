@@ -16,3 +16,8 @@ extends Resource
 @export var lootable := true
 ## MP spent on cast (K6).
 @export var mp_cost := 10.0
+
+
+## Blueprint/unlock system (M5): false = only rolls once MetaState.is_unlocked(id).
+@export var unlocked_by_default := true
+@export var unlock_cost := 0

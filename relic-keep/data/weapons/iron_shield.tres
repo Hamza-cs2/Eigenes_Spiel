@@ -16,3 +16,5 @@ lootable = false  # W7 enables loot
 price = 70
 offhand_scene = ExtResource("2_s")
 description = "Hold to block frontal hits. Block right as a hit lands to parry."
+unlocked_by_default = false
+unlock_cost = 60

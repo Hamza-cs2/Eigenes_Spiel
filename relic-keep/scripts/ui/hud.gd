@@ -22,6 +22,7 @@ const WIDGETS_DIR := "res://scenes/ui/hud_widgets/"
 
 
 func _ready() -> void:
+	add_to_group("hud")
 	_load_widgets()
 	GameState.item_picked_up.connect(func(item: ItemData) -> void:
 		show_toast("%s (%s): %s" % [item.item_name, item.rarity_name(), item.description]))

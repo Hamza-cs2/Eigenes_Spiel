@@ -480,3 +480,8 @@ HUD (CanvasLayer, hud.tscn)
 └─ DefensePanel, BossPanel, Toast, Fade (unchanged)
 ```
 Skill MP cost: `SkillData.get("mp_cost")`, hidden if null/0. Off-hand slot is greyed + crossed while a two-handed/ranged main hand is equipped. Old `hud_widgets/10_flask, 20_shards, 30_skills` removed. Test: tools/tests/test_u4.gd.
+
+## M5 – Collector (blueprints)
+- `ItemData`/`WeaponData`/`SkillData` got `unlocked_by_default` (true) + `unlock_cost`. Locked: relics blade_of_ages, wings_of_dawn, vampire_fang; weapons iron_shield, parry_dagger, hunting_bow; skill frost_nova (60-140 shards). `ItemDB` pools (`random_relic`/`random_weapon`/`random_skill`) use `ItemDB.is_available(item)` = default OR `MetaState.is_unlocked(id)`. Ids: `ItemDB.item_id()` (relic = file name).
+- `scenes/items/blueprint_pickup.tscn` (`BlueprintPickup` Area2D, layer 32/mask 2: Icon, CollisionShape2D, Label; `assets/sprites/items/blueprint.png` 16x16). `BlueprintPickup.maybe_drop(parent,pos,chance)` for a random locked item without found blueprint: elites 5% (`elite_modifier.gd`), mini-bosses/bosses 35% (`boss_arena.gd`); Balance group "Blueprints". Pickup sets MetaState flag `blueprint_<id>` + HUD toast (HUD now in group "hud").
+- `scenes/hub/collector.tscn` (inherits Npc, script `Collector`; hub at CollectorSpot) -> `scenes/ui/collector_menu.tscn` (same layout as blacksmith menu; `CollectorMenu.try_unlock(id)` = spend_shards + unlock). Texts: `data/text/collector.csv`. Test: tools/tests/test_m5.gd.

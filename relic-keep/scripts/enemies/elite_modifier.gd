@@ -122,3 +122,4 @@ func _blocked(space: PhysicsDirectSpaceState2D, parent: Node, local_pos: Vector2
 
 func _drop_shards() -> void:
 	LootPickup.spawn_shards(enemy.get_parent(), enemy.position + Vector2(0, -12), Balance.get_default().shards_elite)
+	BlueprintPickup.maybe_drop(enemy.get_parent(), enemy.position + Vector2(0, -12), Balance.get_default().blueprint_chance_elite)

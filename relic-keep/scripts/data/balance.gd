@@ -102,3 +102,6 @@ static func get_default() -> Balance:
 @export var mp_regen_per_sec := 4.0
 ## MP gained per melee hit landed.
 @export var mp_on_hit := 1.0
+@export_group("Blueprints")
+@export var blueprint_chance_elite := 0.05
+@export var blueprint_chance_boss := 0.35

@@ -16,3 +16,6 @@ scene = ExtResource("2_sc")
 price = 70
 lootable = true
 mp_cost = 20.0
+
+unlocked_by_default = false
+unlock_cost = 80

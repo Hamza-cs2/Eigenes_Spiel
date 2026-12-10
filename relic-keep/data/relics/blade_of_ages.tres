@@ -9,3 +9,5 @@ description = "+10 damage, +15% crit chance."
 rarity = 2
 stats = {"damage": 10.0, "crit_chance": 0.15}
 heal = 0
+unlocked_by_default = false
+unlock_cost = 140
