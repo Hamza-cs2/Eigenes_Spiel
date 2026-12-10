@@ -9,6 +9,9 @@ extends RoomTemplate
 signal boss_started(boss: Enemy, title: String)
 signal boss_defeated(boss: Enemy)
 
+## B9: name card, camera pan, music switch, death slow-mo.
+const BOSS_PRESENTATION := preload("res://scenes/ui/boss_presentation.tscn")
+
 @export var boss_scene: PackedScene
 ## How far inside the room (pixels from the left/right border) you must be before the fight starts.
 @export var trigger_margin := 56.0
@@ -55,7 +58,10 @@ func start_fight() -> void:
 	for ex in get_exits():
 		if ex.connected:
 			ex.seal(get_tiles(), size_tiles)
-	Audio.music("final_boss" if GameState.act == GameState.ACTS and GameState.is_boss_level() else "boss")
+	var music_id := "miniboss" if room_type == RoomType.MINIBOSS else "final_boss" if GameState.act == GameState.ACTS and GameState.is_boss_level() else "boss"
+	var presentation: BossPresentation = BOSS_PRESENTATION.instantiate()
+	add_child(presentation)
+	presentation.play(boss, music_id)
 	boss.activate()
 	boss_started.emit(boss, boss.boss_title)
 	message.emit("%s awakens!" % boss.boss_title)

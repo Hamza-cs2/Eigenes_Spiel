@@ -150,6 +150,10 @@
    "file": "res://assets/audio/music/final_boss.wav",
    "volume_db": -9
   },
+  "miniboss": {
+   "file": "res://assets/audio/music/miniboss.wav",
+   "volume_db": -9
+  },
   "ending": {
    "file": "res://assets/audio/music/ending.wav",
    "volume_db": -8

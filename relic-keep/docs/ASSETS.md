@@ -106,3 +106,5 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 ## W8 weapon packs (`assets/sprites/weapons/`, 16x16 single frame, used as icon + sprite; made by a PIL script)
 - `broadsword.png`, `hand_axe.png`, `rapier.png`, `mace.png`, `greatsword.png`, `war_hammer.png`, `spear.png`, `ember_blade.png`, `venom_dagger.png`, `frost_spear.png`, `serrated_bow.png`
 - `hammer_shockwave.png` 32x16, single frame (ring, tweened by `scenes/weapons/hammer_shockwave.tscn`)
+- `assets/audio/music/miniboss.wav` music id `miniboss`, mini boss fights (`tools/gen_placeholder_music.py miniboss`) (B9)
+- `scenes/ui/boss_presentation.tscn` boss name card (ColorRect band + 2 Labels, no textures) (B9)

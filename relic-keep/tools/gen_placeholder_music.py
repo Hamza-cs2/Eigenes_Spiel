@@ -2,7 +2,7 @@
 """Generates placeholder music loops (dark ambient + chiptune) into assets/audio/music/<id>.wav
 and registers them in data/audio/sound_bank.json ("music" section; sfx entries are kept).
 22050 Hz mono 16-bit, ~20-28 s, seamless (note tails wrap around the loop end). stdlib only."""
-import json, math, os, random, struct, wave
+import json, math, os, random, struct, sys, wave
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SR = 22050
@@ -24,6 +24,7 @@ TRACKS = {
     "cursed_cathedral": (48, PHRYG, 68, 8, "tri",    "tri",  False, -9, 11),
     "boss":             (45, PHRYG, 132, 14, "pulse", "saw", True, -9, 12),
     "final_boss":       (38, PHRYG, 148, 16, "saw",  "saw",  True, -9, 13),
+    "miniboss":         (43, MINOR, 124, 12, "square", "saw", True, -9, 15),
     "ending":           (48, MINOR, 56, 8, "sine",   "tri",  False, -8, 14),
 }
 
@@ -132,11 +133,13 @@ def main():
         with open(bank_path) as f:
             bank = json.load(f)
     bank["music"] = {}
+    only = sys.argv[1:]  # optional: track ids to (re)render; all ids are always registered
     for tid, spec in TRACKS.items():
-        s = render(tid)
-        save(tid, s)
+        if not only or tid in only:
+            s = render(tid)
+            save(tid, s)
+            print(tid, round(len(s) / SR, 1), "s")
         bank["music"][tid] = {"file": "res://assets/audio/music/%s.wav" % tid, "volume_db": spec[7]}
-        print(tid, round(len(s) / SR, 1), "s")
     with open(bank_path, "w") as f:
         json.dump(bank, f, indent=1)
 

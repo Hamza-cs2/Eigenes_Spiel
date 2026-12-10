@@ -616,3 +616,16 @@ EndingScreen (CanvasLayer 100, scenes/ui/ending_screen.tscn, EndingScreen)
 ```
 - Ending: lines `line_keys` (LORE_ENDING_1..3 from `data/text/lore.csv`), E/accept/attack = finish line → next line → choices. "Continue to Loop N" = `GameState.start_next_loop()` (inventory kept); "Return to hub" = `GameState.end_run(false)` (all run shards kept) → `Run.hub_requested` → Main shows hub.
 - `GameState.loop_start_msec`, `clear_loop()` → `MetaState.record_clear(loop, time)` (stats `clears`, `fastest_clear`); `start_next_loop()` → `MetaState.record_loop(n)` (`best_loop`). HUD: currency panel already shows "Act X · Loop N" when loop > 0. Texts: `data/text/run.csv` (END_*). Test: `tools/tests/test_b6.gd`.
+
+## B9 – Boss presentation (shared)
+`scenes/ui/boss_presentation.tscn` (`BossPresentation`), started by `BossArena.start_fight()` with one call: instantiate, `add_child`, `play(boss, music_id)`. Works for every `BossEnemy` (Warden, Keeper, region bosses, Ash King).
+```
+BossPresentation (Node, boss_presentation.gd) -> Card (CanvasLayer, layer 20) -> Root (Control, full rect, mouse ignore)
+  -> Band (ColorRect) -> Name (Label), Title (Label)
+(+ a temporary Camera2D child during the intro)
+```
+- Name card: `BossEnemy.name_key` / `epithet_key` (text in `data/text/boss_presentation.csv`; empty name_key -> `boss_title`).
+- Camera: own top-level Camera2D pans/zooms to the boss and back (real time), then the player camera is current again. The player camera is never modified; player input is never locked.
+- Music: `Audio.music(id)` – `BossEnemy.music_id` wins, else arena default (`miniboss` / `boss` / `final_boss`). On death the previous track comes back.
+- Death: `Engine.time_scale = slowmo_scale` for `slowmo_time` real seconds (held against hit-stop, restored on free). `BossEnemy.presentation_slowmo = false` skips it (Ash King has its own).
+- Tunables: exports on the scene root (card fade/hold, camera times/zoom, slow-mo scale/time).
