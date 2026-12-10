@@ -26,7 +26,7 @@ region_enabled = true
 region_rect = Rect2(0, 0, 16, 1)
 
 [node name="Dust" type="CPUParticles2D" parent="."]
-position = Vector2(0, 0)
+position = Vector2(0, -2)
 emitting = false
 amount = 3
 lifetime = 0.35

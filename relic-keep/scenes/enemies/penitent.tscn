@@ -6,10 +6,10 @@
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
 
 [sub_resource type="RectangleShape2D" id="Body"]
-size = Vector2(12, 18)
+size = Vector2(12, 30)
 
 [sub_resource type="RectangleShape2D" id="Hurt"]
-size = Vector2(14, 18)
+size = Vector2(16, 32)
 
 [node name="Penitent" type="CharacterBody2D"]
 collision_layer = 4
@@ -18,7 +18,7 @@ script = ExtResource("1_s")
 max_hp = 40
 move_speed = 28.0
 attack_damage = 0
-health_bar_offset = -26.0
+health_bar_offset = -40.0
 aggro_range = 150.0
 patrol_radius = 70.0
 coin_drop = Vector2i(2, 4)

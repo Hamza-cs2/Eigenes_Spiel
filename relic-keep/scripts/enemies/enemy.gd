@@ -194,7 +194,8 @@ func _on_hurt(info: DamageInfo) -> void:
 	if dead:
 		return
 	# Hazards (spike traps etc.) hurt enemies but must not make them hunt the player.
-	if not (info.source is Node and (info.source as Node).is_in_group("hazards")):
+	# Hazards and other enemies (explosions, friendly fire) hurt enemies but must not make them hunt the player.
+	if not _from_world_or_enemy(info):
 		aggroed = true
 	hp -= info.amount
 	if status:
@@ -263,3 +264,17 @@ func _draw() -> void:
 	var y := health_bar_offset + 4.0
 	draw_rect(Rect2(-w / 2 - 1, y - 1, w + 2, 4), Color(0.1, 0.05, 0.1))
 	draw_rect(Rect2(-w / 2, y, w * float(hp) / max_hp, 2), Color(0.9, 0.2, 0.25))
+
+
+func _from_world_or_enemy(info: DamageInfo) -> bool:
+	var src: Variant = info.source
+	if not (src is Node) or not is_instance_valid(src):
+		return false
+	var n := src as Node
+	while n:
+		if n.is_in_group("hazards") or n is Enemy:
+			return true
+		if n.is_in_group("player"):
+			return false
+		n = n.get_parent()
+	return false

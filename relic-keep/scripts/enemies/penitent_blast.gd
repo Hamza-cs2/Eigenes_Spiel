@@ -43,3 +43,7 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, radius, Color(1.0, 0.1, 0.1, 0.12 + 0.25 * k))
 	draw_arc(Vector2.ZERO, radius * k, 0.0, TAU, 32, Color(1.0, 0.3, 0.2, 0.9), 1.5)
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, Color(1.0, 0.2, 0.2, 0.6), 1.0)
+
+
+func _enter_tree() -> void:
+	add_to_group("hazards")

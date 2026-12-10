@@ -50,3 +50,5 @@ You are one of several agents working in parallel on Relic Keep (Godot **4.7.2**
 - Never use `git stash` (the stash is shared between all worktrees/agents).
 - MP: use `GameState.mp`, `get_max_mp()`, `set_mp()`, `spend_mp(amount) -> bool`, signal `mp_changed(mp, max_mp)`.
 - Hard-region twists: put the twist logic in a Node script set as `RegionData.twist_script`; the level adds it as child "Twist" and calls `setup(level)` deferred. Don't edit level.gd for that.
+- New enemy scene: sprite feet must equal the body's bottom and the hurtbox must cover the visible sprite — `test_qa_geometry` checks every scene in scenes/enemies/. Don't copy another enemy's shapes without resizing them to your sprite.
+- Damage you deal to enemies from hazards/explosions: put the source node in group "hazards" (enemies don't aggro from it).

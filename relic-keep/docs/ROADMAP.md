@@ -56,7 +56,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] W4 **Parry dagger:** tap = 0.25 s parry window → riposte (×3 crit) + short i-frames; miss = quick stab.
 - [x] W5 **Projectiles + Bow (2H):** reusable `projectile.tscn`; hold-to-charge (3 levels, full charge pierces), aim with held direction. (bow not lootable until W7)
 - [ ] W6 **Off-hand ranged:** throwing knives (3 charges, regen), hand crossbow (slow, heavy bolt, knockback).
-- [ ] W7 **Weapon loot integration:** `WeaponPickup` (tap take / hold sell), shop pedestals roll weapons, vault + mini-boss drops, swap menu, inventory weapon section with stat compare.
+- [x] W7 **Weapon loot integration:** `WeaponPickup` (tap take / hold sell), shop pedestals roll weapons, vault + mini-boss drops, swap menu, inventory weapon section with stat compare. (+K4; full skill swap always replaces Q)
 - [ ] W8 **1H pack:** Broadsword, Hand Axe (bleed), Rapier (fast, crit), Mace (stun chance).
 - [ ] W9 **2H pack:** Greatsword (wide arc), War Hammer (heavy slam, stun), Spear (long reach, lunge).
 - [ ] W10 **Status pack:** Ember Blade (burn), Venom Dagger off-hand (poison), Frost Spear (freeze), Serrated Bow (bleed).
@@ -65,7 +65,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] K1 **Skill framework:** `SkillData` + skill base scene, 2 slots (`skill_1`, `skill_2`), cooldowns (stat `skill_cooldown`), HUD skill widget with cooldown overlay.
 - [x] K2 **Skill pack A:** Fire Bomb (burn AoE), Bear Trap (root 3 s + bleed), Frost Nova (freeze around player).
 - [ ] K3 **Skill pack B:** Crossbow Turret (8 s), Relic Barrier (absorbs 30 dmg), Shadow Step (teleport, next hit crits).
-- [ ] K4 **Skill loot integration:** `SkillPickup`, shop/drops, inventory section, swap menu.
+- [x] K4 **Skill loot integration:** `SkillPickup`, shop/drops, inventory section, swap menu. (done in W7)
 - [ ] K5 **Synergy content (data only):** relics/upgrades for new systems (status dmg, block, skill cooldown, "+20% dmg vs burning", parry heals, flask heal %).
 - [x] M7 **Healing flask:** input `flask`, stats `flask_charges` + `flask_heal` (upgradable), drink anim slot, HUD charges widget, refill at level exit, disabled flag for Cursed Cathedral.
 
@@ -74,7 +74,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [ ] B2 **Exit door scene:** shows region name + icon, skull + warning for hard regions, preview on the map.
 - [x] B3 **Boss 2 – attacks:** scene + ice slam (slippery floor), icicle rain, charge via BossEnemy exports. (+ B4 phase 2; B4 drops/arena art open)
 - [ ] B4 **Boss 2 – phase 2 + arena + drops** (shards, blueprint, legendary).
-- [ ] B5 **Final boss – phase 1:** scene, sword combo, fire pillars, dive.
+- [x] B5 **Final boss – phase 1:** scene, sword combo, fire pillars, dive.
 - [ ] B6 **Final boss – phase 2/3:** burning floor sections, summons, desperation attack, death sequence.
 - [ ] B7 **Ending + Loop polish:** ending screen (CSV text), "Continue to Loop N", loop counter in HUD, best loop + fastest clear in MetaState.
 - [x] B8 **Elite enemies:** any enemy may roll elite (×2.5 HP, bigger, aura, 1 affix: fast / shielded / burning / splitting); drop shards; `force_elite` flag for Cursed Cathedral. (shard drop hook empty until M1)
@@ -98,15 +98,15 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [ ] R6 **Throne of Ash:** Ember Knight (front shield, burn), fire vents.
 - [ ] R7 **Tilesets + parallax backgrounds** for all 9 regions: pow2 placeholder sheets, identical atlas layout so artists just repaint.
 - [ ] R8 **Room pack:** +3 templates per normal region (18) via `room_layouts.json`.
-- [ ] R9 **Sunken Catacombs (hard):** darkness (CanvasModulate + player light, Compatibility-safe), lanterns to light with E, Lurker enemy only visible in light, 3 rooms.
-- [ ] R10 **Collapsing Mine (hard):** collapse wall follows the critical path from start to exit (kill zone + falling rocks), speed from balance, Sapper bomber enemy, 3 rooms.
-- [ ] R11 **Cursed Cathedral (hard):** forces elites, disables health orbs + flask, Penitent enemy (explodes on death), 3 rooms.
+- [x] R9 **Sunken Catacombs (hard):** darkness (CanvasModulate + player light, Compatibility-safe), lanterns to light with E, Lurker enemy only visible in light, 3 rooms.
+- [x] R10 **Collapsing Mine (hard):** collapse wall follows the critical path from start to exit (kill zone + falling rocks), speed from balance, Sapper bomber enemy, 3 rooms.
+- [x] R11 **Cursed Cathedral (hard):** forces elites, disables health orbs + flask, Penitent enemy (explodes on death), 3 rooms.
 
 ## Wave 8 – UI, menus, tutorial (parallel; U7 after U3)
 - [x] U1 **Settings menu:** bus volumes, fullscreen/windowed, vsync, screen shake %, damage numbers, language en/de; saved in MetaState; from main menu, pause, hub. (hub button pending M2)
 - [ ] U2 **Keybind remapping** (keyboard + gamepad, reset), saved.
 - [x] U3 **InputPrompt** label scene showing the current key/button, auto-switches keyboard/gamepad.
-- [ ] U4 **HUD v2 (Blasphemous-style):** top-left portrait frame + red HP bar + blue MP bar + flask bottle icons (full/empty) + relic icons + status icons; top-right framed coins/shards/keys + act/loop; bottom-right framed main hand / off-hand / skill Q / skill R slots with key prompts + cooldown/MP-cost overlay; all frames = pow2 NinePatch placeholders.
+- [x] U4 **HUD v2 (Blasphemous-style):** top-left portrait frame + red HP bar + blue MP bar + flask bottle icons (full/empty) + relic icons + status icons; top-right framed coins/shards/keys + act/loop; bottom-right framed main hand / off-hand / skill Q / skill R slots with key prompts + cooldown/MP-cost overlay; all frames = pow2 NinePatch placeholders. (status icons + relic icons pending)
 - [ ] U5 **Inventory v2:** tooltips with stat compare, weapon + skill sections.
 - [ ] U6 **Main menu v2 + credits + pause polish** (credits from `data/text/credits.txt`).
 - [ ] U7 **Tutorial:** 5 hand-built rooms (move/jump, dash, light/heavy, off-hand + skill + flask, pickups + shop), signs with InputPrompt, skippable, flag in MetaState.
@@ -129,6 +129,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 
 ## Wave 12 – QA, balance, release
 - [ ] Q0 **Known flaky:** core test "killing an enemy drops coins that fly to you" failed once in ~6 full runs; investigate.
+- [x] Q0b **QA geometry/placement tests:** every enemy's sprite feet = body bottom and hurtbox covers the sprite (test_qa_geometry); floor hazards only on real floor of the finished level; no floating enemies; elite auras on their enemy (test_qa_placement).
 - [ ] Q1 **Content validation test:** every .tres has icon + text keys, all sound IDs exist, all PNGs pow2, all templates valid, route data consistent.
 - [ ] Q2 **Generator stress test:** 200 seeds × every region incl. hard + loop 1, no errors, exits reachable, collapse path valid.
 - [ ] Q3 **Performance pass** for Intel UHD 630 (lights in Catacombs, particle caps, off-screen enemies).

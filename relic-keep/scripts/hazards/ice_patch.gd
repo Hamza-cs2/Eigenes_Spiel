@@ -9,6 +9,7 @@ var _touching: Array[Player] = []
 
 
 func _ready() -> void:
+	add_to_group("hazards")
 	add_to_group("ice_patches")
 	body_entered.connect(_on_enter)
 	body_exited.connect(_on_exit)
