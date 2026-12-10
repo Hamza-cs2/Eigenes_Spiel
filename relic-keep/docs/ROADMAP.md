@@ -117,7 +117,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 
 ## Wave 8 – UI, menus, tutorial (parallel; U7 after U3)
 - [x] U1 **Settings menu:** bus volumes, fullscreen/windowed, vsync, screen shake %, damage numbers, language en/de; saved in MetaState; from main menu, pause, hub. (hub button pending M2)
-- [ ] U2 **Keybind remapping** (keyboard + gamepad, reset), saved.
+- [x] U2 **Keybind remapping** (keyboard + gamepad, reset), saved.
 - [x] U3 **InputPrompt** label scene showing the current key/button, auto-switches keyboard/gamepad.
 - [x] U4 **HUD v2 (Blasphemous-style):** top-left portrait frame + red HP bar + blue MP bar + flask bottle icons (full/empty) + relic icons + status icons; top-right framed coins/shards/keys + act/loop; bottom-right framed main hand / off-hand / skill Q / skill R slots with key prompts + cooldown/MP-cost overlay; all frames = pow2 NinePatch placeholders. (status icons + relic icons pending)
 - [ ] U5 **Inventory v2:** tooltips with stat compare, weapon + skill sections.

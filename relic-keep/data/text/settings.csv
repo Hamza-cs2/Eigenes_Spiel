@@ -11,3 +11,28 @@ S_DMGNUM,Damage numbers,Schadenszahlen
 S_LANGUAGE,Language,Sprache
 S_BACK,Back,Zurück
 S_BUTTON,Settings,Einstellungen
+S_CONTROLS,Controls,Steuerung
+S_KB_TITLE,Controls,Steuerung
+S_KB_ACTION,Action,Aktion
+S_KB_KEYBOARD,Keyboard,Tastatur
+S_KB_GAMEPAD,Gamepad,Gamepad
+S_KB_PRESS_KEY,Press a key… (Esc / Q cancels),Taste drücken … (Esc / Q bricht ab)
+S_KB_PRESS_PAD,Press a gamepad button… (Esc / Q cancels),Gamepad-Taste drücken … (Esc / Q bricht ab)
+S_KB_SWAPPED,Conflict: %s now uses [%s] (swapped).,Konflikt: %s liegt jetzt auf [%s] (getauscht).
+S_KB_RESET,Reset to defaults,Standard wiederherstellen
+S_KB_RESET_DONE,Default controls restored.,Standardsteuerung wiederhergestellt.
+S_ACT_MOVE_LEFT,Move left,Nach links
+S_ACT_MOVE_RIGHT,Move right,Nach rechts
+S_ACT_MOVE_DOWN,Down / drop,Runter / fallen lassen
+S_ACT_JUMP,Jump,Springen
+S_ACT_DASH,Dash,Ausweichen
+S_ACT_ATTACK,Attack,Angriff
+S_ACT_HEAVY_ATTACK,Heavy attack,Schwerer Angriff
+S_ACT_OFFHAND,Off-hand,Nebenhand
+S_ACT_SKILL_1,Skill 1,Fähigkeit 1
+S_ACT_SKILL_2,Skill 2,Fähigkeit 2
+S_ACT_FLASK,Flask,Flakon
+S_ACT_INTERACT,Interact,Interagieren
+S_ACT_INVENTORY,Inventory,Inventar
+S_ACT_MAP,Map,Karte
+S_ACT_PAUSE,Pause,Pause

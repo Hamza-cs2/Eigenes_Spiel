@@ -17,6 +17,8 @@ const LOCALE_NAMES: Array[String] = ["English", "Deutsch"]
 @onready var dmg_check: CheckButton = %DmgNumbers
 @onready var language_option: OptionButton = %Language
 @onready var back_button: Button = %BackButton
+@onready var controls_button: Button = %ControlsButton
+@onready var keybinds: KeybindMenu = %Keybinds
 
 var _loading := false
 
@@ -34,6 +36,7 @@ static func apply_saved() -> void:
 	var loc: String = str(s.get("locale", ""))
 	if loc != "":
 		TranslationServer.set_locale(loc)
+	Keybinds.apply_saved()
 
 
 ## 0..1 multiplier for camera shake (legacy bool values are accepted).
@@ -69,13 +72,16 @@ func _ready() -> void:
 			MetaState.set_setting("damage_numbers", on))
 	language_option.item_selected.connect(_on_language)
 	back_button.pressed.connect(close)
+	controls_button.pressed.connect(func() -> void: keybinds.open())
+	keybinds.closed.connect(controls_button.grab_focus)
 	# U9: W/S walks the list (wrapping), A/D changes sliders / toggles / language, Q / Esc / B = back.
 	var order: Array = [sliders[&"Master"], sliders[&"Music"], sliders[&"SFX"], sliders[&"UI"],
-			fullscreen_check, vsync_check, shake_slider, dmg_check, language_option, back_button]
+			fullscreen_check, vsync_check, shake_slider, dmg_check, language_option, controls_button, back_button]
 	MenuNav.link(order)
 	for c: Control in [fullscreen_check, vsync_check, dmg_check, language_option]:
 		MenuNav.make_lr_adjustable(c)
-	MenuInput.attach(self, self, close)
+	var nav := MenuInput.attach(self, self, close, func() -> bool: return not keybinds.visible)
+	keybinds.visibility_changed.connect(func() -> void: nav.prompts.visible = not keybinds.visible)
 	visibility_changed.connect(func() -> void:
 		if visible:
 			open())
@@ -95,6 +101,7 @@ func open() -> void:
 	var loc := TranslationServer.get_locale().substr(0, 2)
 	language_option.select(maxi(LOCALES.find(loc), 0))
 	_loading = false
+	keybinds.visible = false
 	if is_inside_tree() and visible:
 		sliders[&"Master"].grab_focus()
 

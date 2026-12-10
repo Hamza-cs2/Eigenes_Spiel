@@ -532,6 +532,19 @@ Lurker (scenes/enemies/lurker.tscn, lurker_enemy.gd extends MeleeEnemy): 34 HP, 
 - Test `tools/tests/test_r8b.gd`: size/exits/markers per new room, exit-to-exit reachability (BFS over standable 1x2 cells, jump 3 up / 5 across, drop-through platforms, UP/DOWN passages as added by `RoomExit.open_passage`), 100 generator seeds. Reuse its BFS when adding rooms (add the name to `NEW_ROOMS`).
 - Note: rebuilding from the JSON rewrites every starter template's unique_ids; only commit the files you actually changed.
 
+## U2 – Keybind remapping
+- `scripts/ui/keybinds.gd` (`Keybinds`, static): `ACTIONS` (15 gameplay actions), `rebind(action, event)` replaces the action's primary keyboard key / gamepad input (the one InputPrompt shows); if another gameplay action used it, that action gets the old input (swap, returns its name). Defaults = `ProjectSettings "input/<action>"`, so `ui_*` (menu E/Q) are never changed. Saved as `MetaState.settings["keybinds"]` = {action: [{t:key|mouse|pad|axis,...}]} (only actions differing from default); `apply_saved()` (called by `SettingsMenu.apply_saved`), `reset_to_defaults()`. After every change all InputPrompts (group `input_prompts`, new `refresh()`) update.
+- Settings menu: new `ControlsButton` (S_CONTROLS) above Back opens the child `Keybinds` (keybind_menu.tscn); settings' MenuInput is gated while it's open.
+```
+KeybindMenu (Control, keybind_menu.gd, process ALWAYS; signal closed; open())
+├─ Dim (ColorRect)
+└─ Box (VBox): Title, Header (Action/Keyboard/Gamepad labels), Scroll (follow_focus) > Rows (VBox, rows added in code),
+   Status (Label: "press a key…" / swap warning), ResetButton, BackButton
+KeybindRow (HBox, keybind_row.gd; signal rebind_requested(action, pad)): Name (Label), Key (Button), Pad (Button)
+```
+- Keys: W/S rows, A/D keyboard ↔ gamepad column, E = capture ("…"), next key (keyboard column) or pad button / trigger (gamepad column) binds; Esc / Q cancel the capture (so Q itself can't be captured; reset restores it), Q/Esc otherwise = back. Text: `data/text/settings.csv` (S_KB_*, S_ACT_*).
+- Test: `tools/tests/test_u2.gd`.
+
 ## U9 – Keyboard-only menus (Dark Souls style)
 - `project.godot` overrides `ui_accept` (E, Enter, KP Enter, Space, pad A), `ui_cancel` (Q, Esc, pad B), `ui_up/down/left/right` (W/S/A/D, arrows, D-pad, left stick). E/Q only act on focused controls; menus pause the game and HUD has no focusable controls (tested).
 - `scripts/ui/menu_nav.gd` (`MenuNav`, static): `focus_first`, `focus_index`, `link` (wrapping neighbours), `make_lr_adjustable` (A/D toggles CheckButtons / cycles OptionButtons; sliders do it natively).
