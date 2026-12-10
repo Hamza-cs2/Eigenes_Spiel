@@ -21,8 +21,7 @@ var _hold := -1.0
 var _taken := false
 var _was_pressed := false
 
-@onready var icon: Sprite2D = $Icon
-@onready var glow: Sprite2D = $Glow
+@onready var icon: PickupVisual = $Icon
 @onready var prompt: Label = $Prompt
 @onready var sell_ring: Node2D = $SellRing
 
@@ -83,7 +82,7 @@ static func stats_text(res: Resource) -> String:
 
 static func icon_of(res: Resource) -> Texture2D:
 	if res is WeaponData or res is SkillData:
-		return res.icon
+		return Icons.of(res)
 	return null
 
 
@@ -126,11 +125,7 @@ func set_equipment(res: Resource) -> void:
 	equipment = res
 	if equipment == null or not is_node_ready():
 		return
-	var tex := icon_of(equipment)
-	if tex:
-		icon.texture = tex
-	icon.modulate = rarity_color(equipment)
-	glow.modulate = Color(rarity_color(equipment), 0.35)
+	icon.show_icon(icon_of(equipment), rarity_color(equipment))
 	_update_prompt()
 
 
@@ -153,8 +148,6 @@ func _set_inside(value: bool) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	icon.position.y = -12.0 + sin(_time * 3.0) * 2.0
-	glow.rotation += delta
 	var pressed := Input.is_action_pressed("interact")
 	var just_pressed := pressed and not _was_pressed
 	_was_pressed = pressed

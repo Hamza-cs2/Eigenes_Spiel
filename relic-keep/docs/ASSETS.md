@@ -127,10 +127,31 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `data/text/credits.txt`: placeholder credits (`# Heading`, `## comment`, plain lines, empty = spacer).
 
 ## Q1 placeholder icons (16x16, single frame, `PlaceholderMaker`)
-- `assets/sprites/ui/regions/<region_id>.png` – 9 region icons (`RegionData.icon`), tinted by region tint (hard regions purple)
-- `assets/sprites/ui/perm_upgrades/<id>.png` – 8 Blacksmith upgrade icons (`PermUpgradeData.icon`)
+- `assets/sprites/ui/regions/<region_id>.png` – 9 region icons (`RegionData.icon`), G3 silhouettes (see Icons below)
+- `assets/sprites/ui/perm_upgrades/<id>.png` – 8 Blacksmith upgrade icons (`PermUpgradeData.icon`), G3 silhouettes
 - `data/weapons/test_buckler.tres` uses the existing `assets/sprites/weapons/shield.png` as icon
 ## K3 skill pack B (`tools/make_placeholder.tscn`)
 - `assets/sprites/skills/crossbow_turret.png` 16x16 (skill icon + turret sprite), `crossbow_bolt.png` 8x4 (bolt, set on projectile.tscn's Sprite), `relic_barrier.png` 16x16 (icon), `shadow_step.png` 16x16 (icon); barrier bubble reuses `pulse_ring.png` 64x64 at x0.5
 - `scenes/effects/shadow_step_puff.tscn`, `relic_barrier_break.tscn` (CPUParticles2D one-shot)
 - `assets/audio/sfx/skill_turret_shot.wav`, `skill_barrier.wav`, `skill_barrier_break.wav`, `skill_shadow_step.wav` (tools/gen_placeholder_sfx.py)
+
+## Icons (G3)
+One 16x16 PNG per content id (single frame, pow2; repaint at 16x16 or 32x32 – same path, nothing else to change).
+
+| Kind | Path | Set in |
+|---|---|---|
+| weapons | `assets/sprites/icons/weapons/<id>.png` | `WeaponData.icon` (the in-hand `sprite` is separate) |
+| skills | `assets/sprites/icons/skills/<id>.png` | `SkillData.icon` |
+| relics | `assets/sprites/icons/relics/<file name>.png` | `ItemData.icon` |
+| upgrades | `assets/sprites/icons/upgrades/<id>.png` | `UpgradeData.icon` (stat glyph + green arrow) |
+| statuses | `assets/sprites/icons/statuses/<id>.png` | `StatusData.icon` |
+| regions | `assets/sprites/ui/regions/<id>.png` | `RegionData.icon` |
+| perm_upgrades | `assets/sprites/ui/perm_upgrades/<id>.png` | `PermUpgradeData.icon` |
+| pickups | `assets/sprites/icons/pickups/{shard,key}.png` | `shard.tscn`, `key_pickup.tscn` |
+| fallback | `assets/sprites/icons/missing.png` (magenta checker) | `Icons.FALLBACK` |
+
+- Lookup in code: `Icons.get_icon(kind, id)` / `Icons.of(resource)` (data `icon` -> path above -> fallback). Folders: `Icons.DIRS`.
+- Generate missing icons + wire new `.tres`: `godot --headless --path . res://tools/make_icons.tscn` then `godot --headless --import`. `-- --force` repaints ALL (overwrites hand-painted ones!).
+- Look per id: `SPEC` table in `tools/make_icons.gd` (shape + primary + accent colour; upgrades by `stat` in `STAT_SPEC`, unknown ids by id keyword). Shapes: `tools/icon_art.gd` (sword, bow, ring, amulet, gem, scroll, skull, rune, potion, crown, flame, ...).
+- World pickups (relic, weapon/skill, blueprint, shop offer, defense relic, shard, key) all use `scenes/items/pickup_visual.tscn`: icon scaled to `world_size` (32 px; shop/defense 24, key 16, shard 12), rarity outline shader `scenes/items/pickup_outline.gdshader`, radial glow (GradientTexture2D), bob. Swap pickup look there.
+- Old `assets/sprites/item.png`, `relic.png` (defense relic fallback), `key.png`, `items/shard.png`, `skills/<id>.png`, `weapons/<id>.png` stay as in-world/skill/held sprites.

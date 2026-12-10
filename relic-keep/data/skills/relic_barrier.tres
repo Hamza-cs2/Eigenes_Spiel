@@ -2,14 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/skills/skill_data.gd" id="1_s"]
 [ext_resource type="PackedScene" path="res://scenes/skills/relic_barrier.tscn" id="2_sc"]
-[ext_resource type="Texture2D" path="res://assets/sprites/skills/relic_barrier.png" id="3_t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/skills/relic_barrier.png" id="g3_icon"]
 
 [resource]
 script = ExtResource("1_s")
 id = "relic_barrier"
 skill_name = "Relic Barrier"
 description = "A barrier that absorbs the next 30 damage."
-icon = ExtResource("3_t")
+icon = ExtResource("g3_icon")
 rarity = 0
 cooldown = 14.0
 scene = ExtResource("2_sc")

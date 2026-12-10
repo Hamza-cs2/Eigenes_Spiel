@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="UpgradeData" format=3]
 
 [ext_resource type="Script" path="res://scripts/items/upgrade_data.gd" id="1_up"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/upgrades/extra_jumps_2_1_0.png" id="g3_icon"]
 
 [resource]
 script = ExtResource("1_up")
+icon = ExtResource("g3_icon")
 id = "extra_jumps_2_1_0"
 upgrade_name = "+1 air jump"
 description = "+1 air jump"

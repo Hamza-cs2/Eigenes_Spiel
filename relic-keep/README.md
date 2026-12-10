@@ -719,3 +719,12 @@ New stats in `GameState.BASE_STATS` (all 0 = off; usable by relics, upgrades, we
 - Relics (`data/relics/`): Plague Censer (+30% status dmg), Tower Buckle (blocks -40%), Sage Beads (skills -15% cd), Alchemist's Vial (flask +15%), Cinder Idol (RARE, +20% vs burning), Duelist's Mark (RARE, parry heals 10), Archmage Sigil (LEGENDARY, -30% skill cd, +50% status dmg, -15 max HP).
 - Upgrades (`data/upgrades/`): status_damage 15%/35%, block_power 15%, skill_cooldown -8%/-18%, dmg_vs_burning 20%, parry_heal 5, flask_heal 10%/20%.
 - Test: `tools/tests/test_k5.gd`.
+
+## G3 – Icons + pickup visuals
+- `Icons` (scripts/data/icons.gd, static): `get_icon(kind, id)`, `of(res)`, `rarity_color(res)`, `ids(kind)`, `icon_path(kind, id)`, `fallback()`. Kinds = data folders + `pickups`. Paths/regeneration: docs/ASSETS.md "Icons (G3)".
+- `icon: Texture2D` added to ItemData, UpgradeData, StatusData; every data `.tres` points at its icon (tools/make_icons.tscn patches new ones).
+- `scenes/items/pickup_visual.tscn` – `PickupVisual` (Sprite2D, outline ShaderMaterial local-to-scene, script pickup_visual.gd)
+  - Glow (Sprite2D, show_behind_parent, radial GradientTexture2D)
+  Used as node `Icon` in item_pickup / equipment_pickup / blueprint_pickup / shop_pedestal, `Crystal` in defense_relic, `Sprite` in shard / key_pickup. API: `show_content(res)`, `show_icon(tex, color)`; exports world_size, bob_amplitude, bob_speed, glow_alpha, outline_color.
+- ExitDoor: new child `RegionIcon` (Sprite2D, hidden) + `set_region_icon(tex)`; Level route doors show the target region icon.
+- HUD widget `scenes/ui/hud_widgets/60_statuses.tscn` (HBoxContainer, status_widget.gd): one 12x12 icon per status on the player.

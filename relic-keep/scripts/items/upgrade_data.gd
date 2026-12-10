@@ -4,6 +4,8 @@ extends Resource
 
 @export var id := ""
 @export var upgrade_name := ""
+## G3: icon (16x16). Lookup with fallback: Icons.of(upgrade).
+@export var icon: Texture2D
 ## Shown on the choice button, e.g. "+15 max HP".
 @export var description := ""
 @export var rarity: ItemData.Rarity = ItemData.Rarity.COMMON

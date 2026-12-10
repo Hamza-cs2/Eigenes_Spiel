@@ -22,8 +22,7 @@ var _taken := false
 ## E state last frame (we detect press/release ourselves, so walking in while holding E does nothing).
 var _was_pressed := false
 
-@onready var icon: Sprite2D = $Icon
-@onready var glow: Sprite2D = $Glow
+@onready var icon: PickupVisual = $Icon
 @onready var prompt: Label = $Prompt
 @onready var sell_ring: Node2D = $SellRing
 
@@ -44,8 +43,7 @@ func set_item(new_item: ItemData) -> void:
 	item = new_item
 	if item == null or not is_node_ready():
 		return
-	icon.modulate = item.rarity_color()
-	glow.modulate = Color(item.rarity_color(), 0.35)
+	icon.show_content(item)
 	_update_prompt()
 
 
@@ -66,8 +64,6 @@ func _set_inside(value: bool) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	icon.position.y = -12.0 + sin(_time * 3.0) * 2.0
-	glow.rotation += delta
 	var pressed := Input.is_action_pressed("interact")
 	var just_pressed := pressed and not _was_pressed
 	_was_pressed = pressed

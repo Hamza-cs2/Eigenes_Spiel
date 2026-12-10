@@ -9,6 +9,7 @@ var _player_inside := false
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var prompt: Label = $Prompt
+@onready var region_icon: Sprite2D = $RegionIcon
 
 
 func _ready() -> void:
@@ -24,6 +25,12 @@ func set_locked(value: bool) -> void:
 		return
 	sprite.modulate = Color(0.75, 0.2, 0.25) if locked else Color(0.3, 0.9, 0.5)
 	prompt.text = "Locked - defeat all enemies" if locked else "[E] Next room"
+
+
+## G3: route doors show the target region's icon on the door (null = hide).
+func set_region_icon(tex: Texture2D) -> void:
+	region_icon.texture = tex
+	region_icon.visible = tex != null
 
 
 func _set_inside(value: bool) -> void:

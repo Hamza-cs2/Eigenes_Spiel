@@ -608,6 +608,7 @@ func _add_route_door(room: RoomTemplate, id: String, x_offset: float) -> ExitDoo
 		text = "[E] \u2620 %s: %s" % [tr("ROUTE_HARD"), rname]
 		door.sprite.modulate = Color(0.8, 0.2, 0.9)
 	door.prompt.text = text
+	door.set_region_icon(Icons.get_icon("regions", id))
 	door.set_meta("region_name", rname)
 	door.set_meta("open_text", text)
 	door.entered.connect(func() -> void: route_exit_entered.emit(id))

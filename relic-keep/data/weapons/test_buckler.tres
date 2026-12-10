@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/test_buckler.tscn" id="2_s"]
-[ext_resource type="Texture2D" path="res://assets/sprites/weapons/shield.png" id="q1_icon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/weapons/test_buckler.png" id="g3_icon"]
 
 [resource]
 script = ExtResource("1_w")
-icon = ExtResource("q1_icon")
+icon = ExtResource("g3_icon")
 id = "test_buckler"
 weapon_name = "Test Buckler"
 type = 2

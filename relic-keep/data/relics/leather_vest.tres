@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/relics/leather_vest.png" id="g3_icon"]
 
 [resource]
 script = ExtResource("1_item")
+icon = ExtResource("g3_icon")
 item_name = "Leather Vest"
 description = "Blocks 8% of incoming damage."
 rarity = 0

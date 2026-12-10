@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/items/shop_pedestal.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/sprites/pedestal.png" id="2_p"]
-[ext_resource type="Texture2D" path="res://assets/sprites/item.png" id="3_i"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup_visual.tscn" id="g3_pv"]
 
 [sub_resource type="RectangleShape2D" id="Shape"]
 size = Vector2(24, 32)
@@ -16,9 +16,10 @@ script = ExtResource("1_s")
 position = Vector2(0, -4)
 texture = ExtResource("2_p")
 
-[node name="Icon" type="Sprite2D" parent="."]
+[node name="Icon" parent="." instance=ExtResource("g3_pv")]
 position = Vector2(0, -22)
-texture = ExtResource("3_i")
+world_size = 24.0
+bob_amplitude = 0.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -16)
