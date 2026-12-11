@@ -803,3 +803,9 @@ Enemy (CharacterBody2D)
 - K3 skills store text keys in `skill_name`/`description`; names shown via `tr()` (`EquipmentPickup.equip_name`, `ItemDB.item_name_of`, slot bar).
 - `export_presets.cfg`: "Windows Desktop" -> `build/windows/RelicKeep.exe`, include filter `*.txt` (credits).
 - Q0: `GameState.fixed_seed` (0 = random). The core play test pins it + `seed()` and uses its own `user://test_core_meta_<pid>.json`; guarded keys are tracked from the first frame (magnet could take one before tracking began).
+
+## G4 – VFX + game feel
+- `Effects.spawn_id(id, world_pos, flip_x, tint)` loads `scenes/effects/<id>.tscn` (cached); all one-shots join group `vfx`, capped by `Balance.fx_max_active`. Ids: docs/ASSETS.md.
+- New one-shot scenes (CPUParticles2D root + burst_effect.gd, additive material `resources/fx_additive.tres`): `status_pop`, `status_tick`, `skill_cast`, `elite_spawn`, `collapse_dust` (not additive).
+- Hooks: StatusComponent apply/tick, SkillCaster.cast, EliteModifier.make_elite, CollapseFront.collapse_room, FallingRock impact (dust), shield / parry-dagger parry (hit-stop + shake).
+- Balance group "VFX / game feel (G4)": `hitstop_enabled/scale/max/parry`, `shake_scale/parry`, `fx_max_active`, `fx_max_particles`, `fx_status_pops`. Settings key `hitstop` (bool, default true, no UI yet) also disables hit-stop.

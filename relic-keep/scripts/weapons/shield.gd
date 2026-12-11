@@ -96,6 +96,9 @@ func _on_parry(player: Node2D, info: DamageInfo) -> void:
 	var facing: int = player.get("facing") if player.get("facing") != null else 1
 	Effects.spawn(PARRY_FX, player.global_position + Vector2(facing * 12, -10), facing < 0)
 	Audio.sfx("parry", player.global_position)
+	GameState.hitstop(Balance.get_default().hitstop_parry) # G4
+	if player.has_method("shake"):
+		player.shake(Balance.get_default().shake_parry)
 
 
 func _place(player: Node2D) -> void:

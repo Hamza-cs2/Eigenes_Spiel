@@ -209,3 +209,9 @@ Frame 0 of `idle`: feet on the bottom pixel row (flyer: centred); the scene's Sp
 - `assets/sprites/props/merchant_stall.png` 128x128, single frame (awning, counter with goods, sacks, lantern), `scenes/items/merchant_stall.tscn`, bottom = floor, merchant stands at its centre.
 - Restyled by the same script (same sizes): `enemies/clockwork_sentry_barrel.png` 8x4, `enemies/ember_shield.png` 4x16.
 - The old single-frame `assets/sprites/{walker,archer,brute,flyer,keeper,warden,merchant}.png` are no longer used by these scenes.
+
+## G4 – VFX effect ids
+All effects = `scenes/effects/<id>.tscn`, CPUParticles2D, no textures (1–4 px squares). Spawn with `Effects.spawn_id(&"<id>", world_pos, flip_x, tint)` (or `Effects.spawn(scene, …)`); replace an effect by replacing its file. Bright effects use `resources/fx_additive.tres` (CanvasItemMaterial, blend Add). Max `amount` per scene = `Balance.fx_max_particles` (64), max alive one-shots = `fx_max_active` (48).
+- One-shot (burst_effect.gd, self-freeing): `hit_spark`, `heavy_hit_spark`, `enemy_death_burst`, `player_hurt_burst`, `parry_flash`, `riposte_flash`, `flask_heal`, `dust_puff`, `gold_burst`, `scroll_burst`, `pickup_sparkle`, `ember_burst`, `bear_trap_snap`, `fire_bomb_explosion`, `frost_nova_burst`, `relic_barrier_break`, `shadow_step_puff`
+- New in G4 (one-shot): `status_pop` (status applied, tinted with status color), `status_tick` (DoT tick, tinted), `skill_cast` (any skill cast), `elite_spawn` (enemy became elite, affix color), `collapse_dust` (collapse reaches a room)
+- Looping (hang on their owner): `status_burn`, `status_poison`, `status_bleed`, `status_freeze`, `status_stun` (StatusData.effect_scene), `elite_aura`, `curse_motes`

@@ -1,12 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/effects/burst_effect.gd" id="1_fx"]
+[ext_resource type="Material" path="res://resources/fx_additive.tres" id="g4_add"]
 
 [sub_resource type="Gradient" id="Ramp"]
 offsets = PackedFloat32Array(0, 1)
 colors = PackedColorArray(0.6, 1, 0.6, 1, 0.2, 0.8, 0.3, 0)
 
 [node name="FlaskHeal" type="CPUParticles2D"]
+material = ExtResource("g4_add")
 editor_description = "Placeholder: small green sparkles rising when the flask heals."
 emitting = false
 amount = 14

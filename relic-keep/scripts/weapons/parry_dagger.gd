@@ -74,6 +74,9 @@ func modify_incoming_damage(info: DamageInfo) -> DamageInfo:
 	if inv is Timer:
 		inv.start(iframes)
 	Audio.sfx("parry", player.global_position)
+	GameState.hitstop(Balance.get_default().hitstop_parry) # G4
+	if player.has_method("shake"):
+		player.shake(Balance.get_default().shake_parry)
 	_start_attack(riposte_hitbox, riposte_mult, State.RIPOSTE, riposte_active, true)
 	if riposte_fx:
 		Effects.spawn(riposte_fx, player.global_position + Vector2(_dir(player) * 12, -10), _dir(player) < 0)

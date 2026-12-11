@@ -13,6 +13,24 @@ const DUST_PUFF := preload("res://scenes/effects/dust_puff.tscn")
 const GOLD_BURST := preload("res://scenes/effects/gold_burst.tscn")
 const SCROLL_BURST := preload("res://scenes/effects/scroll_burst.tscn")
 const PICKUP_SPARKLE := preload("res://scenes/effects/pickup_sparkle.tscn")
+## G4: effects by id = res://scenes/effects/<id>.tscn (ids listed in docs/ASSETS.md).
+const DIR := "res://scenes/effects/"
+
+static var _cache := {}
+
+
+## Spawns the effect scene `id` (file name without .tscn). Replacing an effect = replacing that file.
+static func spawn_id(id: StringName, world_pos: Vector2, flip_x := false, tint := Color.WHITE) -> BurstEffect:
+	var scene := scene_of(id)
+	return spawn(scene, world_pos, flip_x, tint) if scene else null
+
+
+## Loads (and caches) the effect scene `id`, or null if it doesn't exist.
+static func scene_of(id: StringName) -> PackedScene:
+	if not _cache.has(id):
+		var path := DIR + String(id) + ".tscn"
+		_cache[id] = load(path) if ResourceLoader.exists(path) else null
+	return _cache[id]
 
 
 ## Spawns `scene` at a world position. `flip_x` mirrors the particle direction (for sparks that
@@ -22,6 +40,8 @@ static func spawn(scene: PackedScene, world_pos: Vector2, flip_x := false, tint 
 	var root := GameState.effects_root
 	if not is_instance_valid(root) or not root.is_inside_tree():
 		return null
+	if root.get_tree().get_node_count_in_group(&"vfx") >= Balance.get_default().fx_max_active:
+		return null # G4: cap so big fights never flood the screen / the iGPU
 	var fx: BurstEffect = scene.instantiate()
 	if flip_x:
 		fx.direction.x = -fx.direction.x

@@ -684,7 +684,14 @@ func spawn_damage_number(pos: Vector2, amount: int, color := Color.WHITE) -> voi
 
 
 ## Tiny freeze-frame that makes hits feel heavy.
+## G4: scaled/capped/disabled via Balance (hitstop_*) and the "hitstop" setting.
 func hitstop(duration := 0.04) -> void:
+	var b := Balance.get_default()
+	if not b.hitstop_enabled or not bool(MetaState.settings.get("hitstop", true)):
+		return
+	duration = minf(duration * b.hitstop_scale, b.hitstop_max)
+	if duration <= 0.0:
+		return
 	Engine.time_scale = 0.05
 	await get_tree().create_timer(duration, true, false, true).timeout
 	Engine.time_scale = 1.0

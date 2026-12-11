@@ -62,6 +62,14 @@ static func make_elite(e: Enemy, p_affix: StringName) -> EliteModifier:
 	aura.position = spr.position if spr else Vector2(0, -12)
 	e.add_child(aura)
 	m._apply()
+	# G4: spawn flash in the affix color (once the enemy is in the world).
+	var flash := func() -> void:
+		if is_instance_valid(e) and e.is_inside_tree():
+			Effects.spawn_id(&"elite_spawn", e.global_position + aura.position, false, aura.color)
+	if e.is_inside_tree():
+		flash.call_deferred()
+	else:
+		e.tree_entered.connect(flash.call_deferred, CONNECT_ONE_SHOT)
 	return m
 
 
