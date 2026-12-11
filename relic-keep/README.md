@@ -803,3 +803,8 @@ Enemy (CharacterBody2D)
 - K3 skills store text keys in `skill_name`/`description`; names shown via `tr()` (`EquipmentPickup.equip_name`, `ItemDB.item_name_of`, slot bar).
 - `export_presets.cfg`: "Windows Desktop" -> `build/windows/RelicKeep.exe`, include filter `*.txt` (credits).
 - Q0: `GameState.fixed_seed` (0 = random). The core play test pins it + `seed()` and uses its own `user://test_core_meta_<pid>.json`; guarded keys are tracked from the first frame (magnet could take one before tracking began).
+
+## G1 – Player animations
+- `Player/Sprite` is now an `AnimatedSprite2D` (position (0,-16), feet on the body bottom, `sprite_frames` = `assets/sprites/player/player.tres`). `player.gd` only changed the `sprite` var type; it still sets modulate (dash/heavy/slam tints), visible (i-frame blink), scale (squash) and flip_h.
+- `Player/Animator` (Node, `scripts/player/player_animator.gd`, `PlayerAnimator`): read-only; `pick_animation()` maps player state -> animation (priority: death, hurt, drink, slam, dash, heavy_windup/heavy, attack_1..3, parry/block from the off-hand, jump/fall, land, run, idle). Attacks restart on every swing.
+- Art: `python3 tools/gen_sprites.py player` (spec `PLAYER`, poses `player_poses`); front hand at ~(5,-8) from the feet = `HeldWeapons/MainHand` grip.

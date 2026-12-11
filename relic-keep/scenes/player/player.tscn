@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_pl"]
-[ext_resource type="Texture2D" path="res://assets/sprites/player.png" id="2_tex"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/player/player.tres" id="2_frames"]
+[ext_resource type="Script" path="res://scripts/player/player_animator.gd" id="95_anim"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hitbox.tscn" id="3_hb"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/slash.png" id="5_sl"]
@@ -56,9 +57,15 @@ script = ExtResource("1_pl")
 position = Vector2(0, -10)
 shape = SubResource("Body")
 
-[node name="Sprite" type="Sprite2D" parent="."]
-position = Vector2(0, -10)
-texture = ExtResource("2_tex")
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+editor_description = "G1: 32x32 frames, feet on the bottom row (body bottom - 16). Animations played by Animator."
+position = Vector2(0, -16)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="Animator" type="Node" parent="."]
+script = ExtResource("95_anim")
 
 [node name="AttackPivot" type="Node2D" parent="."]
 
