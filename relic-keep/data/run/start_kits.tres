@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="StartKits" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/start_kits.gd" id="1_ks"]
+[ext_resource type="Script" path="res://scripts/weapons/start_kit.gd" id="2_k"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="3_w"]
+[ext_resource type="Resource" path="res://data/weapons/worn_sword.tres" id="w_sword"]
+[ext_resource type="Resource" path="res://data/weapons/worn_hand_axe.tres" id="w_axe"]
+[ext_resource type="Resource" path="res://data/weapons/worn_mace.tres" id="w_mace"]
+[ext_resource type="Resource" path="res://data/weapons/worn_rapier.tres" id="w_rapier"]
+[ext_resource type="Resource" path="res://data/weapons/worn_greatsword.tres" id="w_gs"]
+[ext_resource type="Resource" path="res://data/weapons/worn_spear.tres" id="w_spear"]
+[ext_resource type="Resource" path="res://data/weapons/worn_war_hammer.tres" id="w_hammer"]
+[ext_resource type="Resource" path="res://data/weapons/worn_shield.tres" id="w_shield"]
+[ext_resource type="Resource" path="res://data/weapons/worn_throwing_knives.tres" id="w_knives"]
+[ext_resource type="Resource" path="res://data/weapons/worn_hand_crossbow.tres" id="w_xbow"]
+
+[sub_resource type="Resource" id="kit_shield"]
+script = ExtResource("2_k")
+id = "shield_1h"
+weight = 1.0
+main_pool = Array[ExtResource("3_w")]([ExtResource("w_sword"), ExtResource("w_axe"), ExtResource("w_mace"), ExtResource("w_rapier")])
+off_pool = Array[ExtResource("3_w")]([ExtResource("w_shield")])
+
+[sub_resource type="Resource" id="kit_2h"]
+script = ExtResource("2_k")
+id = "two_handed"
+weight = 1.0
+main_pool = Array[ExtResource("3_w")]([ExtResource("w_gs"), ExtResource("w_spear"), ExtResource("w_hammer")])
+off_pool = Array[ExtResource("3_w")]([])
+
+[sub_resource type="Resource" id="kit_ranged"]
+script = ExtResource("2_k")
+id = "ranged_offhand"
+weight = 1.0
+main_pool = Array[ExtResource("3_w")]([ExtResource("w_sword"), ExtResource("w_axe"), ExtResource("w_mace"), ExtResource("w_rapier")])
+off_pool = Array[ExtResource("3_w")]([ExtResource("w_knives"), ExtResource("w_xbow")])
+
+[resource]
+script = ExtResource("1_ks")
+kits = Array[ExtResource("2_k")]([SubResource("kit_shield"), SubResource("kit_2h"), SubResource("kit_ranged")])

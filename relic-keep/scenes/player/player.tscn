@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/player/mana_regen.gd" id="98_mr"]
 [ext_resource type="Script" path="res://scripts/player/offhand_user.gd" id="98_oh"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/bow_handler.tscn" id="97_bow"]
+[ext_resource type="PackedScene" path="res://scenes/player/held_weapons.tscn" id="96_held"]
 
 [sub_resource type="CapsuleShape2D" id="Body"]
 radius = 5.0
@@ -60,6 +61,8 @@ position = Vector2(0, -10)
 texture = ExtResource("2_tex")
 
 [node name="AttackPivot" type="Node2D" parent="."]
+
+[node name="HeldWeapons" parent="AttackPivot" instance=ExtResource("96_held")]
 
 [node name="Hitbox" parent="AttackPivot" instance=ExtResource("3_hb")]
 collision_layer = 8

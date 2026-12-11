@@ -15,6 +15,8 @@ signal shards_changed(run_shards: int)
 signal mp_changed(mp: float, max_mp: float)
 ## Emitted when a skill could not be cast for lack of MP (HUD flashes).
 signal mp_denied
+## S1: a weapon was equipped through equip_weapon() (pickups, shop). Not fired for the start kit.
+signal weapon_equipped(weapon: WeaponData)
 
 const SAVE_PATH := "user://save.cfg"
 const DAMAGE_NUMBER := preload("res://scenes/ui/damage_number.tscn")
@@ -84,6 +86,10 @@ var backpack: ItemData = null
 const DEFAULT_WEAPON_ID := "rusty_sword"
 var main_hand: WeaponData = null
 var off_hand: WeaponData = null
+## S1: false = new runs keep the plain Rusty Sword start (the test runner turns kits off for older tests).
+var start_kits_enabled := true
+## S1: id of the StartKit rolled for this run ("" = none).
+var start_kit_id := ""
 ## Permanent upgrades from scrolls this run: stat -> bonus.
 var upgrades := {}
 ## Set at run start by perm upgrade shop_reroll (M4); the shop should consume it for one free reroll.
@@ -274,7 +280,28 @@ func equip_weapon(w: WeaponData) -> WeaponData:
 		main_hand = w
 		if w.is_two_handed():
 			off_hand = null
+	weapon_equipped.emit(w)
 	return old
+
+
+## S1: gives the random start kit (data/run/start_kits.tres). Called by Main after start_new_run(); the
+## tutorial doesn't call it, so it keeps its fixed loadout.
+func apply_start_kit() -> void:
+	start_kit_id = ""
+	if not start_kits_enabled:
+		return
+	var kits := StartKits.get_default()
+	var r := kits.roll(rng) if kits else {}
+	if r.is_empty():
+		return
+	start_kit_id = (r["kit"] as StartKit).id
+	if r["main"] != null:
+		main_hand = r["main"]
+		CodexBook.mark_seen(main_hand)
+	off_hand = r["off"]
+	if off_hand != null:
+		CodexBook.mark_seen(off_hand)
+	items_changed.emit()
 
 
 ## M1: adds shards found this run (x hard region multiplier if `scaled`).

@@ -134,3 +134,10 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/skills/crossbow_turret.png` 16x16 (skill icon + turret sprite), `crossbow_bolt.png` 8x4 (bolt, set on projectile.tscn's Sprite), `relic_barrier.png` 16x16 (icon), `shadow_step.png` 16x16 (icon); barrier bubble reuses `pulse_ring.png` 64x64 at x0.5
 - `scenes/effects/shadow_step_puff.tscn`, `relic_barrier_break.tscn` (CPUParticles2D one-shot)
 - `assets/audio/sfx/skill_turret_shot.wav`, `skill_barrier.wav`, `skill_barrier_break.wav`, `skill_shadow_step.wav` (tools/gen_placeholder_sfx.py)
+
+## S1 held (in-hand) weapon sprites – NOT UI icons
+- `assets/sprites/weapons_held/<weapon id>.png` – 32x32, single frame, one per weapon id (incl. `worn_*`). Drawn by `scenes/player/held_weapons.tscn` on Player/AttackPivot.
+  Convention: weapon points **up**, grip at pixel **(16,24)** (= rotation point), facing right (flipped by code). Repaint a file in place to replace it; nothing else changes.
+- `assets/sprites/weapons_held/kinds/<kind>.png` – 32x32 silhouettes: sword, greatsword, rapier, dagger, axe, mace, spear, hammer, bow, crossbow, knives, shield. Fallback textures (sword = 1H, greatsword = 2H, bow = ranged, shield = off-hand) for weapons without their own file.
+- Generator: `godot --headless --path . res://tools/make_held_weapons.tscn [-- --force]` (only writes missing files unless `--force`; kind + tint per id in `IDS`). Then `godot --headless --import`.
+- `WeaponData.icon` / `sprite` are not used for in-hand art. Off-hands whose scene draws its own sprite (hand crossbow, shield while blocking) hide the held sprite meanwhile.

@@ -13,6 +13,7 @@ var fails := 0
 
 
 func _ready() -> void:
+	GameState.start_kits_enabled = false # S1: older tests expect the Rusty Sword start; test_s1 turns kits on itself
 	var only := _only_filter()
 	if only.is_empty() or only.has("core"):
 		await _check_all_resources()

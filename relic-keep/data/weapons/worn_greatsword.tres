@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_data.gd" id="2_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/greatsword.png" id="3_t"]
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2_a")
+windup = 0.12
+active = 0.14
+recovery = 0.24
+damage_mult = 1.36
+hitbox_size = Vector2(48, 34)
+hitbox_offset = Vector2(20, -14)
+lunge = 0
+knockback = 150
+anim = "slash"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2_a")
+windup = 0.12
+active = 0.14
+recovery = 0.24
+damage_mult = 1.36
+hitbox_size = Vector2(48, 34)
+hitbox_offset = Vector2(20, -14)
+lunge = 0
+knockback = 150
+anim = "slash_up"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2_a")
+windup = 0.12
+active = 0.14
+recovery = 0.24
+damage_mult = 1.95
+hitbox_size = Vector2(48, 34)
+hitbox_offset = Vector2(20, -14)
+lunge = 0
+knockback = 260
+anim = "slash_big"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="h1"]
+script = ExtResource("2_a")
+windup = 0.42
+active = 0.16
+recovery = 0.36
+damage_mult = 3.06
+hitbox_size = Vector2(64, 44)
+hitbox_offset = Vector2(24, -18)
+lunge = 120
+knockback = 340
+anim = "heavy"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[resource]
+script = ExtResource("1_w")
+id = "worn_greatsword"
+weapon_name = "Worn Greatsword"
+type = 1
+rarity = 0
+icon = ExtResource("3_t")
+sprite = ExtResource("3_t")
+light_combo = Array[ExtResource("2_a")]([SubResource("a1"), SubResource("a2"), SubResource("a3")])
+heavy = SubResource("h1")
+statuses = Array[String]([])
+price = 15
+attack_speed_mult = 0.85
+description = "Starter two-hander, notched edge. Replace it soon."
+lootable = false
