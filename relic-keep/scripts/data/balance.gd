@@ -143,3 +143,72 @@ static func get_default() -> Balance:
 ## L2: chance per level that one uncollected lore note is placed (normal / hard regions).
 @export var lore_note_chance := 0.35
 @export var lore_note_chance_hard := 0.75
+@export_group("Frost Colossus (B4)")
+## Act 2 boss base HP (level/loop scaling on top).
+@export var frost_colossus_hp := 1100
+## Phase 2 transition: invulnerable roar (s).
+@export var frost_colossus_roar_time := 1.2
+## Boss drops: shards (instead of shards_boss) and blueprint chance (instead of blueprint_chance_boss).
+@export var frost_colossus_shards := 35
+@export_range(0.0, 1.0) var frost_colossus_blueprint_chance := 1.0
+## Ice spikes: count, spacing (px), delay between spikes (s), telegraph (s), damage share of attack_damage.
+@export var ice_spike_count := 6
+@export var ice_spike_spacing := 26.0
+@export var ice_spike_step := 0.09
+@export var ice_spike_telegraph := 0.7
+@export var ice_spike_damage_mult := 0.7
+## Frost nova: radius (px), telegraph (s), damage share, freeze stacks.
+@export var frost_nova_radius := 84.0
+@export var frost_nova_telegraph := 0.9
+@export var frost_nova_damage_mult := 0.9
+@export var frost_nova_freeze_stacks := 2
+## Phase 2 arena: blizzard drops `blizzard_icicles` telegraphed icicles every `blizzard_interval` s; arena edges freeze.
+@export var blizzard_interval := 4.0
+@export var blizzard_icicles := 2
+@export var blizzard_damage := 10
+@export var blizzard_telegraph := 0.9
+## Width (px) of permanent ice at each arena edge in phase 2.
+@export var frozen_edge_width := 96.0
+@export_group("Weapon acquisition (W11)")
+## Every shop has this many guaranteed weapon pedestals (random in range, capped by slot count).
+@export var shop_weapons_min := 1
+@export var shop_weapons_max := 2
+## Weapon price = weapon_price_base * power * weapon_price_rarity_mult[rarity] * depth scaling (price_per_level).
+## power = 1.0 for the Rusty Sword; see GameState.weapon_price().
+@export var weapon_price_base := 60.0
+@export var weapon_price_rarity_mult: Array[float] = [1.0, 2.0, 4.0]
+## DPS (damage_mult per second at attack speed 1) that counts as power 1.0. Light combo weighs light_share, heavy the rest.
+@export var weapon_ref_dps := 4.0
+@export_range(0.0, 1.0) var weapon_light_share := 0.75
+## Reach (hitbox front edge, px) and hitbox height that count as 1.0, and how strongly they change power.
+@export var weapon_ref_reach := 30.0
+@export var weapon_reach_weight := 0.5
+@export var weapon_ref_height := 20.0
+@export var weapon_height_weight := 0.25
+## Extra power per attack-speed point above 1 (DPS already includes speed; this is the "feel" bonus).
+@export var weapon_speed_weight := 0.2
+## Added power per status effect (weapon-wide; attack statuses count by status_chance and share of attacks).
+@export var weapon_status_value := 0.25
+## Two-handed / ranged weapons block the off-hand.
+@export var weapon_two_handed_mult := 0.85
+## Weapons without melee attacks (off-hands, bows): power = their `price` / (this * rarity mult) (designer value).
+@export var weapon_fallback_ref_price := 60.0
+@export var weapon_power_min := 0.4
+@export var weapon_power_max := 3.0
+## Enemy weapon drops (bosses/mini bosses excluded; they have their own drops).
+@export_range(0.0, 1.0) var enemy_weapon_drop_chance := 0.01
+@export_range(0.0, 1.0) var elite_weapon_drop_chance := 0.12
+## Rarity of dropped weapons: chance for rare / legendary (elites roll with elite_* values).
+@export_range(0.0, 1.0) var weapon_drop_rare_chance := 0.2
+@export_range(0.0, 1.0) var weapon_drop_legendary_chance := 0.03
+@export_range(0.0, 1.0) var elite_weapon_drop_rare_chance := 0.5
+@export_range(0.0, 1.0) var elite_weapon_drop_legendary_chance := 0.15
+@export_group("Drop physics (W11)")
+## Health orbs, dropped weapons/relics/blueprints fall onto the floor (DropFall component).
+@export var drop_gravity := 900.0
+@export var drop_max_fall_speed := 420.0
+## Share of the landing speed kept as upward bounce; below drop_min_bounce_speed it settles.
+@export var drop_bounce := 0.35
+@export var drop_min_bounce_speed := 60.0
+## Drops spawned with no floor below within this distance stay where they are.
+@export var drop_max_fall_distance := 600.0

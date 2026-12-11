@@ -3,6 +3,7 @@ extends Resource
 ## One active skill (K1). Content = data/skills/<id>.tres, auto-loaded by ItemDB.
 
 @export var id := ""
+## Display name or a tr() text key (FIX3: K3 skills use keys from data/text/skills_k3.csv).
 @export var skill_name := ""
 @export_multiline var description := ""
 @export var icon: Texture2D

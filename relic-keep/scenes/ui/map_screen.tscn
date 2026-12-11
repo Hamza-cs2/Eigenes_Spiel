@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/map_screen.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://scenes/ui/route_map.tscn" id="2_rm"]
 
 [node name="MapScreen" type="CanvasLayer"]
 process_mode = 3
@@ -39,6 +40,27 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+
+[node name="Route" parent="." instance=ExtResource("2_rm")]
+visible = false
+
+[node name="Tabs" type="HBoxContainer" parent="."]
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 200.0
+offset_bottom = 30.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Rooms" type="Label" parent="Tabs"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "MAP_TAB_ROOMS"
+
+[node name="RouteTab" type="Label" parent="Tabs"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "MAP_TAB_ROUTE"
 
 [node name="Hint" type="Label" parent="."]
 offset_left = 8.0

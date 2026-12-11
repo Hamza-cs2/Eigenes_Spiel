@@ -126,7 +126,7 @@ static func item_name_of(item: Resource) -> String:
 	if item is WeaponData:
 		return item.weapon_name
 	if item is SkillData:
-		return item.skill_name
+		return TranslationServer.translate(item.skill_name) # FIX3: K3 names are text keys
 	return (item as ItemData).item_name
 
 

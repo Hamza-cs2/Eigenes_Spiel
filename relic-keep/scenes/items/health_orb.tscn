@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/items/drop_fall.gd" id="w11_df"]
+
 [ext_resource type="Script" path="res://scripts/items/health_orb.gd" id="1_s"]
 [ext_resource type="Texture2D" path="res://assets/sprites/health_orb.png" id="2_t"]
 
@@ -16,3 +18,7 @@ texture = ExtResource("2_t")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("Shape")
+
+[node name="DropFall" type="Node" parent="."]
+script = ExtResource("w11_df")
+foot_offset = 4.0

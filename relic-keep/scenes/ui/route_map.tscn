@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/route_map.gd" id="1_rm"]
+
+[node name="RouteMap" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_rm")
+
+[node name="LoopLabel" type="Label" parent="."]
+visible = false
+offset_left = 16.0
+offset_top = 40.0
+offset_right = 624.0
+offset_bottom = 52.0
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
+[node name="Columns" type="HBoxContainer" parent="."]
+offset_left = 20.0
+offset_top = 54.0
+offset_right = 620.0
+offset_bottom = 330.0
+mouse_filter = 2
+theme_override_constants/separation = 8

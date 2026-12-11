@@ -1,12 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/melee_enemy.gd" id="1_s"]
-[ext_resource type="Texture2D" path="res://assets/sprites/brute.png" id="2_t"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hitbox.tscn" id="3_hb"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/slash.png" id="5_sl"]
 
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/enemies/brute.tres" id="g2_frames"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_animator.gd" id="g2_anim"]
 [sub_resource type="RectangleShape2D" id="Body"]
 size = Vector2(20, 26)
 
@@ -40,9 +41,11 @@ patrol_speed_mult = 0.5
 coin_drop = Vector2i(7, 12)
 key_drop_chance = 0.1
 
-[node name="Sprite" type="Sprite2D" parent="."]
-position = Vector2(0, -13.0)
-texture = ExtResource("2_t")
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -32)
+sprite_frames = ExtResource("g2_frames")
+animation = &"idle"
+autoplay = "idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -13.0)
@@ -75,3 +78,6 @@ texture = ExtResource("5_sl")
 [editable path="AttackPivot/Hitbox"]
 
 [node name="StatusComponent" parent="." instance=ExtResource("99_status")]
+
+[node name="Animator" type="Node" parent="."]
+script = ExtResource("g2_anim")

@@ -73,6 +73,7 @@ func modify_incoming_damage(info: DamageInfo) -> DamageInfo:
 	var inv = player.get("invincible_timer")
 	if inv is Timer:
 		inv.start(iframes)
+	Audio.sfx("parry", player.global_position)
 	_start_attack(riposte_hitbox, riposte_mult, State.RIPOSTE, riposte_active, true)
 	if riposte_fx:
 		Effects.spawn(riposte_fx, player.global_position + Vector2(_dir(player) * 12, -10), _dir(player) < 0)

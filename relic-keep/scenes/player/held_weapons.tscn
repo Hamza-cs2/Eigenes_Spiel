@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/held_weapons.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons_held/kinds/sword.png" id="2_1h"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons_held/kinds/greatsword.png" id="3_2h"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons_held/kinds/bow.png" id="4_r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons_held/kinds/shield.png" id="5_o"]
+
+[node name="HeldWeapons" type="Node2D"]
+script = ExtResource("1_s")
+fallback_one_handed = ExtResource("2_1h")
+fallback_two_handed = ExtResource("3_2h")
+fallback_ranged = ExtResource("4_r")
+fallback_off_hand = ExtResource("5_o")
+
+[node name="OffHand" type="Sprite2D" parent="."]
+editor_description = "Off-hand item, drawn behind the body. Texture grip (16,24) sits on this node's origin."
+z_index = -1
+position = Vector2(-4, -8)
+offset = Vector2(0, -8)
+
+[node name="MainHand" type="Sprite2D" parent="."]
+editor_description = "Main-hand weapon; rotates around the grip (node origin) when swinging."
+position = Vector2(4, -9)
+offset = Vector2(0, -8)

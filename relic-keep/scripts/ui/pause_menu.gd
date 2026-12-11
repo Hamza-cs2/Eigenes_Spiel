@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Esc pauses and shows the inventory (InventoryPanel scene - the same one the I screen uses):
-## weapons (coming later), relics (max 3), backpack (1 spare relic) and upgrades.
+## weapons, skills, relics (max 3), backpack (1 spare relic) and upgrades.
 ## "Abandon Run" asks for confirmation (U6 ConfirmBox, "No" focused) and then ends the run
 ## (counts as a death - permadeath).
 
@@ -48,6 +48,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _toggle() -> void:
 	visible = not visible
+	Audio.sfx("ui_pause" if visible else "ui_back")
 	get_tree().paused = visible
 	if visible:
 		inventory.refresh()

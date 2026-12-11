@@ -1,0 +1,29 @@
+{
+	"barks": [
+		{
+			"if": {
+				"not_flag": "l3_met_ash_king"
+			},
+			"set_flag": "l3_met_ash_king",
+			"lines": [
+				"L3_ASH_FIRST"
+			]
+		},
+		{
+			"if": {
+				"min_loop": 1,
+				"chance": 0.6
+			},
+			"lines": [
+				"L3_ASH_LOOP_1",
+				"L3_ASH_LOOP_2"
+			]
+		},
+		{
+			"lines": [
+				"L3_ASH_1",
+				"L3_ASH_2"
+			]
+		}
+	]
+}

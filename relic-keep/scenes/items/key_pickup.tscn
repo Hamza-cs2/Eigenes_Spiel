@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/items/loot_pickup.gd" id="1_s"]
-[ext_resource type="Texture2D" path="res://assets/sprites/key.png" id="2_t"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup_visual.tscn" id="g3_pv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/pickups/key.png" id="2_t"]
 
 [sub_resource type="PhysicsMaterial" id="Bounce"]
 bounce = 0.35
@@ -23,8 +24,12 @@ script = ExtResource("1_s")
 kind = 1
 magnet_range = 40.0
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" parent="." instance=ExtResource("g3_pv")]
 texture = ExtResource("2_t")
+world_size = 16.0
+bob_amplitude = 1.0
+glow_alpha = 0.25
+outline_color = Color(1, 0.8, 0.3, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("Body")

@@ -7,9 +7,10 @@ const SCENE_PATH := "res://scenes/items/blueprint_pickup.tscn"
 
 var item_id: StringName = &""
 var _taken := false
-var _time := 0.0
 
-@onready var icon: Sprite2D = $Icon
+@onready var icon: PickupVisual = $Icon
+## Outline colour of blueprints (shows the item's icon, tinted like a blueprint).
+@export var blueprint_color := Color(0.4, 0.75, 1.0)
 @onready var label: Label = $Label
 
 
@@ -43,6 +44,8 @@ static func flag_name(id: StringName) -> StringName:
 func _ready() -> void:
 	var it := ItemDB.item_by_id(item_id)
 	label.text = ItemDB.item_name_of(it) if it else String(item_id)
+	icon.show_icon(Icons.of(it), blueprint_color)
+	icon.self_modulate = Color(0.7, 0.85, 1.0)
 	body_entered.connect(func(b: Node2D) -> void:
 		if b is Player:
 			collect())
@@ -53,13 +56,9 @@ func collect() -> void:
 		return
 	_taken = true
 	MetaState.set_flag(flag_name(item_id))
+	Audio.sfx("pickup", global_position)
 	var it := ItemDB.item_by_id(item_id)
 	var hud := get_tree().get_first_node_in_group("hud")
 	if hud and hud.has_method("show_toast"):
 		hud.show_toast(tr("CO_FOUND") % (ItemDB.item_name_of(it) if it else String(item_id)))
 	queue_free()
-
-
-func _process(delta: float) -> void:
-	_time += delta
-	icon.position.y = -12.0 + sin(_time * 3.0) * 2.0

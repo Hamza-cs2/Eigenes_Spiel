@@ -1,0 +1,41 @@
+{
+	"barks": [
+		{
+			"if": {
+				"not_flag": "l3_met_shopkeeper"
+			},
+			"set_flag": "l3_met_shopkeeper",
+			"lines": [
+				"L3_SHOP_FIRST"
+			]
+		},
+		{
+			"if": {
+				"min_loop": 1,
+				"chance": 0.5
+			},
+			"lines": [
+				"L3_SHOP_LOOP_1",
+				"L3_SHOP_LOOP_2"
+			]
+		},
+		{
+			"if": {
+				"min_deaths": 10,
+				"chance": 0.3
+			},
+			"lines": [
+				"L3_SHOP_DEATHS"
+			]
+		},
+		{
+			"lines": [
+				"L3_SHOP_1",
+				"L3_SHOP_2",
+				"L3_SHOP_3",
+				"L3_SHOP_4",
+				"L3_SHOP_5"
+			]
+		}
+	]
+}

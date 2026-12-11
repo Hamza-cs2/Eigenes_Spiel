@@ -2,14 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/skills/skill_data.gd" id="1_s"]
 [ext_resource type="PackedScene" path="res://scenes/skills/bear_trap.tscn" id="2_sc"]
-[ext_resource type="Texture2D" path="res://assets/sprites/skills/bear_trap.png" id="3_t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/skills/bear_trap.png" id="g3_icon"]
 
 [resource]
 script = ExtResource("1_s")
 id = "bear_trap"
 skill_name = "Bear Trap"
 description = "Place a trap. 15 damage, roots for 3 s, bleed."
-icon = ExtResource("3_t")
+icon = ExtResource("g3_icon")
 rarity = 0
 cooldown = 10.0
 scene = ExtResource("2_sc")

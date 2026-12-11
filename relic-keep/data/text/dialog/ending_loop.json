@@ -1,0 +1,25 @@
+{
+	"barks": [
+		{
+			"if": {
+				"max_loop": 0
+			},
+			"lines": [
+				"LORE_LOOP"
+			]
+		},
+		{
+			"if": {
+				"max_loop": 2
+			},
+			"lines": [
+				"L3_LOOP_MID"
+			]
+		},
+		{
+			"lines": [
+				"L3_LOOP_LATE"
+			]
+		}
+	]
+}

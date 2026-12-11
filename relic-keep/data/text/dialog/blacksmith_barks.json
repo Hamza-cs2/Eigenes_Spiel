@@ -1,0 +1,41 @@
+{
+	"barks": [
+		{
+			"if": {
+				"not_flag": "l3_met_blacksmith"
+			},
+			"set_flag": "l3_met_blacksmith",
+			"lines": [
+				"L3_BS_FIRST"
+			]
+		},
+		{
+			"if": {
+				"min_best_loop": 1,
+				"chance": 0.5
+			},
+			"lines": [
+				"L3_BS_LOOP_1",
+				"L3_BS_LOOP_2"
+			]
+		},
+		{
+			"if": {
+				"min_deaths": 5,
+				"chance": 0.4
+			},
+			"lines": [
+				"L3_BS_DEATHS_1",
+				"L3_BS_DEATHS_2"
+			]
+		},
+		{
+			"lines": [
+				"L3_BS_1",
+				"L3_BS_2",
+				"L3_BS_3",
+				"L3_BS_4"
+			]
+		}
+	]
+}

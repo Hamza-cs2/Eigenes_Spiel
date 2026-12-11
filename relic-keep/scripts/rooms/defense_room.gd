@@ -39,6 +39,7 @@ func _start_defense() -> void:
 	for ex in get_exits():
 		if ex.connected:
 			ex.seal(get_tiles(), size_tiles)
+	Audio.sfx("door_seal")
 	defense_started.emit(relic)
 	message.emit("The doors seal shut. Protect the relic!")
 	_next_wave()
@@ -98,6 +99,7 @@ func _on_relic_broken() -> void:
 
 func _finish() -> void:
 	finished = true
+	Audio.sfx("door_open")
 	for ex in get_exits():
 		if ex.connected:
 			ex.unseal(get_tiles())

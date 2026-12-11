@@ -1,7 +1,7 @@
 class_name InventoryPanel
 extends VBoxContainer
-## Reusable inventory list: weapons (coming later), relics (max 3), backpack (1 spare relic) and
-## upgrades. Used by the inventory screen (I) and the pause menu (Esc) - one scene, two places.
+## Reusable inventory list: weapons, skills (U5), relics (max 3), backpack (1 spare relic) and
+## upgrades. Rows = InventoryEntry scenes; focus/hover shows the ItemTooltip (stat compare). Used by the inventory screen (I) and the pause menu (Esc) - one scene, two places.
 ##
 ## Normal mode: relics can be dropped, sold, or swapped with the backpack.
 ## Swap mode (show_swap): you're standing on a relic with all slots full -> each slot gets a
@@ -11,10 +11,23 @@ extends VBoxContainer
 signal swap_finished(replaced: bool)
 
 const ITEM_PICKUP := preload("res://scenes/items/item_pickup.tscn")
+const ENTRY_SCENE := preload("res://scenes/ui/inventory_entry.tscn") # U5
+const TOOLTIP_SCENE := preload("res://scenes/ui/item_tooltip.tscn") # U5
 const DIM := Color(0.5, 0.5, 0.5)
+## Key labels of the skill slots (Q / R).
+const SKILL_KEYS: Array[String] = ["Q", "R"]
 
 ## The pickup we're swapping with (swap mode only).
 var _swap_pickup: ItemPickup = null
+## U5: one shared tooltip (top_level, so the VBox doesn't lay it out).
+var tooltip: ItemTooltip
+
+
+func _ready() -> void:
+	tooltip = TOOLTIP_SCENE.instantiate()
+	add_child(tooltip)
+	visibility_changed.connect(func() -> void: if not is_visible_in_tree(): tooltip.visible = false)
+	get_viewport().gui_focus_changed.connect(_on_focus_changed)
 
 
 ## Rebuilds the list in normal mode.
@@ -36,26 +49,34 @@ func is_swapping() -> bool:
 func _build() -> void:
 	var focus_idx := MenuNav.focused_index(self) # U9: keep keyboard focus on the same slot after a rebuild
 	for c in get_children():
+		if c == tooltip:
+			continue
 		remove_child(c)
 		c.queue_free()
-	if is_swapping():
-		var new_item := _swap_pickup.item
+	tooltip.visible = false
+	var new_item: ItemData = _swap_pickup.item if is_swapping() else null
+	if new_item:
 		_header(tr("INV_NEW_RELIC"))
-		_item_row(new_item, [])
+		_entry(new_item, new_item.item_name, new_item.rarity_color(), [])
+	# U5: weapons and skills in their own sections; tooltips compare vs the gear in that slot.
 	_header(tr("INV_WEAPONS"))
-	_equip_row("Main hand", GameState.main_hand)
-	_equip_row("Off-hand", GameState.off_hand)
-	_equip_row("Skill Q", GameState.skills[0])
-	_equip_row("Skill R", GameState.skills[1])
+	_equip_row(tr("INV_SLOT_MAIN"), GameState.main_hand)
+	_equip_row(tr("INV_SLOT_OFF"), GameState.off_hand)
+	_header(tr("INV_SKILLS"))
+	for i in GameState.skills.size():
+		_equip_row(tr("INV_SLOT_SKILL") % SKILL_KEYS[mini(i, SKILL_KEYS.size() - 1)], GameState.skills[i])
 	_header(tr("INV_RELICS") % [GameState.items.size(), GameState.MAX_RELICS])
+	# Relic tooltips compare vs the new relic (swap mode) or vs the backpack relic (what a swap would change).
+	var relic_ref: ItemData = new_item if new_item else GameState.backpack
 	for i in GameState.MAX_RELICS:
 		if i < GameState.items.size():
 			var item: ItemData = GameState.items[i]
 			if is_swapping():
-				_item_row(item, [[tr("INV_REPLACE"), _replace.bind(i)]])
+				_entry(item, item.item_name, item.rarity_color(), [[tr("INV_REPLACE"), _replace.bind(i)]], relic_ref)
 			else:
-				_item_row(item, [[tr("INV_DROP"), _drop.bind(i)], [tr("INV_TO_BACKPACK"), _swap.bind(i)],
-						[tr("INV_SELL") % GameState.sell_value(item), _sell.bind(i)]])
+				_entry(item, item.item_name, item.rarity_color(), [[tr("INV_DROP"), _drop.bind(i)],
+						[tr("INV_TO_BACKPACK"), _swap.bind(i)],
+						[tr("INV_SELL") % GameState.sell_value(item), _sell.bind(i)]], relic_ref)
 		else:
 			_text(tr("INV_EMPTY"), DIM)
 	_header(tr("INV_BACKPACK"))
@@ -68,7 +89,8 @@ func _build() -> void:
 			if GameState.items.size() < GameState.MAX_RELICS:
 				actions.append([tr("INV_EQUIP"), _swap.bind(-1)])
 			actions.append([tr("INV_SELL") % GameState.sell_value(GameState.backpack), _sell.bind(-1)])
-		_item_row(GameState.backpack, actions)
+		var bp := GameState.backpack
+		_entry(bp, bp.item_name, bp.rarity_color(), actions, new_item)
 	else:
 		_text(tr("INV_EMPTY"), DIM)
 	if is_swapping():
@@ -89,15 +111,10 @@ func _build() -> void:
 func _link_rows() -> void:
 	var rows: Array = [] # Array of Array[Button]
 	for c in get_children():
-		if c is Button:
+		if c is InventoryEntry:
+			rows.append((c as InventoryEntry).buttons())
+		elif c is Button:
 			rows.append([c])
-		elif c is HBoxContainer:
-			var r: Array = []
-			for b in c.get_children():
-				if b is Button:
-					r.append(b)
-			if not r.is_empty():
-				rows.append(r)
 	for i in rows.size():
 		var row: Array = rows[i]
 		var up: Array = rows[(i - 1 + rows.size()) % rows.size()]
@@ -117,6 +134,15 @@ func first_button() -> Button:
 	for b in find_children("*", "Button", true, false):
 		return b
 	return null
+
+
+## All entries (rows with an item) in list order.
+func entries() -> Array[InventoryEntry]:
+	var out: Array[InventoryEntry] = []
+	for c in get_children():
+		if c is InventoryEntry and not c.is_queued_for_deletion():
+			out.append(c)
+	return out
 
 
 func _header(t: String) -> void:
@@ -140,26 +166,43 @@ func _button(t: String, cb: Callable) -> Button:
 	return b
 
 
+## Weapon / skill slot. Tooltip compares vs the gear that slot would hold (itself -> no deltas).
 func _equip_row(slot: String, res: Resource) -> void:
 	if res == null:
 		_text("  %s: -" % slot, DIM)
 		return
-	_text("  %s: %s (%s) | %s" % [slot, EquipmentPickup.equip_name(res), EquipmentPickup.rarity_label(res),
-			EquipmentPickup.stats_text(res)], EquipmentPickup.rarity_color(res))
+	_entry(res, "%s: %s" % [slot, EquipmentPickup.equip_name(res)], EquipmentPickup.rarity_color(res), [])
 
 
-func _item_row(item: ItemData, actions: Array) -> void:
-	var row := HBoxContainer.new()
-	add_child(row)
-	var l := Label.new()
-	l.text = "  %s - %s" % [item.item_name, item.description]
-	l.add_theme_color_override("font_color", item.rarity_color())
-	l.add_theme_font_size_override("font_size", 8)
-	l.custom_minimum_size.x = 260
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	row.add_child(l)
-	for a in actions:
-		row.add_child(_button(a[0], a[1]))
+func _entry(res: Resource, text: String, col: Color, actions: Array, ref: Resource = null) -> InventoryEntry:
+	var e: InventoryEntry = ENTRY_SCENE.instantiate()
+	add_child(e)
+	e.setup(res, text, col, actions, ref)
+	e.hovered.connect(_show_tooltip)
+	return e
+
+
+## U5: tooltip for the focused / hovered entry.
+func _show_tooltip(e: InventoryEntry) -> void:
+	if not is_instance_valid(e) or e.is_queued_for_deletion():
+		return
+	tooltip.show_for(e.item, e.compare_to)
+	tooltip.place_near.call_deferred(e)
+
+
+## Hide the tooltip when focus leaves the entries (e.g. to the pause menu buttons).
+func _on_focus_changed(c: Control) -> void:
+	if c == null or not is_ancestor_of(c) or _entry_of(c) == null:
+		tooltip.visible = false
+
+
+func _entry_of(c: Control) -> InventoryEntry:
+	var n: Node = c
+	while n != null and n != self:
+		if n is InventoryEntry:
+			return n
+		n = n.get_parent()
+	return null
 
 
 # ---------------------------------------------------------------- actions

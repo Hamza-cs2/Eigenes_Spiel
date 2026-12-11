@@ -29,6 +29,9 @@ signal summon_requested(kind: String, global_pos: Vector2)
 @export var max_summons := 3
 ## Telegraphs never get shorter than this (phase 2 speeds wind-ups up). 0 = off.
 @export var min_windup := 0.0
+## B4: boss-specific drops read by BossArena (-1 = Balance default shards_* / blueprint_chance_boss).
+@export var drop_shards := -1
+@export var drop_blueprint_chance := -1.0
 @export_group("Presentation (B9)")
 ## Text keys for the intro name card (empty name_key -> boss_title).
 @export var name_key := ""
@@ -54,13 +57,21 @@ var _atk_id := 0
 func _ready() -> void:
 	super()
 	heavy_staggers = false # bosses can't be stunlocked with heavy attacks
+	can_drop_weapon = false # W11: arenas drop boss loot
 	melee_hitbox.source = self
 	body_hitbox.source = self
 	slash.visible = false
 
 
-## Called by the arena when the fight starts.
+## FIX3: called by the arena while the intro pan runs: idle + invulnerable until activate().
+func hold_for_intro() -> void:
+	active = false
+	hurtbox.invincible = true
+
+
+## Called by the arena when the fight starts (after the intro pan).
 func activate() -> void:
+	hurtbox.invincible = false
 	active = true
 	aggroed = true
 	_pause = 1.0
@@ -122,6 +133,7 @@ func _choose_attack(options: Array[String], _dist: float) -> String:
 
 func _enter_phase2() -> void:
 	phase = 2
+	Audio.sfx("boss_roar", global_position)
 	move_speed *= 1.25
 	sprite.self_modulate = Color(1.4, 0.8, 0.8)
 
@@ -132,6 +144,7 @@ func _next_pause() -> float:
 
 func _windup(time: float, color: Color) -> void:
 	time = maxf(time, min_windup)
+	Audio.sfx("boss_windup", global_position)
 	var tw := create_tween()
 	tw.tween_property(sprite, "modulate", color, time)
 	await get_tree().create_timer(time, false).timeout

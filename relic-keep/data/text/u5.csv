@@ -1,0 +1,40 @@
+keys,en,de
+INV_SKILLS,SKILLS,FÄHIGKEITEN
+INV_SLOT_MAIN,Main hand,Haupthand
+INV_SLOT_OFF,Off-hand,Nebenhand
+INV_SLOT_SKILL,Skill %s,Fähigkeit %s
+TT_VS,compared to %s:,im Vergleich zu %s:
+TT_NO_STATS,No stat bonuses,Keine Wertebonusse
+TT_RARITY_0,Common,Gewöhnlich
+TT_RARITY_1,Rare,Selten
+TT_RARITY_2,Legendary,Legendär
+TT_KIND_1H,one-handed weapon,einhändige Waffe
+TT_KIND_2H,two-handed weapon,zweihändige Waffe
+TT_KIND_OFF,off-hand,Nebenhand
+TT_KIND_RANGED,ranged weapon,Fernkampfwaffe
+TT_KIND_SKILL,skill,Fähigkeit
+TT_KIND_RELIC,relic,Relikt
+TT_STAT_W_DAMAGE,Damage,Schaden
+TT_STAT_W_HEAVY,Heavy damage,Schwerer Schaden
+TT_STAT_W_SPEED,Attack speed,Angriffstempo
+TT_STAT_W_HITS,Combo hits,Kombo-Treffer
+TT_STAT_S_COOLDOWN,Cooldown,Abklingzeit
+TT_STAT_S_MP,MP cost,MP-Kosten
+TT_STAT_MAX_HP,Max HP,Max. LP
+TT_STAT_DAMAGE,Damage,Schaden
+TT_STAT_ATTACK_SPEED,Attack speed,Angriffstempo
+TT_STAT_MOVE_SPEED,Move speed,Lauftempo
+TT_STAT_DASH_COOLDOWN,Dash cooldown,Dash-Abklingzeit
+TT_STAT_EXTRA_JUMPS,Extra jumps,Extrasprünge
+TT_STAT_LIFESTEAL,Lifesteal,Lebensraub
+TT_STAT_CRIT_CHANCE,Crit chance,Kritische Chance
+TT_STAT_ARMOR,Armor,Rüstung
+TT_STAT_HEAVY_DAMAGE,Heavy damage,Schwerer Schaden
+TT_STAT_SKILL_COOLDOWN,Skill cooldown,Fähigkeiten-Abklingzeit
+TT_STAT_MAX_MP,Max MP,Max. MP
+TT_STAT_MP_REGEN,MP regen,MP-Regeneration
+TT_STAT_STATUS_DAMAGE,Status damage,Statusschaden
+TT_STAT_BLOCK_POWER,Block power,Blockkraft
+TT_STAT_DMG_VS_BURNING,Damage vs burning,Schaden gegen Brennende
+TT_STAT_PARRY_HEAL,Parry heal,Parier-Heilung
+TT_STAT_FLASK_HEAL,Flask heal,Flaschenheilung

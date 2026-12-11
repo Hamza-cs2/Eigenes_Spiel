@@ -48,6 +48,8 @@ const HEALTH_ORB := preload("res://scenes/items/health_orb.tscn")
 @export_group("Loot")
 ## Coins dropped on death (random between x and y).
 @export var coin_drop := Vector2i(2, 4)
+## W11: rare weapon drop on death (chance in balance.tres, higher for elites). Bosses turn this off.
+@export var can_drop_weapon := true
 @export_range(0.0, 1.0) var key_drop_chance: float = Balance.get_default().enemy_key_chance
 
 var hp := 0
@@ -64,7 +66,7 @@ var dead := false
 var _patrol_pause := 0.0
 var _patrol_walk := 0.0
 
-@onready var sprite: Sprite2D = $Sprite
+@onready var sprite: AnimatedSprite2D = $Sprite # G2: animated by the "Animator" child (EnemyAnimator)
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var status: StatusComponent = get_node_or_null("StatusComponent")
 
@@ -216,6 +218,7 @@ func _on_hurt(info: DamageInfo) -> void:
 		status.apply_all(info.statuses)
 	GameState.spawn_damage_number(global_position + Vector2(0, health_bar_offset),
 			info.amount, Color(1, 0.85, 0.2) if info.is_crit else Color.WHITE)
+	Audio.sfx("crit" if info.is_crit else "hit", global_position)
 	sprite.modulate = Color(4, 4, 4)
 	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.15)
 	Effects.hit(hurtbox.global_position + Vector2(0, -10 if uses_gravity else 0), info.origin, info.is_heavy or info.is_crit)
@@ -264,7 +267,10 @@ func _die() -> void:
 		LootPickup.spawn_coins(get_parent(), position + Vector2(0, -12), coins)
 	if randf() < key_drop_chance:
 		LootPickup.spawn_key(get_parent(), position + Vector2(0, -12))
+	if can_drop_weapon: # W11
+		EquipmentPickup.maybe_drop_weapon(get_parent(), position + Vector2(0, -12), has_node("EliteModifier"))
 	died.emit(self)
+	Audio.sfx("enemy_death", global_position)
 	Effects.spawn(Effects.ENEMY_DEATH, global_position + Vector2(0, -10 if uses_gravity else 0))
 	var tw := create_tween()
 	tw.tween_property(self, "modulate", Color(1, 1, 1, 0), 0.25)

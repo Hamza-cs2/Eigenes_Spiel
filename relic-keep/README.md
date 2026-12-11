@@ -67,7 +67,7 @@ Made for **Godot 4.7.2**. Open `project.godot` and press **F5** (Play Project).
   - **tap E** to take it (it goes into a free relic slot, otherwise into the backpack),
   - **hold E** (~0.7 s, a gold ring fills up) to **sell** it: it turns into coins (40% of its shop price, more for rarer relics and later levels).
   - All slots full? Tapping E opens the **swap menu**: pick which relic (or the backpack) gets replaced. The old one is left lying on the ground, so you can still sell it.
-- **Inventory (I, or in the Esc menu):** shows weapons (coming later), your 3 relics, the backpack and your upgrades. Relics can be **dropped**, moved **to the backpack**, **equipped** from it, or **sold**.
+- **Inventory (I, or in the Esc menu):** shows weapons, skills, your 3 relics, the backpack and your upgrades. Focus or hover a row for a tooltip with stats; relics are compared (green/red) with the backpack relic, or with the new relic while swapping. Relics can be **dropped**, moved **to the backpack**, **equipped** from it, or **sold**.
 - **Scrolls of Power:** 2-3 per level (not on boss stages), lying on the ground. Once you've seen their room they show up on the map as **purple diamonds**. Touching one pauses the game and offers **3 different upgrades**:
   - **Common** (grey): small boosts like +15 max HP, +2 damage, +6% attack speed, -8% dash cooldown, +25% heavy damage
   - **Rare** (blue): +5 damage, +35 max HP, +8% crit, +2% lifesteal, +60% heavy damage
@@ -451,7 +451,7 @@ Input `offhand` = F / gamepad LT. `OffHand` virtuals: `on_press/on_release/on_ho
 
 ## B3 – Frost Colossus (Act 2 boss) + B4 phase 2
 `scenes/enemies/frost_colossus.tscn` (`FrostColossus extends BossEnemy`, same node tree as keeper.tscn, 1100 HP, sprite `assets/sprites/bosses/frost_colossus.png` 64x64). Attacks: `charge` (base), `ice_slam` (0.6 s telegraph, shockwaves both ways + 3 `IcePatch`es per side), `icicle_rain` (5 `Icicle`s, 7 in phase 2, one always on the player); exports `icicle_scene`, `ice_patch_scene`, `patch_offsets`. Phase 2 (<50% HP): faster, rain 3x as likely, base "summon" calls flyers. `BossEnemy._extra_options(dist)` = new hook for subclass attacks.
-`scenes/hazards/ice_patch.tscn` (`IcePatch` Area2D, Mask 2, 32x8, `lifetime` 3 s): raises `Player.ice_contacts`; Player accel/friction x`ICE_MULT` (0.2) on the floor while > 0. `scenes/combat/icicle.tscn` (`Icicle extends Projectile`): warning line, falls, applies freeze (2 stacks). Boss name: `tr("BOSS_FROST_COLOSSUS")` (`data/text/bosses.csv`, registered in project.godot). `BossArena` now spawns `RouteData.act_route(act).boss_scene` in BOSS rooms (act 2 = Frost Colossus, acts 1/3 Keeper). Test: tools/tests/test_b3.gd. B4 drops/arena art still open.
+`scenes/hazards/ice_patch.tscn` (`IcePatch` Area2D, Mask 2, 32x8, `lifetime` 3 s): raises `Player.ice_contacts`; Player accel/friction x`ICE_MULT` (0.2) on the floor while > 0. `scenes/combat/icicle.tscn` (`Icicle extends Projectile`): warning line, falls, applies freeze (2 stacks). Boss name: `tr("BOSS_FROST_COLOSSUS")` (`data/text/bosses.csv`, registered in project.godot). `BossArena` now spawns `RouteData.act_route(act).boss_scene` in BOSS rooms (act 2 = Frost Colossus, acts 1/3 Keeper). Test: tools/tests/test_b3.gd. Phase 2 / arena / drops: see B4.
 
 ## W3 - Shield
 ```
@@ -719,3 +719,87 @@ New stats in `GameState.BASE_STATS` (all 0 = off; usable by relics, upgrades, we
 - Relics (`data/relics/`): Plague Censer (+30% status dmg), Tower Buckle (blocks -40%), Sage Beads (skills -15% cd), Alchemist's Vial (flask +15%), Cinder Idol (RARE, +20% vs burning), Duelist's Mark (RARE, parry heals 10), Archmage Sigil (LEGENDARY, -30% skill cd, +50% status dmg, -15 max HP).
 - Upgrades (`data/upgrades/`): status_damage 15%/35%, block_power 15%, skill_cooldown -8%/-18%, dmg_vs_burning 20%, parry_heal 5, flask_heal 10%/20%.
 - Test: `tools/tests/test_k5.gd`.
+
+## U5 – Inventory v2
+- `scenes/ui/inventory_entry.tscn` (`InventoryEntry`, HBoxContainer): `Select` Button > `Content` HBox > `Icon` (TextureRect 16×16, shows `item.icon` if the resource has one, else hidden) + `Name` Label; `Actions` HBox (Drop / Sell / ...). Focus or hover emits `hovered`.
+- `scenes/ui/item_tooltip.tscn` (`ItemTooltip`, top_level PanelContainer) > `VBox` > `Name`, `Kind`, `Desc`, `Vs`, `Stats`. `show_for(res, ref)`; static `compare(res, ref)` gives per-stat deltas (`better` 1/-1; cooldowns + MP cost: lower is better).
+- `InventoryPanel`: sections WEAPONS / SKILLS / RELICS / BACKPACK / UPGRADES, one shared tooltip. Compare: weapon/skill = none (equipped), relic slot vs backpack relic, swap mode: slots vs the new relic.
+- Text: `data/text/u5.csv` (`INV_SKILLS`, `INV_SLOT_*`, `TT_*`, `TT_STAT_<STAT>`).
+## U8 – Map v2 (route tab)
+- Map screen (M / Tab) has two tabs, switched with A / D (`ui_left`/`ui_right`): **Rooms** (old room map, `View`) and **Route**. `map_screen.tscn` adds `Tabs` (HBox: Rooms, RouteTab labels) and `Route` (instance of `scenes/ui/route_map.tscn`); `MapScreen.show_tab(Tab.ROOMS|ROUTE)`.
+- `scenes/ui/route_map.tscn`: RouteMap (Control, `route_map.gd`, class `RouteMap`) → LoopLabel (Label), Columns (HBoxContainer). `refresh()` builds one VBox per act (Header, then per level `Entry_<id>` [Icon, Name] + `Doors` row of `Door_<id>` labels; chosen door green with ">", hard = ☠ + red; unreached act "???"). Only the current loop is shown.
+- Region icons: `RouteMap.region_icon(region_id, hard)` returns a colored placeholder square – swap that one function for real icons.
+- `GameState.route_log` (cleared in `start_new_run`): one dict per level `{loop, act, level, region, hard, doors}`, appended by `enter_region()`; `set_route_doors(ids)` (called by Run after computing exit options) stores the offered doors. Texts: `data/text/map_route.csv`. Test: `tools/tests/test_u8.gd`.
+## A1 – SFX hooks
+No new nodes. One-line `Audio.sfx("id", global_position)` hooks in player, flask, shield/parry dagger, Enemy, Hitbox/Projectile (enemy attacks), BossEnemy, boss/defense rooms, pickups, shop pedestal, gate, exit door, portal, MenuInput, pause menu. The Audio autoload connects `SceneTree.node_added` and gives every `BaseButton` (`pressed` -> `ui_confirm`, `focus_entered` -> `ui_move`) and `Slider` (focus) UI sounds automatically. New signal `Audio.sfx_played(id)` (tests/debug). Id list: `docs/ASSETS.md` (A1). Test: `tools/tests/test_a1.gd` (all ids load, all `Audio.sfx("literal")` ids exist, key events play).
+## B4 – Frost Colossus phase 2 + arena + drops
+Phase 2 at `phase2_ratio` (50%): invulnerable roar (`frost_colossus_roar_time`, blue flashing + shake, cancels the current attack) -> `freeze_arena()`: permanent `IcePatch`es (lifetime 0, group `frozen_edges`) over `frozen_edge_width` px at both arena walls + a `FrostBlizzard`. New phase-2 attacks: `ice_spikes` (line of floor spikes running towards the player) and `frost_nova` (ring around the boss, then freezing burst). Boss-spawned hazards are freed on death. All tunables + HP in `Balance` group "Frost Colossus (B4)".
+Drops: `BossEnemy.drop_shards` / `drop_blueprint_chance` (-1 = Balance default) are read by `BossArena`; the Colossus sets them from Balance (35 shards, blueprint 100%) + the arena's normal legendary + 2 health orbs.
+- `scenes/hazards/ice_spike.tscn` (`IceSpike extends Hitbox`, group `ice_spikes`): Area2D (Layer 5, Mask 0, origin = floor) > Sprite (16x32, shown on eruption) + CollisionShape2D 12x28. Draws a floor marker for `telegraph`, then active `eruption_time`, freeze 1 stack.
+- `scenes/combat/frost_nova.tscn` (`FrostNova extends Hitbox`, group `frost_novas`): Area2D (Layer 5, Mask 0) > Sprite (64x64 ring, scaled to `radius`) + CollisionShape2D (circle, radius set in code). Draws a growing ring for `telegraph`, then active `active_time`, freeze `status_stacks`, spawns `frost_nova_burst` effect.
+- `scenes/hazards/frost_blizzard.tscn` (`FrostBlizzard`, groups `hazards`, `blizzards`): Node2D (origin = arena floor center) > Snow (CPUParticles2D placeholder). Every `interval` s `drop_wave()`: `count` telegraphed B3 Icicles inside `span`, first one on the player.
+- FrostColossus exports (Phase 2 group): `ice_spike_scene`, `frost_nova_scene`, `blizzard_scene`, `patch_width`. Test: tools/tests/test_b4.gd.
+
+## L3 – Dialog content
+Text: `data/text/l3_dialog.csv` (78 keys, en + de). Dialogs/barks: `data/text/dialog/*.json`, resolved by `scripts/npc/dialog_picker.gd` (`DialogPicker`, static).
+- Dialog file (old format still works): top-level `lines`/`choices` = fallback; `"speaker"` default; `"variants": [{"if", "lines", "random", "choices", "set_flag"}]` – first matching variant wins, `random` adds one random line. Lines may be plain keys.
+- Bark file: `{"barks": [{"if", "lines": [keys], "set_flag"}]}` -> `DialogPicker.pick_bark(id)` returns one random key.
+- Conditions (`if`): `flag`, `not_flag`, `min/max_runs`, `min/max_deaths`, `min/max_clears` (MetaState), `min/max_loop` (GameState.loop), `min_best_loop`, `chance`.
+- Npc: new export `bark_id` + node `BarkLabel` (Label above the head, shown on approach). `Npc.talk()` opens `DialogPicker.pick(dialog)`.
+  Old Keeper `old_keeper_intro` (first meeting, after first clear, hard portal unlocked, loops, deaths, 9 hints), Blacksmith `blacksmith_barks`, Collector `collector_barks`.
+- Shopkeeper (`merchant.gd`): `bark_id = "shopkeeper_barks"`, `greet()`.
+- Boss intros: `BossPresentation` card got `Band/Line` (Label); file `intro_<name_key lowercased>.json` (e.g. `intro_boss_keeper`). New boss = add that file, no scene edit. `card_hold` 1.8 -> 2.6.
+- Ending: `EndingScreen.dialog_id = "ending"` (lines by loop), `loop_bark_id = "ending_loop"` (loop label, keys contain `%d`).
+- Flags set: `l3_met_old_keeper`, `l3_ok_clear_told`, `l3_ok_hard_told`, `l3_met_blacksmith`, `l3_met_collector`, `l3_met_shopkeeper`, `l3_met_<boss>`.
+Test: `tools/tests/test_l3.gd`.
+
+## W11 – Weapon acquisition + falling drops
+- Shops: `shop_weapons_min..max` (balance) random slots always hold a weapon pedestal; other slots roll as before.
+- Price: `GameState.weapon_price(w)` = `weapon_price_base * w.power_score() * weapon_price_rarity_mult[rarity] * depth scaling`. `WeaponData.power_score()` (Rusty Sword ≈ 1) uses DPS, attack speed, reach, hitbox height, statuses, 2H; weapons without melee attacks use `price` as designer value. `EquipmentPickup.shop_price()/sell_price()` use it.
+- Drops: `Enemy.can_drop_weapon` (off for bosses) → `EquipmentPickup.maybe_drop_weapon()` (normal/elite chances + rarities in balance). Only unlocked weapons roll (`ItemDB.random_weapon`).
+- `DropFall` (scripts/items/drop_fall.gd) – child Node of a pickup; ray-cast gravity, bounce, one-way platforms only from above, pops out of walls, stays put if no floor below. Added to:
+```
+HealthOrb (Area2D)          EquipmentPickup / ItemPickup / BlueprintPickup (Area2D)
+├─ Sprite (bobs once landed) └─ … + DropFall (Node, foot_offset 0)
+├─ CollisionShape2D
+└─ DropFall (Node, foot_offset 4)
+```
+## G3 – Icons + pickup visuals
+- `Icons` (scripts/data/icons.gd, static): `get_icon(kind, id)`, `of(res)`, `rarity_color(res)`, `ids(kind)`, `icon_path(kind, id)`, `fallback()`. Kinds = data folders + `pickups`. Paths/regeneration: docs/ASSETS.md "Icons (G3)".
+- `icon: Texture2D` added to ItemData, UpgradeData, StatusData; every data `.tres` points at its icon (tools/make_icons.tscn patches new ones).
+- `scenes/items/pickup_visual.tscn` – `PickupVisual` (Sprite2D, outline ShaderMaterial local-to-scene, script pickup_visual.gd)
+  - Glow (Sprite2D, show_behind_parent, radial GradientTexture2D)
+  Used as node `Icon` in item_pickup / equipment_pickup / blueprint_pickup / shop_pedestal, `Crystal` in defense_relic, `Sprite` in shard / key_pickup. API: `show_content(res)`, `show_icon(tex, color)`; exports world_size, bob_amplitude, bob_speed, glow_alpha, outline_color.
+- ExitDoor: new child `RegionIcon` (Sprite2D, hidden) + `set_region_icon(tex)`; Level route doors show the target region icon.
+- HUD widget `scenes/ui/hud_widgets/60_statuses.tscn` (HBoxContainer, status_widget.gd): one 12x12 icon per status on the player.
+
+## S1 – Start kits + visible weapons
+- **Start kits:** `data/run/start_kits.tres` (`StartKits` → `kits: Array[StartKit]`, each `id`, `weight`, `main_pool`, `off_pool`). `Main.start_run()` calls `GameState.apply_start_kit()` after `start_new_run()`: weighted kit, one random weapon per pool (off-hand skipped with a 2H). Kits: `shield_1h` (1H + Worn Shield), `two_handed` (2H), `ranged_offhand` (1H + Worn Throwing Knives / Worn Hand Crossbow). Tutorial doesn't call it (keeps Rusty Sword + shield). `GameState.start_kits_enabled` (test runner sets false so old tests keep the Rusty Sword start), `GameState.start_kit_id`.
+- **Worn weapons** (`data/weapons/worn_*.tres`): common, `lootable = false`, price 10-15, no statuses, damage scaled down from their base weapon (≈ Rusty Sword DPS). Off-hand variants: `scenes/weapons/worn_throwing_knives.tscn` / `worn_hand_crossbow.tscn` (inherited scenes, weaker numbers); Worn Shield uses `shield.tscn`.
+- **Held weapons:** `scenes/player/held_weapons.tscn` (`HeldWeapons`, Node2D, first child of `Player/AttackPivot` → flips with facing) > `OffHand` (Sprite2D, z -1, behind body), `MainHand` (Sprite2D). Texture = `held_dir + id + ".png"` else type fallback (exports). Melee main hands rotate: windup raise → swing on the active frame (reads `player.slash/heavy_slash.visible`, combo hit 2 swings upward) → back to idle. Rotations are exports. `shield.gd`: its own sprite now only shows while blocking.
+- **HUD:** `scenes/ui/hud_widgets/60_weapons.tscn` (VBox > `Main`, `Off` Labels, rarity-colored) + "Picked up: <weapon>" toast on `GameState.weapon_equipped` (new signal, emitted by `equip_weapon()`). Text: `data/text/s1.csv`.
+- **Drop sim:** `godot --headless --path . res://tools/qa/weapon_drop_sim.tscn -- --seeds=10 [--unlock_all]` counts weapons per run (vaults, shops, simulated mini-boss rolls).
+- Test: `tools/tests/test_s1.gd`.
+## Q2 – Generator stress test
+- `tools/qa/gen_stress.tscn` (Node `GenStress`, `tools/qa/gen_stress.gd`), slow, not in the suite:
+  `godot --headless --path . --fixed-fps 60 res://tools/qa/gen_stress.tscn -- --seeds=200 [--from=0]` (split with `--from` to run 2 in parallel). Prints `PROBLEM …` lines + `GEN STRESS DONE levels=… problems=…`, exit code 1 on problems.
+- Per seed: every region (normal + hard) at loop 0 and 1, plus each act's boss stage, built like `Run._build_next_level`. Checks: no errors logged (Logger hook), START + END/BOSS present, a door for every route option, every connected exit meets another room, all rooms joined to START, every exit door on a floor and reachable from the spawn (tile walk/jump model, `jump_tiles` 7, locked gates = walls), shop/mini boss/relic rooms reachable, ≥1 key per key gate and every guarded key not in a wall + reachable, collapse path START→END joined room by room and not through a locked room.
+- `tools/tests/test_q2.gd`: same checks, 5 seeds. Fixed: route doors in boss arenas (3 doors) were placed inside the wall → `Level._door_offsets()` keeps all doors inside the room (`DOOR_SPACING`, `DOOR_WALL_MARGIN`).
+## G2 – Character sprites + animations
+- `EnemyAnimator` (scripts/enemies/enemy_animator.gd, Node child `Animator`): read-only, maps the parent's existing state to animations (dead/dying/collapsed → death; attacking/shooting/busy/sentry `state`/flyer swoop → telegraph until the strike (attack hitbox active, Slash visible, `windup` elapsed or windup glow ended) → attack; hit → hurt; moving → walk/fly; NPC dialog/bark/speech → talk; else idle). No AI changes; hurt flash / telegraph tints still go to `sprite.(self_)modulate`.
+- `Enemy.sprite` is now `AnimatedSprite2D` (node `Sprite`, flipped by `facing` as before). Every enemy/boss scene:
+```
+Enemy (CharacterBody2D)
+├─ Sprite (AnimatedSprite2D, sprite_frames = assets/sprites/<enemies|bosses>/<id>.tres, feet = body bottom)
+├─ … (CollisionShape2D, Hurtbox, AttackPivot … unchanged)
+└─ Animator (Node, enemy_animator.gd)
+```
+- `npc.tscn`: new `Sprite` (AnimatedSprite2D, frames set by old_keeper / blacksmith / collector) + `Animator`; the old `Sprite2D` (static `texture`) stays for non-character NPCs (codex lectern).
+- `merchant.tscn`: `Stall` (instance of `scenes/items/merchant_stall.tscn`: Node2D + Sprite2D, decorative, no collision, drawn behind) + `Sprite` (AnimatedSprite2D, 64x64 frames) + `Animator`; speech label moved up.
+- Art: `python3 tools/gen_sprites.py [ids]` (docs/ASSETS.md "G2"). `test_qa_geometry` now measures frame 0 of `idle` for AnimatedSprite2Ds.
+## FIX3 – Off-hand aim, boss intro, K3 texts, export, Q0
+- W6 `OffHandLauncher.aim_dir()`: 8 directions from held input (left/right, `jump` = up, `move_down` = down), else facing.
+- B9 `BossArena.start_fight()`: `boss.hold_for_intro()` (idle, `hurtbox.invincible`) until `BossPresentation.intro_finished`, then `boss.activate()`.
+- K3 skills store text keys in `skill_name`/`description`; names shown via `tr()` (`EquipmentPickup.equip_name`, `ItemDB.item_name_of`, slot bar).
+- `export_presets.cfg`: "Windows Desktop" -> `build/windows/RelicKeep.exe`, include filter `*.txt` (credits).
+- Q0: `GameState.fixed_seed` (0 = random). The core play test pins it + `seed()` and uses its own `user://test_core_meta_<pid>.json`; guarded keys are tracked from the first frame (magnet could take one before tracking began).

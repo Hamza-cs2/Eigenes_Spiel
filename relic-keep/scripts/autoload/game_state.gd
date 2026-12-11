@@ -15,6 +15,8 @@ signal shards_changed(run_shards: int)
 signal mp_changed(mp: float, max_mp: float)
 ## Emitted when a skill could not be cast for lack of MP (HUD flashes).
 signal mp_denied
+## S1: a weapon was equipped through equip_weapon() (pickups, shop). Not fired for the start kit.
+signal weapon_equipped(weapon: WeaponData)
 
 const SAVE_PATH := "user://save.cfg"
 const DAMAGE_NUMBER := preload("res://scenes/ui/damage_number.tscn")
@@ -48,6 +50,8 @@ var skill_cd: Array[float] = [0.0, 0.0]
 var _skill_cd_total: Array[float] = [0.0, 0.0]
 
 var run_active := false
+## FIX3/Q0: != 0 -> start_new_run() uses this run seed instead of a random one (deterministic tests).
+var fixed_seed := 0
 ## Current level (region) number, starts at 1.
 var depth := 0
 ## Act 1..3 (3 levels each, last level of an act = boss), level inside the act (1..3), loop (0 = first playthrough).
@@ -60,6 +64,9 @@ var next_region_id := ""
 var visited_regions: Array[String] = []
 var hard_taken := false
 var region_hard := false
+## U8: route of this run, one entry per level entered:
+## {loop, act, level, region, hard, doors: Array[String] (exit doors offered there)}.
+var route_log: Array[Dictionary] = []
 ## B8: force every room's elite roll to succeed (hard regions).
 var force_elite := false
 ## R11: Cursed Cathedral twist; no enemy health orbs. Reset by enter_region()/start_new_run().
@@ -81,6 +88,10 @@ var backpack: ItemData = null
 const DEFAULT_WEAPON_ID := "rusty_sword"
 var main_hand: WeaponData = null
 var off_hand: WeaponData = null
+## S1: false = new runs keep the plain Rusty Sword start (the test runner turns kits off for older tests).
+var start_kits_enabled := true
+## S1: id of the StartKit rolled for this run ("" = none).
+var start_kit_id := ""
 ## Permanent upgrades from scrolls this run: stat -> bonus.
 var upgrades := {}
 ## Set at run start by perm upgrade shop_reroll (M4); the shop should consume it for one free reroll.
@@ -149,6 +160,7 @@ func start_new_run(hard := false) -> void:
 	run_active = true
 	region_id = ""
 	visited_regions.clear()
+	route_log.clear() # U8
 	hard_taken = false
 	region_hard = false
 	force_elite = false
@@ -181,7 +193,10 @@ func start_new_run(hard := false) -> void:
 	coins_collected = 0
 	run_shards = 0
 	_lifesteal_acc = 0.0
-	rng.randomize()
+	if fixed_seed != 0: # FIX3/Q0: tests pin the run seed (0 = random run)
+		rng.seed = fixed_seed
+	else:
+		rng.randomize()
 	PermEffects.apply_run_start() # M4 perm upgrades (max_hp, coins, relic)
 	flask_disabled = false
 	refill_flask()
@@ -223,6 +238,16 @@ func enter_region(id: String) -> void:
 	region_hard = rd != null and rd.is_hard
 	if region_hard:
 		hard_taken = true
+	route_log.append({"loop": loop, "act": act, "level": act_level, "region": id, "hard": region_hard,
+			"doors": [] as Array[String]}) # U8
+
+
+## U8: stores the exit doors offered in the current level (route map shows them).
+func set_route_doors(ids: Array[String]) -> void:
+	if not route_log.is_empty():
+		var doors: Array[String] = []
+		doors.assign(ids)
+		route_log[-1]["doors"] = doors
 
 
 func is_boss_level() -> bool:
@@ -260,7 +285,28 @@ func equip_weapon(w: WeaponData) -> WeaponData:
 		main_hand = w
 		if w.is_two_handed():
 			off_hand = null
+	weapon_equipped.emit(w)
 	return old
+
+
+## S1: gives the random start kit (data/run/start_kits.tres). Called by Main after start_new_run(); the
+## tutorial doesn't call it, so it keeps its fixed loadout.
+func apply_start_kit() -> void:
+	start_kit_id = ""
+	if not start_kits_enabled:
+		return
+	var kits := StartKits.get_default()
+	var r := kits.roll(rng) if kits else {}
+	if r.is_empty():
+		return
+	start_kit_id = (r["kit"] as StartKit).id
+	if r["main"] != null:
+		main_hand = r["main"]
+		CodexBook.mark_seen(main_hand)
+	off_hand = r["off"]
+	if off_hand != null:
+		CodexBook.mark_seen(off_hand)
+	items_changed.emit()
 
 
 ## M1: adds shards found this run (x hard region multiplier if `scaled`).
@@ -567,6 +613,14 @@ func use_key() -> bool:
 func price_for(rarity: ItemData.Rarity) -> int:
 	var base: int = Balance.get_default().price_base[rarity]
 	return roundi(base * (1.0 + Balance.get_default().price_per_level * maxi(depth - 1, 0)) / 5.0) * 5
+
+
+## W11: shop price of a weapon = base * power score * rarity multiplier * depth scaling (all in balance.tres).
+func weapon_price(w: WeaponData) -> int:
+	var bal := Balance.get_default()
+	var rarity_mult: float = bal.weapon_price_rarity_mult[clampi(w.rarity, 0, bal.weapon_price_rarity_mult.size() - 1)]
+	var depth_mult := 1.0 + bal.price_per_level * maxi(depth - 1, 0)
+	return maxi(5, roundi(bal.weapon_price_base * w.power_score(bal) * rarity_mult * depth_mult / 5.0) * 5)
 
 
 func vault_coin_cost() -> int:

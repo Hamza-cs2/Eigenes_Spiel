@@ -127,10 +127,85 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `data/text/credits.txt`: placeholder credits (`# Heading`, `## comment`, plain lines, empty = spacer).
 
 ## Q1 placeholder icons (16x16, single frame, `PlaceholderMaker`)
-- `assets/sprites/ui/regions/<region_id>.png` – 9 region icons (`RegionData.icon`), tinted by region tint (hard regions purple)
-- `assets/sprites/ui/perm_upgrades/<id>.png` – 8 Blacksmith upgrade icons (`PermUpgradeData.icon`)
+- `assets/sprites/ui/regions/<region_id>.png` – 9 region icons (`RegionData.icon`), G3 silhouettes (see Icons below)
+- `assets/sprites/ui/perm_upgrades/<id>.png` – 8 Blacksmith upgrade icons (`PermUpgradeData.icon`), G3 silhouettes
 - `data/weapons/test_buckler.tres` uses the existing `assets/sprites/weapons/shield.png` as icon
 ## K3 skill pack B (`tools/make_placeholder.tscn`)
 - `assets/sprites/skills/crossbow_turret.png` 16x16 (skill icon + turret sprite), `crossbow_bolt.png` 8x4 (bolt, set on projectile.tscn's Sprite), `relic_barrier.png` 16x16 (icon), `shadow_step.png` 16x16 (icon); barrier bubble reuses `pulse_ring.png` 64x64 at x0.5
 - `scenes/effects/shadow_step_puff.tscn`, `relic_barrier_break.tscn` (CPUParticles2D one-shot)
 - `assets/audio/sfx/skill_turret_shot.wav`, `skill_barrier.wav`, `skill_barrier_break.wav`, `skill_shadow_step.wav` (tools/gen_placeholder_sfx.py)
+
+## A1 SFX hooks (`python3 tools/gen_placeholder_sfx.py`, 22050 Hz mono 16-bit, 0.04–1.3 s)
+Every sfx id = `assets/audio/sfx/<id>.wav`, registered in `data/audio/sound_bank.json` (bus `UI` for `ui_*`, else `SFX`). Replace a sound = overwrite the wav (or point `file` elsewhere). The generator only appends new ids; re-running it rewrites all wavs (restore hand-made ones from git).
+| Group | ids (where hooked) |
+|---|---|
+| Player | `jump`, `air_jump`, `land`, `dash`, `slam_start`, `slam_land`, `hurt`, `player_death` (player.gd) |
+| Combat | `swing`, `heavy_charge`, `heavy_swing` (player.gd), `hit`/`crit` (Enemy._on_hurt, any source) |
+| Block/parry | `block`, `parry` (shield.gd, parry_dagger.gd) |
+| Flask | `flask_drink`, `flask_heal`, `flask_cancel` (flask.gd) |
+| Enemies | `enemy_attack` (Hitbox.set_active, melee hitbox of a node in group `enemies`), `enemy_shoot` (Projectile.launch by an enemy), `enemy_death` (Enemy._die) |
+| Bosses | `boss_windup` (BossEnemy._windup), `boss_roar` (_enter_phase2), `boss_intro`, `boss_death` (boss_arena.gd) |
+| Pickups | `coin`, `key`, `shard` (loot_pickup.gd), `health_orb`, `pickup` (relic/equipment/blueprint/scroll/lore note) |
+| Shop | `shop_buy`, `shop_deny` (pedestal, also gates without key/coins), `sell` (item/equipment sell) |
+| UI | `ui_move` (focus), `ui_confirm` (press) – auto-hooked on every BaseButton/Slider by the Audio autoload; `ui_back` (MenuInput back), `ui_pause` (pause menu) |
+| Doors | `door` (exit door, hub portal), `door_seal`, `door_open` (boss/defense rooms), `gate_unlock` (locked gate), `relic_break` (defense relic) |
+| Older | `clock_tick`, `knife_throw`, `knife_regen`, `crossbow_shot`, `crossbow_reload`, `skill_*` |
+- `assets/sprites/hazards/ice_spike.png` 16x32, single frame, placeholder (B4)
+- `assets/sprites/hazards/frost_nova_ring.png` 64x64, single frame, placeholder ring (B4)
+## Icons (G3)
+One 16x16 PNG per content id (single frame, pow2; repaint at 16x16 or 32x32 – same path, nothing else to change).
+
+| Kind | Path | Set in |
+|---|---|---|
+| weapons | `assets/sprites/icons/weapons/<id>.png` | `WeaponData.icon` (the in-hand `sprite` is separate) |
+| skills | `assets/sprites/icons/skills/<id>.png` | `SkillData.icon` |
+| relics | `assets/sprites/icons/relics/<file name>.png` | `ItemData.icon` |
+| upgrades | `assets/sprites/icons/upgrades/<id>.png` | `UpgradeData.icon` (stat glyph + green arrow) |
+| statuses | `assets/sprites/icons/statuses/<id>.png` | `StatusData.icon` |
+| regions | `assets/sprites/ui/regions/<id>.png` | `RegionData.icon` |
+| perm_upgrades | `assets/sprites/ui/perm_upgrades/<id>.png` | `PermUpgradeData.icon` |
+| pickups | `assets/sprites/icons/pickups/{shard,key}.png` | `shard.tscn`, `key_pickup.tscn` |
+| fallback | `assets/sprites/icons/missing.png` (magenta checker) | `Icons.FALLBACK` |
+
+- Lookup in code: `Icons.get_icon(kind, id)` / `Icons.of(resource)` (data `icon` -> path above -> fallback). Folders: `Icons.DIRS`.
+- Generate missing icons + wire new `.tres`: `godot --headless --path . res://tools/make_icons.tscn` then `godot --headless --import`. `-- --force` repaints ALL (overwrites hand-painted ones!).
+- Look per id: `SPEC` table in `tools/make_icons.gd` (shape + primary + accent colour; upgrades by `stat` in `STAT_SPEC`, unknown ids by id keyword). Shapes: `tools/icon_art.gd` (sword, bow, ring, amulet, gem, scroll, skull, rune, potion, crown, flame, ...).
+- World pickups (relic, weapon/skill, blueprint, shop offer, defense relic, shard, key) all use `scenes/items/pickup_visual.tscn`: icon scaled to `world_size` (32 px; shop/defense 24, key 16, shard 12), rarity outline shader `scenes/items/pickup_outline.gdshader`, radial glow (GradientTexture2D), bob. Swap pickup look there.
+- Old `assets/sprites/item.png`, `relic.png` (defense relic fallback), `key.png`, `items/shard.png`, `skills/<id>.png`, `weapons/<id>.png` stay as in-world/skill/held sprites.
+## S1 held (in-hand) weapon sprites – NOT UI icons
+- `assets/sprites/weapons_held/<weapon id>.png` – 32x32, single frame, one per weapon id (incl. `worn_*`). Drawn by `scenes/player/held_weapons.tscn` on Player/AttackPivot.
+  Convention: weapon points **up**, grip at pixel **(16,24)** (= rotation point), facing right (flipped by code). Repaint a file in place to replace it; nothing else changes.
+- `assets/sprites/weapons_held/kinds/<kind>.png` – 32x32 silhouettes: sword, greatsword, rapier, dagger, axe, mace, spear, hammer, bow, crossbow, knives, shield. Fallback textures (sword = 1H, greatsword = 2H, bow = ranged, shield = off-hand) for weapons without their own file.
+- Generator: `godot --headless --path . res://tools/make_held_weapons.tscn [-- --force]` (only writes missing files unless `--force`; kind + tint per id in `IDS`). Then `godot --headless --import`.
+- `WeaponData.icon` / `sprite` are not used for in-hand art. Off-hands whose scene draws its own sprite (hand crossbow, shield while blocking) hide the held sprite meanwhile.
+
+## G2 character sprites (`python3 tools/gen_sprites.py [ids]`, then `godot --headless --import`)
+Procedural, part-based (legs/torso/head/arms/weapon) Dead-Cells-inspired pixel art: dark outline, one palette per region (`PAL`), rim light on the back edge, glowing eyes/weak spots, smear frames. Tweak a look in `CHARS` (palette, proportions, head, weapon, style). Hand-painted sheet: same path, same frame size + row layout, then stop re-generating that id.
+
+Each id = `assets/sprites/<cat>/<id>.png` (sheet, **8 columns x 8 rows** of FxF frames) + `<id>.tres` (SpriteFrames, AtlasTextures into the sheet, set on the scene's `Sprite` AnimatedSprite2D).
+
+| Row | Animation | Frames | fps | Loop |
+|---|---|---|---|---|
+| 0 | `idle` | 4 | 6 | yes |
+| 1 | `walk` (flyer: `fly`) | 6 | 10 | yes |
+| 2 | `telegraph` (anticipation, eyes flare) | 4 | 10 | no |
+| 3 | `attack` (with smear) | 4 | 14 | no |
+| 4 | `hurt` | 2 | 10 | no |
+| 5 | `death` | 6 | 12 | no |
+| 6 | `talk` (NPCs only) | 4 | 8 | yes |
+| 7 | spare (empty) | – | – | – |
+
+Frame 0 of `idle`: feet on the bottom pixel row (flyer: centred); the scene's Sprite sits at `body bottom - F/2`, so a repaint must keep the feet there and stay within ~hurtbox/0.7 (`test_qa_geometry`). NPCs fill only rows 0 and 6.
+
+| cat | ids | F | sheet |
+|---|---|---|---|
+| enemies | walker, archer, flyer, ghoul, lurker, bone_revenant, penitent, sludge_spitter, sapper, frost_archer, clockwork_sentry, ember_knight | 32 | 256x256 |
+| enemies | brute | 64 | 512x512 |
+| bosses | warden, keeper, frost_colossus | 64 | 512x512 |
+| bosses | ash_king (final boss) | 128 | 1024x1024 |
+| npcs | old_keeper, blacksmith, collector | 32 | 256x256 |
+| npcs | merchant (shopkeeper) | 64 | 512x512 |
+
+- `assets/sprites/props/merchant_stall.png` 128x128, single frame (awning, counter with goods, sacks, lantern), `scenes/items/merchant_stall.tscn`, bottom = floor, merchant stands at its centre.
+- Restyled by the same script (same sizes): `enemies/clockwork_sentry_barrel.png` 8x4, `enemies/ember_shield.png` 4x16.
+- The old single-frame `assets/sprites/{walker,archer,brute,flyer,keeper,warden,merchant}.png` are no longer used by these scenes.

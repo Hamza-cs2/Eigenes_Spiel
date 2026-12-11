@@ -23,10 +23,19 @@ var parry_left := 0.0
 var _rare := false
 
 @onready var reflect_area: Area2D = $ReflectArea
+## S1: the shield sprite only shows while blocking; otherwise the player's HeldWeapons draws it.
+@onready var _block_sprite: CanvasItem = get_node_or_null("ReflectArea/Sprite2D")
+
+
+func _ready() -> void:
+	if _block_sprite:
+		_block_sprite.visible = false
 
 
 func on_press(player: Node2D) -> void:
 	held = true
+	if _block_sprite:
+		_block_sprite.visible = true
 	_rare = GameState.off_hand != null and GameState.off_hand.rarity >= ItemData.Rarity.RARE
 	parry_left = rare_parry_window if _rare else parry_window
 	_place(player)
@@ -35,6 +44,8 @@ func on_press(player: Node2D) -> void:
 func on_release(_player: Node2D) -> void:
 	held = false
 	parry_left = 0.0
+	if _block_sprite:
+		_block_sprite.visible = false
 
 
 func on_hold(player: Node2D, delta: float) -> void:
@@ -67,6 +78,7 @@ func modify_incoming_damage(info: DamageInfo) -> DamageInfo:
 		return info
 	var block := 1.0 - GameState.get_stat("block_power")  # K5
 	info.amount = maxi(1, roundi(info.amount * (rare_front_mult if _rare else front_mult) * block))
+	Audio.sfx("block", player.global_position)
 	return info
 
 
@@ -83,6 +95,7 @@ func _on_parry(player: Node2D, info: DamageInfo) -> void:
 		player.set("next_hit_crit", true)
 	var facing: int = player.get("facing") if player.get("facing") != null else 1
 	Effects.spawn(PARRY_FX, player.global_position + Vector2(facing * 12, -10), facing < 0)
+	Audio.sfx("parry", player.global_position)
 
 
 func _place(player: Node2D) -> void:

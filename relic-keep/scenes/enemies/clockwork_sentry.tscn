@@ -1,12 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/clockwork_sentry_enemy.gd" id="1_s"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/clockwork_sentry.png" id="2_t"]
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/clockwork_sentry_barrel.png" id="3_b"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
 [ext_resource type="PackedScene" path="res://scenes/combat/projectile.tscn" id="5_pr"]
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
 
+[ext_resource type="SpriteFrames" path="res://assets/sprites/enemies/clockwork_sentry.tres" id="g2_frames"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_animator.gd" id="g2_anim"]
 [sub_resource type="RectangleShape2D" id="Body"]
 size = Vector2(16, 16)
 
@@ -30,9 +31,11 @@ knockback_resist = 1.0
 health_bar_offset = -24.0
 coin_drop = Vector2i(3, 5)
 
-[node name="Sprite" type="Sprite2D" parent="."]
-position = Vector2(0, -8)
-texture = ExtResource("2_t")
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -16)
+sprite_frames = ExtResource("g2_frames")
+animation = &"idle"
+autoplay = "idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -8)
@@ -59,3 +62,6 @@ shape = SubResource("Hurt")
 [node name="StatusComponent" parent="." instance=ExtResource("99_status")]
 
 [editable path="Hurtbox"]
+
+[node name="Animator" type="Node" parent="."]
+script = ExtResource("g2_anim")

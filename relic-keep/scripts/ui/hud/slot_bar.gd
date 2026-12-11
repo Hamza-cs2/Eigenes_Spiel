@@ -55,5 +55,5 @@ func _set_skill(slot: HudSlot, i: int) -> void:
 		slot.fallback.visible = false
 		slot.set_mp_cost(null)
 		return
-	slot.set_content(d.icon, d.skill_name, Color(0.35, 0.5, 0.75))
+	slot.set_content(d.icon, tr(d.skill_name), Color(0.35, 0.5, 0.75))
 	slot.set_mp_cost(d.get("mp_cost"))

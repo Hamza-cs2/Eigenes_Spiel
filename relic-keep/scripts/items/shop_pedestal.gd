@@ -16,7 +16,7 @@ var _player_inside := false
 var _flash := 0.0
 var _time := 0.0
 
-@onready var icon: Sprite2D = $Icon
+@onready var icon: PickupVisual = $Icon
 @onready var price_label: Label = $PriceLabel
 @onready var prompt: Label = $Prompt
 
@@ -24,7 +24,7 @@ var _time := 0.0
 func _ready() -> void:
 	body_entered.connect(func(b: Node2D) -> void: if b is Player: _set_inside(true))
 	body_exited.connect(func(b: Node2D) -> void: if b is Player: _set_inside(false))
-	icon.modulate = _offer_color()
+	icon.show_icon(Icons.of(offer), _offer_color())
 	price_label.text = "%d" % price
 	prompt.visible = false
 	_update_prompt()
@@ -65,9 +65,11 @@ func buy() -> bool:
 		return false
 	if not GameState.spend_coins(price):
 		prompt.text = "Not enough coins! (%d / %d)" % [GameState.coins, price]
+		Audio.sfx("shop_deny")
 		_flash = 1.2
 		return false
 	sold = true
+	Audio.sfx("shop_buy", global_position)
 	_give()
 	icon.visible = false
 	price_label.text = "SOLD"

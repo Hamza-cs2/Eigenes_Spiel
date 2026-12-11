@@ -61,10 +61,19 @@ func start_fight() -> void:
 	var music_id := "miniboss" if room_type == RoomType.MINIBOSS else "final_boss" if GameState.act == GameState.ACTS and GameState.is_boss_level() else "boss"
 	var presentation: BossPresentation = BOSS_PRESENTATION.instantiate()
 	add_child(presentation)
+	# FIX3: boss stays idle + invulnerable until the camera pan is over (also fires if the presentation is freed).
+	boss.hold_for_intro()
+	presentation.intro_finished.connect(_on_intro_finished, CONNECT_ONE_SHOT)
 	presentation.play(boss, music_id)
-	boss.activate()
+	Audio.sfx("door_seal")
+	Audio.sfx("boss_intro")
 	boss_started.emit(boss, boss.boss_title)
 	message.emit("%s awakens!" % boss.boss_title)
+
+
+func _on_intro_finished() -> void:
+	if is_instance_valid(boss) and not boss.dead and not finished:
+		boss.activate()
 
 
 func _on_summon(kind: String, global_pos: Vector2) -> void:
@@ -76,6 +85,8 @@ func _on_summon(kind: String, global_pos: Vector2) -> void:
 
 func _on_boss_died(_e: Enemy) -> void:
 	finished = true
+	Audio.sfx("boss_death")
+	Audio.sfx("door_open")
 	for ex in get_exits():
 		if ex.connected:
 			ex.unseal(get_tiles())
@@ -85,8 +96,9 @@ func _on_boss_died(_e: Enemy) -> void:
 			e._die()
 	var drop_pos := boss.position + Vector2(0, -2)
 	var bal := Balance.get_default()
-	LootPickup.spawn_shards(self, drop_pos, bal.shards_boss if room_type == RoomType.BOSS else bal.shards_miniboss)
-	BlueprintPickup.maybe_drop(self, drop_pos, bal.blueprint_chance_boss)
+	var shards := bal.shards_boss if room_type == RoomType.BOSS else bal.shards_miniboss
+	LootPickup.spawn_shards(self, drop_pos, boss.drop_shards if boss.drop_shards >= 0 else shards)
+	BlueprintPickup.maybe_drop(self, drop_pos, boss.drop_blueprint_chance if boss.drop_blueprint_chance >= 0.0 else bal.blueprint_chance_boss)
 	if room_type == RoomType.BOSS:
 		spawn_item(GameState.roll_item(ItemData.Rarity.LEGENDARY), drop_pos)
 		for i in 2:

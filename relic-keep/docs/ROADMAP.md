@@ -57,7 +57,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] C3 **Balance config:** `data/balance.tres` with all tunables (scaling per level + loop + hard region, prices, sell %, drop chances, boss HP, enemies per room, upgrade weights, flask, shard keep %); replace constants. After C1/C2/C4/C5.
 
 ## Wave 3 – Weapons (W1 first, then W2–W6, then W7–W10)
-- [x] W1 **Player uses weapons:** attacks read from equipped `WeaponData`; weapon sprite on AttackPivot; Rusty Sword default; old tests pass. (weapon sprite on AttackPivot still open)
+- [x] W1 **Player uses weapons:** attacks read from equipped `WeaponData`; weapon sprite on AttackPivot; Rusty Sword default; old tests pass. (weapon sprite on AttackPivot done in S1)
 - [x] W2 **Off-hand slot:** input `offhand`; 2H locks off-hand; equip/swap rules + tests. (test_buckler off-hand only, not lootable)
 - [x] W3 **Shield:** hold = front block (−70% dmg, slower), first 0.15 s = parry (negate, stun attacker 1.5 s, next hit crits, reflect projectiles).
 - [x] W4 **Parry dagger:** tap = 0.25 s parry window → riposte (×3 crit) + short i-frames; miss = quick stab.
@@ -67,6 +67,8 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] W8 **1H pack:** Broadsword, Hand Axe (bleed), Rapier (fast, crit), Mace (stun chance).
 - [x] W9 **2H pack:** Greatsword (wide arc), War Hammer (heavy slam, stun), Spear (long reach, lunge).
 - [x] W10 **Status pack:** Ember Blade (burn), Venom Dagger off-hand (poison), Frost Spear (freeze), Serrated Bow (bleed).
+- [x] W11 **Weapon acquisition + falling drops:** every shop has 1–2 guaranteed weapon pedestals; weapon price = power score (DPS, speed, reach, statuses, 2H) × rarity × depth (`GameState.weapon_price`, balance group "Weapon acquisition"); rare enemy weapon drops (more for elites, blueprint-gated); health orbs, weapon/relic/blueprint pickups fall to the floor (`DropFall`), orbs bob on the ground.
+- [x] S1 **Start kits + visible weapons:** random start kit per run (shield+1H / 2H / 1H+knives or hand crossbow) from `data/run/start_kits.tres` with weak `worn_*` weapons; held main/off-hand sprites on AttackPivot with swing; HUD weapon names + "Picked up" toast; weapon drop sim (`tools/qa/weapon_drop_sim.tscn`).
 
 ## Wave 4 – Skills + flask (K1 first, then rest)
 - [x] K1 **Skill framework:** `SkillData` + skill base scene, 2 slots (`skill_1`, `skill_2`), cooldowns (stat `skill_cooldown`), HUD skill widget with cooldown overlay.
@@ -78,9 +80,9 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 
 ## Wave 5 – Route, bosses, elites (B1 first, then parallel; B7 after B5/B6)
 - [x] B1 **Act route system:** `RouteData` (`data/run/route.tres`: per act normal pool, fixed first region, hard region, boss scene); level exits offer 2 unvisited regions; boss arenas get exit doors for the next act (normal + skull door); hub portal for Act 1 hard region (flag in MetaState). (acts 2/3 still use the arena's boss until B3–B6)
-- [x] B2 **Exit door scene:** shows region name + icon, skull + warning for hard regions, preview on the map. (partial, built in B1: door prompt shows region name, hard = skull + purple tint, exits listed on the map; region icon not shown on the door yet)
+- [x] B2 **Exit door scene:** shows region name + icon, skull + warning for hard regions, preview on the map. (partial, built in B1: door prompt shows region name, hard = skull + purple tint, exits listed on the map; region icon on the door added in G3)
 - [x] B3 **Boss 2 – attacks:** scene + ice slam (slippery floor), icicle rain, charge via BossEnemy exports. (+ B4 phase 2; B4 drops/arena art open)
-- [ ] B4 **Boss 2 – phase 2 + arena + drops** (shards, blueprint, legendary).
+- [x] B4 **Boss 2 – phase 2 + arena + drops** (shards, blueprint, legendary).
 - [x] B5 **Final boss – phase 1:** scene, sword combo, fire pillars, dive.
 - [x] B6 **Final boss – phase 2/3:** burning floor sections, summons, desperation attack, death sequence.
 - [x] B7 **Ending + Loop polish:** ending screen (CSV text), "Continue to Loop N", loop counter in HUD, best loop + fastest clear in MetaState.
@@ -114,31 +116,31 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] U2 **Keybind remapping** (keyboard + gamepad, reset), saved.
 - [x] U3 **InputPrompt** label scene showing the current key/button, auto-switches keyboard/gamepad.
 - [x] U4 **HUD v2 (Blasphemous-style):** top-left portrait frame + red HP bar + blue MP bar + flask bottle icons (full/empty) + relic icons + status icons; top-right framed coins/shards/keys + act/loop; bottom-right framed main hand / off-hand / skill Q / skill R slots with key prompts + cooldown/MP-cost overlay; all frames = pow2 NinePatch placeholders. (status icons + relic icons pending)
-- [ ] U5 **Inventory v2:** tooltips with stat compare, weapon + skill sections.
+- [x] U5 **Inventory v2:** tooltips with stat compare, weapon + skill sections.
 - [x] U6 **Main menu v2 + credits + pause polish** (credits from `data/text/credits.txt`).
 - [x] U7 **Tutorial:** 5 hand-built rooms (move/jump, dash, light/heavy, off-hand + skill + flask, pickups + shop), signs with InputPrompt, skippable, flag in MetaState.
-- [ ] U8 **Map v2:** route overview (acts, visited regions, chosen doors), hard regions marked.
+- [x] U8 **Map v2:** route overview (acts, visited regions, chosen doors), hard regions marked.
 
 ## Wave 9 – Audio (parallel)
-- [ ] A1 **SFX hooks** everywhere (player, combat, block/parry, flask, enemies, bosses, pickups, shop, UI, doors), every ID in sound_bank with a generated placeholder.
+- [x] A1 **SFX hooks** everywhere (player, combat, block/parry, flask, enemies, bosses, pickups, shop, UI, doors), every ID in sound_bank with a generated placeholder.
 - [x] A2 **Music + ambience:** IDs per region / hard region / boss / hub / menu / ending, crossfade, placeholder loops via `tools/gen_placeholder_music.py`.
 
 ## Wave 10 – Lore (L1 first)
 - [x] L1 **Story bible** `docs/STORY.md` (premise, Keeper, relics, Ash King, why the loop exists, what the hard regions are) + `data/text/lore.csv`. Draft only, team rewrites. (draft)
 - [x] L2 **Lore notes:** pickup (chance per level, more in hard regions), shown in codex, 20 notes.
-- [ ] L3 **Dialog content:** hub NPCs (Blacksmith, Collector, Old Keeper guide), shopkeeper barks, boss intro lines, ending + loop texts.
+- [x] L3 **Dialog content:** hub NPCs (Blacksmith, Collector, Old Keeper guide), shopkeeper barks, boss intro lines, ending + loop texts.
 
 ## Wave 11 – Animation & placeholder art (parallel)
 - [ ] G1 **Player animations:** AnimatedSprite2D state machine (idle, run, jump, fall, land, dash, attack_1–3, heavy_windup, heavy, slam, block, parry, drink, hurt, death); 32×32 frames, pow2 sheets; names in ASSETS.md.
-- [ ] G2 **Enemy + boss animations:** idle, walk, telegraph, attack, hurt, death (32×32; brute/boss 64×64; final boss 128×128).
-- [ ] G3 **Icons:** every weapon/relic/skill/status/upgrade/region (16×16 or 32×32), generated by id.
+- [x] G2 **Enemy + boss animations:** idle, walk, telegraph, attack, hurt, death (32×32; brute/boss 64×64; final boss 128×128). (tools/gen_sprites.py sheets + SpriteFrames for all enemies/bosses/NPCs, EnemyAnimator, 64×64 merchant + merchant_stall.tscn)
+- [x] G3 **Icons:** every weapon/relic/skill/status/upgrade/region (16×16 or 32×32), generated by id. (Icons.get_icon + tools/make_icons.tscn; world pickups via PickupVisual; door region icon; HUD status widget)
 - [ ] G4 **VFX:** particle scenes for statuses, skills, parry, flask, elite auras, collapse dust.
 
 ## Wave 12 – QA, balance, release
-- [ ] Q0 **Known flaky:** core test "killing an enemy drops coins that fly to you" failed once in ~6 full runs; investigate.
+- [x] Q0 **Known flaky:** core test "killing an enemy drops coins that fly to you" failed once in ~6 full runs; investigate. (FIX3: the play test ran on a random run seed + random global RNG and read the shared user://meta.json (other tests/worktrees write it) -> now fixed seeds (`GameState.fixed_seed`, `seed()`) + own per-process meta save; guarded keys were hooked only after 0.6 s, so a key the magnet took near the spawn counted as missing -> hooked one frame after the build; shop check no longer assumes a relic pedestal (W7).)
 - [x] Q0b **QA geometry/placement tests:** every enemy's sprite feet = body bottom and hurtbox covers the sprite (test_qa_geometry); floor hazards only on real floor of the finished level; no floating enemies; elite auras on their enemy (test_qa_placement).
 - [x] Q1 **Content validation test:** every .tres has icon + text keys, all sound IDs exist, all PNGs pow2, all templates valid, route data consistent. (fixed: 9 region + 8 perm-upgrade placeholder icons, buckler icon, stale k6 translations; relics/upgrades/statuses have no icon field until G3)
-- [ ] Q2 **Generator stress test:** 200 seeds × every region incl. hard + loop 1, no errors, exits reachable, collapse path valid.
+- [x] Q2 **Generator stress test:** 200 seeds × every region incl. hard + loop 1, no errors, exits reachable, collapse path valid.
 - [ ] Q3 **Performance pass** for Intel UHD 630 (lights in Catacombs, particle caps, off-screen enemies).
 - [ ] Q4 **Playtest + balance** (user plays → coordinator edits balance.tres; review default keys).
 - [ ] Q5 **Windows export preset + build script**, version on main menu.

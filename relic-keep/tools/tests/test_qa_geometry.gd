@@ -27,13 +27,24 @@ func run() -> void:
 
 
 func _check(f: String, e: Node) -> void:
-	var spr := e.get_node_or_null("Sprite") as Sprite2D
+	var spr := e.get_node_or_null("Sprite") as Node2D
 	var body_shape := e.get_node_or_null("CollisionShape2D") as CollisionShape2D
 	var hurt_shape := e.get_node_or_null("Hurtbox/CollisionShape2D") as CollisionShape2D
-	if spr == null or spr.texture == null or body_shape == null:
+	if spr is AnimatedSprite2D: # G2: measure frame 0 of "idle"
+		var frames := (spr as AnimatedSprite2D).sprite_frames
+		if frames and frames.has_animation(&"idle"):
+			var s2 := Sprite2D.new()
+			s2.texture = frames.get_frame_texture(&"idle", 0)
+			s2.position = spr.position
+			s2.scale = spr.scale
+			s2.offset = (spr as AnimatedSprite2D).offset
+			s2.centered = (spr as AnimatedSprite2D).centered
+			e.add_child(s2)
+			spr = s2
+	if not spr is Sprite2D or (spr as Sprite2D).texture == null or body_shape == null:
 		check(false, "QA geometry %s: needs Sprite (with texture) + CollisionShape2D" % f)
 		return
-	var vis := _visible_rect(spr)
+	var vis := _visible_rect(spr as Sprite2D)
 	var body := _shape_rect(body_shape)
 	var flies: bool = not e.get("uses_gravity")
 	if not flies:

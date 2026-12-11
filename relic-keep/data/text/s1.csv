@@ -1,0 +1,4 @@
+keys,en,de
+S1_HUD_MAIN,Main: %s,Haupt: %s
+S1_HUD_OFF,Off: %s,Neben: %s
+S1_PICKED_UP,Picked up: %s,Aufgenommen: %s

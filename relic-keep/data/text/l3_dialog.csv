@@ -1,0 +1,79 @@
+keys,en,de
+L3_OK_FIRST_1,"Ah. Another wanderer. Sit, the fire is free.","Ah. Noch ein Wanderer. Setz dich, das Feuer kostet nichts."
+L3_OK_FIRST_2,I kept watch in there once. Now I keep watch out here. Fewer surprises.,Früher hielt ich da drinnen Wache. Jetzt halte ich sie hier draußen. Weniger Überraschungen.
+L3_OK_FIRST_3,"The Keep moves. Halls shift, doors lead elsewhere. Don't trust yesterday's way.","Die Festung bewegt sich. Hallen verschieben sich, Türen führen woandershin. Trau nicht dem Weg von gestern."
+L3_OK_FIRST_4,"When you fall, and you will, you wake here. Bring Shards back. The Blacksmith knows what to do with them.","Wenn du fällst, und das wirst du, wachst du hier auf. Bring Splitter mit. Der Schmied weiß, was damit zu tun ist."
+L3_OK_HINT_1,The Blacksmith's work stays with you. Relics don't.,Die Arbeit des Schmieds bleibt dir. Die Relikte nicht.
+L3_OK_HINT_2,"The Collector trades Shards for blueprints. Find the plans inside, make them real out here.","Der Sammler tauscht Splitter gegen Baupläne. Finde die Pläne drinnen, hier draußen werden sie wahr."
+L3_OK_HINT_3,A well-timed parry says more than ten panicked swings.,Eine gut getimte Parade sagt mehr als zehn panische Hiebe.
+L3_OK_HINT_4,Read the notes you find down there. The dead wrote them for someone.,"Lies die Notizen, die du dort unten findest. Die Toten haben sie für jemanden geschrieben."
+L3_OK_HINT_5,Skull doors take the short way down. Short is not the same as easy.,Schädeltüren führen auf kurzem Weg hinab. Kurz heißt nicht leicht.
+L3_OK_HINT_6,Every relic makes you stronger. And every relic makes the Keep notice you.,Jedes Relikt macht dich stärker. Und mit jedem Relikt bemerkt dich die Festung mehr.
+L3_OK_HINT_7,Coins are for the shops inside. Shards are for us out here.,Münzen sind für die Läden drinnen. Splitter sind für uns hier draußen.
+L3_OK_HINT_8,"If the tunnels start falling behind you, don't stop to look.","Wenn die Stollen hinter dir einstürzen, bleib nicht stehen, um hinzusehen."
+L3_OK_HINT_9,The bones in the Ossuary are stacked by size. I never asked who did it.,"Die Knochen im Beinhaus sind nach Größe gestapelt. Ich habe nie gefragt, wer das war."
+L3_OK_AGAIN,Still in one piece? Good. Listen:,Noch in einem Stück? Gut. Hör zu:
+L3_OK_DIED,Back already. The Keep sends its regards.,Schon zurück. Die Festung lässt grüßen.
+L3_OK_MANY_DEATHS_1,"How many times now? I stopped counting mine, too.",Wie oft jetzt schon? Ich habe bei meinen auch aufgehört zu zählen.
+L3_OK_MANY_DEATHS_2,Each fall teaches something. Usually where the floor ends.,"Jeder Sturz lehrt etwas. Meistens, wo der Boden aufhört."
+L3_OK_HARD_1,You've stood before the Keeper of Relics. Then you've earned the other path.,Du standest vor dem Hüter der Relikte. Dann hast du dir den anderen Weg verdient.
+L3_OK_HARD_2,"The red portal leads to the Sunken Catacombs. Dark, wet and short. Carry light.","Das rote Portal führt in die Versunkenen Katakomben. Dunkel, nass und kurz. Trag Licht bei dir."
+L3_OK_CLEAR_1,You struck down the Ash King. I felt the walls sigh.,Du hast den Aschekönig gefällt. Ich habe die Mauern seufzen gehört.
+L3_OK_CLEAR_2,He will burn again. He always does. But so will you come back.,Er wird wieder brennen. Das tut er immer. Aber du kommst ja auch immer zurück.
+L3_OK_LOOP_1,"Loop after loop. The Keep grows harsher, and you grow stranger.","Schleife um Schleife. Die Festung wird härter, und du wirst seltsamer."
+L3_OK_LOOP_2,Sometimes I wonder who is keeping whom.,"Manchmal frage ich mich, wer hier wen festhält."
+L3_BS_FIRST,Shards? Bring them here. I make them last.,Splitter? Bring sie her. Ich mache sie haltbar.
+L3_BS_LOOP_1,Another loop. The anvil remembers your arm.,Noch eine Schleife. Der Amboss kennt deinen Arm.
+L3_BS_LOOP_2,"Harsher Keep, harder steel. Fair's fair.","Härtere Festung, härterer Stahl. Nur gerecht."
+L3_BS_DEATHS_1,Dented again. Let's make the next one hurt less.,"Wieder verbeult. Machen wir, dass es nächstes Mal weniger wehtut."
+L3_BS_DEATHS_2,Falling is fine. Falling cheap is better.,Fallen ist in Ordnung. Billig fallen ist besser.
+L3_BS_1,Steel forgets. Shards don't.,Stahl vergisst. Splitter nicht.
+L3_BS_2,"Health, flask, a bit of luck. Pick one.","Leben, Flakon, ein bisschen Glück. Such dir was aus."
+L3_BS_3,Hammer's warm. Come closer.,Der Hammer ist warm. Komm näher.
+L3_BS_4,What I forge stays with you. Even past the gate.,"Was ich schmiede, bleibt dir. Sogar hinter dem Tor."
+L3_CO_FIRST,Found a blueprint? I make it real. For Shards.,Einen Bauplan gefunden? Ich mache ihn wahr. Gegen Splitter.
+L3_CO_LOOP_1,Each loop the Keep forgets a little. I don't.,Mit jeder Schleife vergisst die Festung ein wenig. Ich nicht.
+L3_CO_DEATHS_1,"Lost it all again? The plans, at least, are safe with me.",Wieder alles verloren? Die Pläne sind bei mir wenigstens sicher.
+L3_CO_1,"Relics, weapons, the plans for both.","Relikte, Waffen und die Pläne für beides."
+L3_CO_2,"Shards for designs. A fair trade, mostly.",Splitter für Entwürfe. Meistens ein fairer Handel.
+L3_CO_3,Bring me what the Keep forgot.,"Bring mir, was die Festung vergessen hat."
+L3_CO_4,Careful in there. Lost customers don't trade.,Pass auf da drinnen. Verschollene Kunden handeln nicht.
+L3_SHOP_FIRST,"A customer! A living one, even.",Kundschaft! Sogar lebendige.
+L3_SHOP_LOOP_1,You again? This Keep keeps folding.,Du schon wieder? Die Festung faltet sich ständig.
+L3_SHOP_LOOP_2,"Same shop, same smile. New prices.","Gleicher Laden, gleiches Lächeln. Neue Preise."
+L3_SHOP_DEATHS,Back again? Still alive? Good for business.,Schon wieder da? Noch am Leben? Gut fürs Geschäft.
+L3_SHOP_1,Coins for curiosities!,Münzen für Kuriositäten!
+L3_SHOP_2,"Finest relics, barely cursed.","Feinste Relikte, kaum verflucht."
+L3_SHOP_3,"Look, don't touch. Buy, then touch.","Schauen, nicht anfassen. Erst kaufen."
+L3_SHOP_4,Everything here works. Mostly.,Hier funktioniert alles. Meistens.
+L3_SHOP_5,No refunds. The Keep ate my ledger.,Kein Umtausch. Die Festung hat mein Buch gefressen.
+L3_WARDEN_FIRST,“No one leaves the cells. No one.”,„Niemand verlässt die Zellen. Niemand.“
+L3_WARDEN_LOOP,“You again. The count is wrong again.”,„Du schon wieder. Die Zählung stimmt schon wieder nicht.“
+L3_WARDEN_DEATHS,“Escaped? Then why do you keep coming back?”,„Entkommen? Warum kommst du dann immer wieder?“
+L3_WARDEN_1,"“Back to your cell, prisoner.”","„Zurück in deine Zelle, Gefangener.“"
+L3_WARDEN_2,Keys rattle. The chains answer.,Schlüssel klirren. Die Ketten antworten.
+L3_KEEPER_FIRST,“Thief. These relics are not yours to carry.”,„Dieb. Diese Relikte sind nicht für dich bestimmt.“
+L3_KEEPER_LOOP,“I have guarded this vault a thousand times. Once more.”,„Tausendmal habe ich dieses Gewölbe bewacht. Noch einmal.“
+L3_KEEPER_DEATHS,“You return. So do I. That is our duty.”,„Du kehrst zurück. Ich auch. Das ist unsere Pflicht.“
+L3_KEEPER_1,"“Put them down, and leave in peace.”",„Leg sie ab und geh in Frieden.“
+L3_KEEPER_2,“I do not hate you. I simply cannot stop.”,„Ich hasse dich nicht. Ich kann nur nicht aufhören.“
+L3_COLOSSUS_FIRST,The ice cracks. Something old remembers how to move.,"Das Eis bricht. Etwas Uraltes erinnert sich, wie man sich bewegt."
+L3_COLOSSUS_LOOP,It was waiting. It has nothing else left.,Es hat gewartet. Etwas anderes bleibt ihm nicht.
+L3_COLOSSUS_1,Cold wind. Slow steps. A grief too heavy to melt.,"Kalter Wind. Langsame Schritte. Ein Kummer, zu schwer zum Schmelzen."
+L3_COLOSSUS_2,The ramparts groan as the giant rises.,"Die Wälle ächzen, als der Riese sich erhebt."
+L3_ASH_FIRST,“At last. Someone to share the weight of the crown.”,"„Endlich. Jemand, der die Last der Krone mit mir teilt.“"
+L3_ASH_LOOP_1,“You have done this before. So have I.”,„Das hast du schon einmal getan. Ich auch.“
+L3_ASH_LOOP_2,"“Each time I fall, the Keep breathes. Thank you.”","„Jedes Mal, wenn ich falle, atmet die Festung. Danke.“"
+L3_ASH_1,“Kneel. The fire is warm.”,„Knie nieder. Das Feuer ist warm.“
+L3_ASH_2,“Every relic you carry was mine.”,"„Jedes Relikt, das du trägst, war meines.“"
+L3_END_L1_1,The Ash King crumbles again. The embers feel warmer than before.,Der Aschekönig zerfällt erneut. Die Glut fühlt sich wärmer an als zuvor.
+L3_END_L1_2,"The Keep folds, slower this time, as if it hesitates.","Die Festung faltet sich, diesmal langsamer, als würde sie zögern."
+L3_END_L1_3,"At the gate, your hands still smell of smoke.",Am Tor riechen deine Hände noch nach Rauch.
+L3_END_L2_1,Again the crown strikes the floor. Again the walls move.,Wieder fällt die Krone zu Boden. Wieder bewegen sich die Mauern.
+L3_END_L2_2,"You know how the Keep breathes now. It knows how you breathe, too.",Du kennst jetzt den Atem der Festung. Sie kennt auch deinen.
+L3_END_L2_3,"By the fire, the Old Keeper carves another notch into his staff.",Am Feuer schnitzt der Alte Wächter eine weitere Kerbe in seinen Stab.
+L3_END_L4_1,The Ash King does not even look surprised anymore.,Der Aschekönig wirkt nicht einmal mehr überrascht.
+L3_END_L4_2,The Keep closes around you like a hand.,Die Festung schließt sich um dich wie eine Hand.
+L3_END_L4_3,Is it trapping you? Or are you what keeps it alive?,"Hält sie dich gefangen? Oder bist du es, der sie am Leben hält?"
+L3_LOOP_MID,"The Keep remembers you, and grows harsher. Loop %d.",Die Festung erinnert sich an dich und wird härter. Schleife %d.
+L3_LOOP_LATE,The Keep knows your name now. Loop %d.,Die Festung kennt jetzt deinen Namen. Schleife %d.

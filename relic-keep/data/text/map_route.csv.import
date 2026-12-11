@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b5spj8oms72ti"
+
+[deps]
+
+files=["res://data/text/map_route.en.translation", "res://data/text/map_route.de.translation"]
+
+source_file="res://data/text/map_route.csv"
+dest_files=["res://data/text/map_route.en.translation", "res://data/text/map_route.de.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

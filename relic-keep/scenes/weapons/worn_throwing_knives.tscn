@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/weapons/throwing_knives.tscn" id="1_b"]
+
+[node name="ThrowingKnives" instance=ExtResource("1_b")]
+editor_description = "S1 starter variant of throwing_knives.tscn (weaker, 2 charges)."
+damage_mult = 0.4
+max_charges = 2
+regen_time = 3.0

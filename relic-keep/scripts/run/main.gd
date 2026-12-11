@@ -45,6 +45,7 @@ func show_hub() -> void:
 
 func start_run(hard := false) -> void:
 	GameState.start_new_run(hard and MetaState.get_flag(&"hard_act1_unlocked"))
+	GameState.apply_start_kit() # S1
 	var run := RUN.instantiate()
 	run.run_finished.connect(show_game_over)
 	run.hub_requested.connect(show_hub)

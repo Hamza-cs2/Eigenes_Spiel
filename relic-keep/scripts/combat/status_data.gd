@@ -7,6 +7,8 @@ extends Resource
 
 @export var id: StringName = &""
 @export var display_name := ""
+## G3: icon (16x16) for the HUD. Lookup with fallback: Icons.get_icon("statuses", id).
+@export var icon: Texture2D
 ## Seconds until it wears off (refreshed on every re-application).
 @export var duration := 3.0
 ## Seconds between damage ticks (0 = no damage over time).

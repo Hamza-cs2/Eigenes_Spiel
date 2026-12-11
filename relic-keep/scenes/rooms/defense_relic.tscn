@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/pedestal.png" id="2_p"]
 [ext_resource type="Texture2D" path="res://assets/sprites/relic.png" id="3_r"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
+[ext_resource type="PackedScene" path="res://scenes/items/pickup_visual.tscn" id="g3_pv"]
 
 [sub_resource type="RectangleShape2D" id="Hurt"]
 size = Vector2(22, 34)
@@ -18,9 +19,11 @@ script = ExtResource("1_s")
 position = Vector2(0, -4)
 texture = ExtResource("2_p")
 
-[node name="Crystal" type="Sprite2D" parent="."]
+[node name="Crystal" parent="." instance=ExtResource("g3_pv")]
 position = Vector2(0, -22)
 texture = ExtResource("3_r")
+world_size = 24.0
+bob_amplitude = 0.0
 
 [node name="Hurtbox" parent="." instance=ExtResource("4_hu")]
 collision_mask = 16

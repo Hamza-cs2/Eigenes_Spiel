@@ -21,8 +21,7 @@ var _hold := -1.0
 var _taken := false
 var _was_pressed := false
 
-@onready var icon: Sprite2D = $Icon
-@onready var glow: Sprite2D = $Glow
+@onready var icon: PickupVisual = $Icon
 @onready var prompt: Label = $Prompt
 @onready var sell_ring: Node2D = $SellRing
 
@@ -37,7 +36,7 @@ static func equip_name(res: Resource) -> String:
 	if res is WeaponData:
 		return res.weapon_name
 	if res is SkillData:
-		return res.skill_name
+		return TranslationServer.translate(res.skill_name) # FIX3: K3 names are text keys
 	return "???"
 
 
@@ -83,12 +82,44 @@ static func stats_text(res: Resource) -> String:
 
 static func icon_of(res: Resource) -> Texture2D:
 	if res is WeaponData or res is SkillData:
-		return res.icon
+		return Icons.of(res)
 	return null
 
 
+static func shop_price(res: Resource) -> int:
+	if res is WeaponData:
+		return GameState.weapon_price(res)
+	return GameState.price_for(equip_rarity(res))
+
+
 static func sell_price(res: Resource) -> int:
-	return maxi(5, roundi(GameState.price_for(equip_rarity(res)) * GameState.SELL_SHARE / 5.0) * 5)
+	return maxi(5, roundi(shop_price(res) * GameState.SELL_SHARE / 5.0) * 5)
+
+
+## W11: random lootable+unlocked weapon, preferring `rarity`, else the nearest other rarity. null if none.
+static func roll_weapon(rarity: ItemData.Rarity, rng: RandomNumberGenerator = null) -> WeaponData:
+	for r in [rarity, rarity - 1, rarity + 1, rarity - 2, rarity + 2]:
+		if r < ItemData.Rarity.COMMON or r > ItemData.Rarity.LEGENDARY:
+			continue
+		var w := ItemDB.random_weapon(r, rng)
+		if w != null:
+			return w
+	return null
+
+
+## W11: rare weapon drop from a dying (non-boss) enemy. Returns the pickup or null.
+static func maybe_drop_weapon(parent: Node, local_pos: Vector2, elite: bool) -> EquipmentPickup:
+	var bal := Balance.get_default()
+	if parent == null or randf() >= (bal.elite_weapon_drop_chance if elite else bal.enemy_weapon_drop_chance):
+		return null
+	var roll := randf()
+	var rarity := ItemData.Rarity.COMMON
+	if roll < (bal.elite_weapon_drop_legendary_chance if elite else bal.weapon_drop_legendary_chance):
+		rarity = ItemData.Rarity.LEGENDARY
+	elif roll < (bal.elite_weapon_drop_rare_chance if elite else bal.weapon_drop_rare_chance):
+		rarity = ItemData.Rarity.RARE
+	var w := roll_weapon(rarity)
+	return spawn(parent, w, local_pos) if w != null else null
 
 
 ## Random weapon or skill of that rarity, null if neither exists. kind: "weapon", "skill" or "" (random).
@@ -126,11 +157,7 @@ func set_equipment(res: Resource) -> void:
 	equipment = res
 	if equipment == null or not is_node_ready():
 		return
-	var tex := icon_of(equipment)
-	if tex:
-		icon.texture = tex
-	icon.modulate = rarity_color(equipment)
-	glow.modulate = Color(rarity_color(equipment), 0.35)
+	icon.show_icon(icon_of(equipment), rarity_color(equipment))
 	_update_prompt()
 
 
@@ -153,8 +180,6 @@ func _set_inside(value: bool) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	icon.position.y = -12.0 + sin(_time * 3.0) * 2.0
-	glow.rotation += delta
 	var pressed := Input.is_action_pressed("interact")
 	var just_pressed := pressed and not _was_pressed
 	_was_pressed = pressed
@@ -185,6 +210,7 @@ func take() -> bool:
 		return false
 	_taken = true
 	Effects.spawn(Effects.PICKUP_SPARKLE, global_position + Vector2(0, -12), false, rarity_color(equipment))
+	Audio.sfx("pickup", global_position)
 	queue_free()
 	return true
 
@@ -221,6 +247,7 @@ func sell() -> int:
 		return 0
 	_taken = true
 	var value := sell_price(equipment)
+	Audio.sfx("sell", global_position)
 	Effects.spawn(Effects.GOLD_BURST, global_position + Vector2(0, -12))
 	LootPickup.spawn_coins(get_parent(), position + Vector2(0, -14), value)
 	GameState.spawn_damage_number(global_position + Vector2(0, -30), value, Color(1, 0.85, 0.3))
