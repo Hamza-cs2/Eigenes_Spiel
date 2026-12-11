@@ -233,3 +233,24 @@ Hooded, caped hero (indigo cloak, ember-red cape, teal rim light, glowing eyes, 
 | 9-15 | spare | spare |
 
 Hand-painted sheet: same path, size and cell layout (or edit `player.tres` regions), then stop re-generating `player`. The old `assets/sprites/player.png` is no longer used by the player scene.
+## R7 region tilesets + parallax backgrounds (`python3 tools/gen_tilesets.py [ids]`, then `godot --headless --import`)
+Per region id (9): set in `data/regions/<id>.tres` (`tileset`, `background_scene`).
+| Path | Size | Note |
+|---|---|---|
+| `assets/sprites/tiles/<id>.png` | 128x64 | 8x4 tiles of 16x16, **identical layout for every region** (repaint in place) |
+| `assets/tiles/regions/<id>.tres` | – | render-only TileSet (source 0 = the sheet, all 32 tiles, no physics) |
+| `assets/sprites/backgrounds/<id>_far.png` | 512x256 | far silhouettes, top fades to transparent (region `clear_color` shows above), tiles in x |
+| `assets/sprites/backgrounds/<id>_mid.png` | 512x256 | mid structures, mostly transparent, tiles in x AND y |
+| `assets/sprites/backgrounds/<id>_fog.png` | 512x256 | god rays + ground fog (low alpha), tiles in x |
+| `scenes/backgrounds/<id>.tscn` | – | Background Node2D + Far/Mid/Fog Parallax2D (see README R7) |
+
+Tile sheet layout (x, y in tiles). Solid tiles: mask m = y*8 + x for rows 0-1, bits **N=1 E=2 S=4 W=8** set = air on that side (so (0,0) = full fill, (1,0) = top edge, (2,0) = right edge, (3,0) = top-right corner, (4,0) = bottom, (5,0) = top+bottom strip, (8 = (0,1)) = left edge, (9 = (1,1)) = top-left corner, (15 = (7,1)) = isolated block).
+| y | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| 0 | fill | N | E | NE | S | NS | SE | NES |
+| 1 | W | NW | EW | NEW | SW | NSW | ESW | all |
+| 2 | inner NE | inner SE | inner SW | inner NW | fill var 1 | fill var 2 (crack) | fill var 3 (detail) | deep fill (≥2 tiles from air) |
+| 3 | platform left | platform mid | platform right | platform single | ledge | ground deco A | ground deco B | hanging deco |
+- Top-edge tiles carry the region top decoration (moss, bones, algae, crimson trim, slime, rubble, frost, ash+embers, brass trim) inside rows 0-4.
+- Platform art: plank in rows 0-4 (logical collision = top 6 px). Deco tiles are drawn into AIR cells: ground deco sits on the bottom pixel row, hanging deco hangs from the top row.
+- Transparent pixels in solid tiles (rounded outer corners) show the background.

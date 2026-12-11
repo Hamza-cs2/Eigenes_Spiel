@@ -813,3 +813,18 @@ Enemy (CharacterBody2D)
 - `Player/Sprite` is now an `AnimatedSprite2D` (position (0,-16), feet on the body bottom, `sprite_frames` = `assets/sprites/player/player.tres`). `player.gd` only changed the `sprite` var type; it still sets modulate (dash/heavy/slam tints), visible (i-frame blink), scale (squash) and flip_h.
 - `Player/Animator` (Node, `scripts/player/player_animator.gd`, `PlayerAnimator`): read-only; `pick_animation()` maps player state -> animation (priority: death, hurt, drink, slam, dash, heavy_windup/heavy, attack_1..3, parry/block from the off-hand, jump/fall, land, run, idle). Attacks restart on every swing.
 - Art: `python3 tools/gen_sprites.py player` (spec `PLAYER`, poses `player_poses`); front hand at ~(5,-8) from the feet = `HeldWeapons/MainHand` grip.
+## R7 – Region tilesets + parallax backgrounds
+- `RegionData.tileset` (render-only TileSet, `assets/tiles/regions/<id>.tres`) + `RegionData.background_scene` (`scenes/backgrounds/<id>.tscn`): swap a region's look = change one field.
+- Collision is untouched: every room keeps its logical `Tiles` layer (`assets/tiles/tileset.tres`, atlas x 0/1 solid, 2 platform, 3 ledge); `Level` hides it and adds `RegionTiles.attach()` next to it.
+```
+Room
+├─ Tiles (TileMapLayer, logical, hidden, collision; script TileChangeNotifier set at runtime -> cells_changed)
+└─ TilesVisual (TileMapLayer, region_tiles.gd, region TileSet, no physics; auto-tiles from Tiles, re-tiles changed cells deferred)
+Level
+└─ Background (first child, Node2D z_index -100 absolute)
+   ├─ Far (Parallax2D scroll (0.1, 0), repeat x) └─ Sprite (512x256, y 104 = bottom of the 640x360 screen)
+   ├─ Mid (Parallax2D scroll (0.3, 0.3), repeat x+y) └─ Sprite (512x256)
+   └─ Fog (Parallax2D scroll (0.5, 0), autoscroll) └─ Sprite (512x256, god rays + ground fog)
+```
+- Auto-tiling: own 4-neighbour mask (no Terrain sets, cheaper), inner corners, deep fill, deterministic decorations (cell hash, no level RNG). Tunables `@export` on `RegionTiles`.
+- Art: `python3 tools/gen_tilesets.py [region ids]` (layout in docs/ASSETS.md "R7"). Hub/tutorial still use the old flat tiles.

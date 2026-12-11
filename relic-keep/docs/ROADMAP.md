@@ -105,7 +105,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] R4 **Frozen Ramparts:** Frost Archer (freeze arrows), ice floor.
 - [x] R5 **Clock Tower:** Clockwork Sentry (stationary burst turret), moving gear platforms + pendulums.
 - [x] R6 **Throne of Ash:** Ember Knight (front shield, burn), fire vents.
-- [ ] R7 **Tilesets + parallax backgrounds** for all 9 regions: pow2 placeholder sheets, identical atlas layout so artists just repaint.
+- [x] R7 **Tilesets + parallax backgrounds** for all 9 regions: pow2 placeholder sheets, identical atlas layout so artists just repaint.
 - [ ] R8 **Room pack:** +3 templates per normal region (18) via `room_layouts.json`.
 - [x] R9 **Sunken Catacombs (hard):** darkness (CanvasModulate + player light, Compatibility-safe), lanterns to light with E, Lurker enemy only visible in light, 3 rooms.
 - [x] R10 **Collapsing Mine (hard):** collapse wall follows the critical path from start to exit (kill zone + falling rocks), speed from balance, Sapper bomber enemy, 3 rooms.

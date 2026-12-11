@@ -4,10 +4,14 @@
 [ext_resource type="PackedScene" path="res://scenes/hazards/pendulum.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/level/decorators/gear_decorator.gd" id="3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/regions/clock_tower.png" id="q1_icon"]
+[ext_resource type="TileSet" path="res://assets/tiles/regions/clock_tower.tres" id="r7_tiles"]
+[ext_resource type="PackedScene" path="res://scenes/backgrounds/clock_tower.tscn" id="r7_bg"]
 
 [resource]
 script = ExtResource("1")
 icon = ExtResource("q1_icon")
+tileset = ExtResource("r7_tiles")
+background_scene = ExtResource("r7_bg")
 id = "clock_tower"
 order = 4
 name_key = "REGION_CLOCK_TOWER"

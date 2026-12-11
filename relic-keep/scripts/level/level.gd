@@ -404,6 +404,7 @@ func _instantiate(plan: Array) -> void:
 	RenderingServer.set_default_clear_color(region.bg)
 	var rd: RegionData = region.data
 	Audio.music(rd.music_id if rd.music_id != "" else rd.id)
+	_add_background(rd)
 	_apply_twist(rd)
 	var end_count := plan.filter(func(e: Dictionary) -> bool:
 		return e.meta.type == RoomTemplate.RoomType.END).size()
@@ -422,6 +423,8 @@ func _instantiate(plan: Array) -> void:
 				exits[i].open_passage(room.get_tiles(), room.size_tiles)
 			else:
 				exits[i].seal(room.get_tiles(), room.size_tiles)
+		if rd.tileset: # R7: region art; the logical Tiles layer keeps collision and gets hidden
+			RegionTiles.attach(room.get_tiles(), rd.tileset, Rect2i(Vector2i.ZERO, room.size_tiles))
 		rooms.append(room)
 		bounds = room.get_rect_px() if bounds.size == Vector2.ZERO else bounds.merge(room.get_rect_px())
 		room.message.connect(message.emit)
@@ -495,6 +498,16 @@ func _instantiate(plan: Array) -> void:
 		rd.decorator_script.new().decorate(self, rooms, _rng)
 	_place_upgrade_scrolls()
 	LoreNotePickup.place_in_level(rooms, rd, _lore_rng()) # L2
+
+
+## R7: region parallax background (RegionData.background_scene), drawn behind everything.
+func _add_background(rd: RegionData) -> void:
+	if rd.background_scene == null:
+		return
+	var bg := rd.background_scene.instantiate()
+	bg.name = "Background"
+	add_child(bg)
+	move_child(bg, 0)
 
 
 ## L2: own RNG (derived from the level RNG's seed) so lore notes don't shift later level generation.
