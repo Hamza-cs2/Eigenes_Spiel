@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
 [ext_resource type="Script" path="res://scripts/weapons/attack_data.gd" id="2_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/weapons/rapier.png" id="3_t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/weapons/worn_rapier.png" id="g3_icon"]
 
 [sub_resource type="Resource" id="a1"]
 script = ExtResource("2_a")
@@ -85,7 +86,7 @@ id = "worn_rapier"
 weapon_name = "Worn Rapier"
 type = 0
 rarity = 0
-icon = ExtResource("3_t")
+icon = ExtResource("g3_icon")
 sprite = ExtResource("3_t")
 light_combo = Array[ExtResource("2_a")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4")])
 heavy = SubResource("h1")

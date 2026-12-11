@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
 [ext_resource type="Texture2D" path="res://assets/sprites/weapons/hand_crossbow.png" id="2_t"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/worn_hand_crossbow.tscn" id="3_s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/weapons/worn_hand_crossbow.png" id="g3_icon"]
 
 [resource]
 script = ExtResource("1_w")
@@ -11,7 +12,7 @@ weapon_name = "Worn Hand Crossbow"
 type = 2
 rarity = 0
 lootable = false
-icon = ExtResource("2_t")
+icon = ExtResource("g3_icon")
 sprite = ExtResource("2_t")
 offhand_scene = ExtResource("3_s")
 price = 15
