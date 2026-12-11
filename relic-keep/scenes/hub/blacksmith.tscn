@@ -2,10 +2,12 @@
 
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
 [ext_resource type="Script" path="res://scripts/hub/blacksmith.gd" id="2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npcs/old_keeper.png" id="3"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/npcs/blacksmith.tres" id="g2_frames"]
 
 [node name="Blacksmith" instance=ExtResource("1")]
 script = ExtResource("2")
 npc_name = "BS_NAME"
-texture = ExtResource("3")
 bark_id = "blacksmith_barks"
+
+[node name="Sprite" parent="."]
+sprite_frames = ExtResource("g2_frames")

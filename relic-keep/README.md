@@ -772,3 +772,15 @@ HealthOrb (Area2D)          EquipmentPickup / ItemPickup / BlueprintPickup (Area
   Used as node `Icon` in item_pickup / equipment_pickup / blueprint_pickup / shop_pedestal, `Crystal` in defense_relic, `Sprite` in shard / key_pickup. API: `show_content(res)`, `show_icon(tex, color)`; exports world_size, bob_amplitude, bob_speed, glow_alpha, outline_color.
 - ExitDoor: new child `RegionIcon` (Sprite2D, hidden) + `set_region_icon(tex)`; Level route doors show the target region icon.
 - HUD widget `scenes/ui/hud_widgets/60_statuses.tscn` (HBoxContainer, status_widget.gd): one 12x12 icon per status on the player.
+## G2 – Character sprites + animations
+- `EnemyAnimator` (scripts/enemies/enemy_animator.gd, Node child `Animator`): read-only, maps the parent's existing state to animations (dead/dying/collapsed → death; attacking/shooting/busy/sentry `state`/flyer swoop → telegraph until the strike (attack hitbox active, Slash visible, `windup` elapsed or windup glow ended) → attack; hit → hurt; moving → walk/fly; NPC dialog/bark/speech → talk; else idle). No AI changes; hurt flash / telegraph tints still go to `sprite.(self_)modulate`.
+- `Enemy.sprite` is now `AnimatedSprite2D` (node `Sprite`, flipped by `facing` as before). Every enemy/boss scene:
+```
+Enemy (CharacterBody2D)
+├─ Sprite (AnimatedSprite2D, sprite_frames = assets/sprites/<enemies|bosses>/<id>.tres, feet = body bottom)
+├─ … (CollisionShape2D, Hurtbox, AttackPivot … unchanged)
+└─ Animator (Node, enemy_animator.gd)
+```
+- `npc.tscn`: new `Sprite` (AnimatedSprite2D, frames set by old_keeper / blacksmith / collector) + `Animator`; the old `Sprite2D` (static `texture`) stays for non-character NPCs (codex lectern).
+- `merchant.tscn`: `Stall` (instance of `scenes/items/merchant_stall.tscn`: Node2D + Sprite2D, decorative, no collision, drawn behind) + `Sprite` (AnimatedSprite2D, 64x64 frames) + `Animator`; speech label moved up.
+- Art: `python3 tools/gen_sprites.py [ids]` (docs/ASSETS.md "G2"). `test_qa_geometry` now measures frame 0 of `idle` for AnimatedSprite2Ds.

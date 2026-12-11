@@ -1,11 +1,12 @@
 [gd_scene format=3 uid="uid://hbkp2s710ale"]
 
 [ext_resource type="Script" uid="uid://bgvtju7iw7vi4" path="res://scripts/enemies/archer_enemy.gd" id="1_s"]
-[ext_resource type="Texture2D" uid="uid://bcrt5nt1ftgyc" path="res://assets/sprites/archer.png" id="2_t"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
 [ext_resource type="PackedScene" path="res://scenes/combat/projectile.tscn" id="5_ar"]
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
 
+[ext_resource type="SpriteFrames" path="res://assets/sprites/enemies/archer.tres" id="g2_frames"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_animator.gd" id="g2_anim"]
 [sub_resource type="RectangleShape2D" id="Body"]
 size = Vector2(10, 18)
 
@@ -28,9 +29,11 @@ attack_range = 16.0
 attack_cooldown = 3.0
 coin_drop = Vector2i(3, 5)
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=1790554115]
-position = Vector2(0, -9)
-texture = ExtResource("2_t")
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1790554115]
+position = Vector2(0, -16)
+sprite_frames = ExtResource("g2_frames")
+animation = &"idle"
+autoplay = "idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1900904929]
 position = Vector2(0, -9)
@@ -50,3 +53,6 @@ position = Vector2(8, -12)
 [node name="StatusComponent" parent="." unique_id=1530553195 instance=ExtResource("99_status")]
 
 [editable path="Hurtbox"]
+
+[node name="Animator" type="Node" parent="."]
+script = ExtResource("g2_anim")

@@ -172,3 +172,34 @@ One 16x16 PNG per content id (single frame, pow2; repaint at 16x16 or 32x32 – 
 - Look per id: `SPEC` table in `tools/make_icons.gd` (shape + primary + accent colour; upgrades by `stat` in `STAT_SPEC`, unknown ids by id keyword). Shapes: `tools/icon_art.gd` (sword, bow, ring, amulet, gem, scroll, skull, rune, potion, crown, flame, ...).
 - World pickups (relic, weapon/skill, blueprint, shop offer, defense relic, shard, key) all use `scenes/items/pickup_visual.tscn`: icon scaled to `world_size` (32 px; shop/defense 24, key 16, shard 12), rarity outline shader `scenes/items/pickup_outline.gdshader`, radial glow (GradientTexture2D), bob. Swap pickup look there.
 - Old `assets/sprites/item.png`, `relic.png` (defense relic fallback), `key.png`, `items/shard.png`, `skills/<id>.png`, `weapons/<id>.png` stay as in-world/skill/held sprites.
+
+## G2 character sprites (`python3 tools/gen_sprites.py [ids]`, then `godot --headless --import`)
+Procedural, part-based (legs/torso/head/arms/weapon) Dead-Cells-inspired pixel art: dark outline, one palette per region (`PAL`), rim light on the back edge, glowing eyes/weak spots, smear frames. Tweak a look in `CHARS` (palette, proportions, head, weapon, style). Hand-painted sheet: same path, same frame size + row layout, then stop re-generating that id.
+
+Each id = `assets/sprites/<cat>/<id>.png` (sheet, **8 columns x 8 rows** of FxF frames) + `<id>.tres` (SpriteFrames, AtlasTextures into the sheet, set on the scene's `Sprite` AnimatedSprite2D).
+
+| Row | Animation | Frames | fps | Loop |
+|---|---|---|---|---|
+| 0 | `idle` | 4 | 6 | yes |
+| 1 | `walk` (flyer: `fly`) | 6 | 10 | yes |
+| 2 | `telegraph` (anticipation, eyes flare) | 4 | 10 | no |
+| 3 | `attack` (with smear) | 4 | 14 | no |
+| 4 | `hurt` | 2 | 10 | no |
+| 5 | `death` | 6 | 12 | no |
+| 6 | `talk` (NPCs only) | 4 | 8 | yes |
+| 7 | spare (empty) | – | – | – |
+
+Frame 0 of `idle`: feet on the bottom pixel row (flyer: centred); the scene's Sprite sits at `body bottom - F/2`, so a repaint must keep the feet there and stay within ~hurtbox/0.7 (`test_qa_geometry`). NPCs fill only rows 0 and 6.
+
+| cat | ids | F | sheet |
+|---|---|---|---|
+| enemies | walker, archer, flyer, ghoul, lurker, bone_revenant, penitent, sludge_spitter, sapper, frost_archer, clockwork_sentry, ember_knight | 32 | 256x256 |
+| enemies | brute | 64 | 512x512 |
+| bosses | warden, keeper, frost_colossus | 64 | 512x512 |
+| bosses | ash_king (final boss) | 128 | 1024x1024 |
+| npcs | old_keeper, blacksmith, collector | 32 | 256x256 |
+| npcs | merchant (shopkeeper) | 64 | 512x512 |
+
+- `assets/sprites/props/merchant_stall.png` 128x128, single frame (awning, counter with goods, sacks, lantern), `scenes/items/merchant_stall.tscn`, bottom = floor, merchant stands at its centre.
+- Restyled by the same script (same sizes): `enemies/clockwork_sentry_barrel.png` 8x4, `enemies/ember_shield.png` 4x16.
+- The old single-frame `assets/sprites/{walker,archer,brute,flyer,keeper,warden,merchant}.png` are no longer used by these scenes.
