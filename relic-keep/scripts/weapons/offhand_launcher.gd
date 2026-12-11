@@ -1,6 +1,6 @@
 class_name OffHandLauncher
 extends OffHand
-## W6 base for off-hand ranged weapons: spawns `projectile_scene` (a Projectile) toward the player's facing.
+## W6 base for off-hand ranged weapons: spawns `projectile_scene` (a Projectile) toward held movement input (8 dirs) or the player's facing.
 ## Subclasses decide WHEN to fire (charges, reload). All tunables are @export on the scene root.
 
 @export var projectile_scene: PackedScene
@@ -27,7 +27,11 @@ func can_act(player: Node2D) -> bool:
 	return not (st != null and st.has_method("is_stunned") and st.is_stunned())
 
 
+## FIX3: 8-direction aim from held movement input (up = jump, like the bow); falls back to facing.
 func aim_dir(player: Node2D) -> Vector2:
+	var d := Vector2(signf(Input.get_axis("move_left", "move_right")), signf(Input.get_action_strength("move_down") - Input.get_action_strength("jump")))
+	if d != Vector2.ZERO:
+		return d.normalized()
 	var f = player.get("facing")
 	return Vector2(f if f is int and f != 0 else 1, 0)
 

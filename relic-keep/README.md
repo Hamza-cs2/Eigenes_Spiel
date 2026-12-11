@@ -797,3 +797,9 @@ Enemy (CharacterBody2D)
 - `npc.tscn`: new `Sprite` (AnimatedSprite2D, frames set by old_keeper / blacksmith / collector) + `Animator`; the old `Sprite2D` (static `texture`) stays for non-character NPCs (codex lectern).
 - `merchant.tscn`: `Stall` (instance of `scenes/items/merchant_stall.tscn`: Node2D + Sprite2D, decorative, no collision, drawn behind) + `Sprite` (AnimatedSprite2D, 64x64 frames) + `Animator`; speech label moved up.
 - Art: `python3 tools/gen_sprites.py [ids]` (docs/ASSETS.md "G2"). `test_qa_geometry` now measures frame 0 of `idle` for AnimatedSprite2Ds.
+## FIX3 – Off-hand aim, boss intro, K3 texts, export, Q0
+- W6 `OffHandLauncher.aim_dir()`: 8 directions from held input (left/right, `jump` = up, `move_down` = down), else facing.
+- B9 `BossArena.start_fight()`: `boss.hold_for_intro()` (idle, `hurtbox.invincible`) until `BossPresentation.intro_finished`, then `boss.activate()`.
+- K3 skills store text keys in `skill_name`/`description`; names shown via `tr()` (`EquipmentPickup.equip_name`, `ItemDB.item_name_of`, slot bar).
+- `export_presets.cfg`: "Windows Desktop" -> `build/windows/RelicKeep.exe`, include filter `*.txt` (credits).
+- Q0: `GameState.fixed_seed` (0 = random). The core play test pins it + `seed()` and uses its own `user://test_core_meta_<pid>.json`; guarded keys are tracked from the first frame (magnet could take one before tracking began).

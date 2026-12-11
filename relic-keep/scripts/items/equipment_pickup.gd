@@ -36,7 +36,7 @@ static func equip_name(res: Resource) -> String:
 	if res is WeaponData:
 		return res.weapon_name
 	if res is SkillData:
-		return res.skill_name
+		return TranslationServer.translate(res.skill_name) # FIX3: K3 names are text keys
 	return "???"
 
 

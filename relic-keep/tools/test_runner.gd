@@ -8,6 +8,10 @@ extends Node
 ## (--only takes a comma-separated list of file names without .gd; "core" = the built-in run test)
 
 const TESTS_DIR := "res://tools/tests/"
+## FIX3/Q0: fixed seeds + own save for the play test (see _ready).
+const CORE_SEED := 20261210
+## Own meta save per process (user:// is shared by all worktrees of this project).
+const CORE_META := "user://test_core_meta_%d.json"
 
 var fails := 0
 
@@ -19,7 +23,17 @@ func _ready() -> void:
 		await _check_all_resources()
 		_check_templates()
 		await _check_level_generation()
+		# FIX3/Q0: the play test used a random run seed, random global RNG and the shared user://meta.json
+		# (written by other tests / parallel worktrees) -> isolated save + fixed seeds make it deterministic.
+		var meta_path: String = MetaState.save_path
+		var core_meta := CORE_META % OS.get_process_id()
+		MetaState.save_path = core_meta
+		DirAccess.remove_absolute(core_meta)
+		MetaState.load_data()
 		await _play_test()
+		MetaState.save_path = meta_path
+		MetaState.load_data()
+		DirAccess.remove_absolute(core_meta)
 	await _run_feature_tests(only)
 	print("=== TEST DONE, failures: %d ===" % fails)
 	get_tree().quit(1 if fails > 0 else 0)
@@ -252,7 +266,21 @@ func _play_test() -> void:
 	var main: Node = load("res://scenes/main/main.tscn").instantiate()
 	add_child(main)
 	await wait(0.2)
+	GameState.fixed_seed = CORE_SEED
+	seed(CORE_SEED)
 	main.start_run()
+	GameState.fixed_seed = 0
+	# Guarded keys, checked again under "locked rooms + keys". The test teleports the player all
+	# over the level (platforms, ledges, ...), so the key magnet may legitimately pick one up.
+	# FIX3/Q0: hook the keys one frame after the build (they are added deferred). Hooking them
+	# only after wait(0.6) missed keys the magnet took next to the spawn (PICKUP_DELAY 0.35 s).
+	await get_tree().process_frame
+	var guarded_keys_picked: Array[Node] = []
+	for r in (main.current.level as Level).rooms:
+		if r.guarded_key:
+			for k in r.get_children():
+				if k is LootPickup and k.kind == LootPickup.Kind.KEY:
+					k.tree_exiting.connect(func() -> void: if k._collected: guarded_keys_picked.append(r))
 	await wait(0.6)
 	var run: Node = main.current
 	var player: Player = run.player
@@ -260,15 +288,6 @@ func _play_test() -> void:
 	check(GameState.depth == 1, "run starts on level 1 (%s)" % lvl.region.name)
 	check(player.is_on_floor(), "player stands on the floor in the start room")
 	check(player.camera.limit_right == int(lvl.bounds.end.x), "camera limited to the whole level")
-	# Guarded keys, checked again under "locked rooms + keys". The test teleports the player all
-	# over the level (platforms, ledges, ...), so the key magnet may legitimately pick one up.
-	var guarded_keys_picked: Array[Node] = []
-	for r in lvl.rooms:
-		if r.guarded_key:
-			for k in r.get_children():
-				if k is LootPickup and k.kind == LootPickup.Kind.KEY:
-					k.tree_exiting.connect(func() -> void: if k._collected: guarded_keys_picked.append(r))
-
 	# Movement
 	var x0 := player.global_position.x
 	var right := 1 if lvl.rooms[0].get_exits()[0].dir == RoomExit.Dir.RIGHT else -1
@@ -751,6 +770,10 @@ func _play_test() -> void:
 	player.global_position = death_pos + Vector2(0, -1)
 	player.velocity = Vector2.ZERO
 	await wait(2.0)
+	for _i in 20: # FIX3/Q0: grace period instead of failing on a slow last coin
+		if GameState.coins > coins0:
+			break
+		await wait(0.05)
 	check(GameState.coins > coins0, "killing an enemy drops coins that fly to you (%d -> %d)" % [coins0, GameState.coins])
 
 	print("--- shop")
@@ -762,17 +785,21 @@ func _play_test() -> void:
 	if shop:
 		var peds := shop.get_children().filter(func(n: Node) -> bool: return n is ShopPedestal)
 		check(peds.size() == 3, "merchant sells 3 things")
+		# FIX3: pedestals may sell only weapons/skills (W7) -> prefer a relic, else a skill, else a weapon.
 		var ped: ShopPedestal = peds[0]
-		for pp in peds:
-			if pp.offer is ItemData:
-				ped = pp # W7: pedestals may also sell weapons/skills
+		for pref in [ItemData, SkillData]:
+			var hit := peds.filter(func(pp: ShopPedestal) -> bool: return is_instance_of(pp.offer, pref))
+			if not hit.is_empty():
+				ped = hit[0]
 				break
 		GameState.coins = 0
 		check(not ped.buy() and not ped.sold, "can't buy without coins")
 		GameState.add_coins(ped.price + 5)
 		var items_before := GameState.items.size()
-		check(ped.buy() and ped.sold and GameState.coins == 5 and GameState.items.size() == items_before + 1,
-				"buying works: item added, %d coins paid" % ped.price)
+		var bought_ok := ped.buy() and ped.sold and GameState.coins == 5
+		var given: bool = GameState.items.size() == items_before + 1 if ped.offer is ItemData \
+				else (GameState.main_hand == ped.offer or GameState.off_hand == ped.offer or GameState.skills.has(ped.offer))
+		check(bought_ok and given, "buying works: %s given, %d coins paid" % [ped.offer.resource_path.get_file(), ped.price])
 
 	print("--- locked rooms + keys")
 	var gate_count := 0
@@ -832,6 +859,11 @@ func _play_test() -> void:
 		player.global_position = arena.to_global(Vector2(arena.size_tiles.x * 8, (arena.size_tiles.y - 2) * 16 - 1))
 		player.velocity = Vector2.ZERO
 		await wait(0.5)
+		# FIX3: the boss wakes up only after the intro camera pan.
+		for _i in 40:
+			if arena.boss.active:
+				break
+			await wait(0.05)
 		check(arena.started and arena.boss.active, "walking in starts the fight (%s)" % arena.boss.boss_title)
 		check(run.hud.boss_panel.visible, "boss health bar shown")
 		var sealed_mb := arena.get_exits().filter(func(e: RoomExit) -> bool: return e.connected).all(func(e: RoomExit) -> bool:
@@ -911,6 +943,10 @@ func _play_test() -> void:
 	player.velocity = Vector2.ZERO
 	await wait(0.4)
 	var keeper: BossEnemy = boss_arena.boss
+	for _i in 40: # FIX3: active after the intro pan
+		if keeper.active:
+			break
+		await wait(0.05)
 	check(boss_arena.started and keeper.active, "boss fight starts: %s (%d HP)" % [keeper.boss_title, keeper.max_hp])
 	# Run every attack once to make sure none of them breaks.
 	for atk in ["slash", "charge", "slam", "volley"]:

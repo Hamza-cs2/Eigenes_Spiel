@@ -50,6 +50,8 @@ var skill_cd: Array[float] = [0.0, 0.0]
 var _skill_cd_total: Array[float] = [0.0, 0.0]
 
 var run_active := false
+## FIX3/Q0: != 0 -> start_new_run() uses this run seed instead of a random one (deterministic tests).
+var fixed_seed := 0
 ## Current level (region) number, starts at 1.
 var depth := 0
 ## Act 1..3 (3 levels each, last level of an act = boss), level inside the act (1..3), loop (0 = first playthrough).
@@ -191,7 +193,10 @@ func start_new_run(hard := false) -> void:
 	coins_collected = 0
 	run_shards = 0
 	_lifesteal_acc = 0.0
-	rng.randomize()
+	if fixed_seed != 0: # FIX3/Q0: tests pin the run seed (0 = random run)
+		rng.seed = fixed_seed
+	else:
+		rng.randomize()
 	PermEffects.apply_run_start() # M4 perm upgrades (max_hp, coins, relic)
 	flask_disabled = false
 	refill_flask()
