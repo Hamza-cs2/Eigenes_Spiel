@@ -140,7 +140,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [ ] Q0 **Known flaky:** core test "killing an enemy drops coins that fly to you" failed once in ~6 full runs; investigate.
 - [x] Q0b **QA geometry/placement tests:** every enemy's sprite feet = body bottom and hurtbox covers the sprite (test_qa_geometry); floor hazards only on real floor of the finished level; no floating enemies; elite auras on their enemy (test_qa_placement).
 - [x] Q1 **Content validation test:** every .tres has icon + text keys, all sound IDs exist, all PNGs pow2, all templates valid, route data consistent. (fixed: 9 region + 8 perm-upgrade placeholder icons, buckler icon, stale k6 translations; relics/upgrades/statuses have no icon field until G3)
-- [ ] Q2 **Generator stress test:** 200 seeds × every region incl. hard + loop 1, no errors, exits reachable, collapse path valid.
+- [x] Q2 **Generator stress test:** 200 seeds × every region incl. hard + loop 1, no errors, exits reachable, collapse path valid.
 - [ ] Q3 **Performance pass** for Intel UHD 630 (lights in Catacombs, particle caps, off-screen enemies).
 - [ ] Q4 **Playtest + balance** (user plays → coordinator edits balance.tres; review default keys).
 - [ ] Q5 **Windows export preset + build script**, version on main menu.

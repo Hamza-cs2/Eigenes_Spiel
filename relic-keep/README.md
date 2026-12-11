@@ -780,3 +780,8 @@ HealthOrb (Area2D)          EquipmentPickup / ItemPickup / BlueprintPickup (Area
 - **HUD:** `scenes/ui/hud_widgets/60_weapons.tscn` (VBox > `Main`, `Off` Labels, rarity-colored) + "Picked up: <weapon>" toast on `GameState.weapon_equipped` (new signal, emitted by `equip_weapon()`). Text: `data/text/s1.csv`.
 - **Drop sim:** `godot --headless --path . res://tools/qa/weapon_drop_sim.tscn -- --seeds=10 [--unlock_all]` counts weapons per run (vaults, shops, simulated mini-boss rolls).
 - Test: `tools/tests/test_s1.gd`.
+## Q2 – Generator stress test
+- `tools/qa/gen_stress.tscn` (Node `GenStress`, `tools/qa/gen_stress.gd`), slow, not in the suite:
+  `godot --headless --path . --fixed-fps 60 res://tools/qa/gen_stress.tscn -- --seeds=200 [--from=0]` (split with `--from` to run 2 in parallel). Prints `PROBLEM …` lines + `GEN STRESS DONE levels=… problems=…`, exit code 1 on problems.
+- Per seed: every region (normal + hard) at loop 0 and 1, plus each act's boss stage, built like `Run._build_next_level`. Checks: no errors logged (Logger hook), START + END/BOSS present, a door for every route option, every connected exit meets another room, all rooms joined to START, every exit door on a floor and reachable from the spawn (tile walk/jump model, `jump_tiles` 7, locked gates = walls), shop/mini boss/relic rooms reachable, ≥1 key per key gate and every guarded key not in a wall + reachable, collapse path START→END joined room by room and not through a locked room.
+- `tools/tests/test_q2.gd`: same checks, 5 seeds. Fixed: route doors in boss arenas (3 doors) were placed inside the wall → `Level._door_offsets()` keeps all doors inside the room (`DOOR_SPACING`, `DOOR_WALL_MARGIN`).
