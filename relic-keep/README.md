@@ -719,3 +719,10 @@ New stats in `GameState.BASE_STATS` (all 0 = off; usable by relics, upgrades, we
 - Relics (`data/relics/`): Plague Censer (+30% status dmg), Tower Buckle (blocks -40%), Sage Beads (skills -15% cd), Alchemist's Vial (flask +15%), Cinder Idol (RARE, +20% vs burning), Duelist's Mark (RARE, parry heals 10), Archmage Sigil (LEGENDARY, -30% skill cd, +50% status dmg, -15 max HP).
 - Upgrades (`data/upgrades/`): status_damage 15%/35%, block_power 15%, skill_cooldown -8%/-18%, dmg_vs_burning 20%, parry_heal 5, flask_heal 10%/20%.
 - Test: `tools/tests/test_k5.gd`.
+
+## FIX3 – Off-hand aim, boss intro, K3 texts, export, Q0
+- W6 `OffHandLauncher.aim_dir()`: 8 directions from held input (left/right, `jump` = up, `move_down` = down), else facing.
+- B9 `BossArena.start_fight()`: `boss.hold_for_intro()` (idle, `hurtbox.invincible`) until `BossPresentation.intro_finished`, then `boss.activate()`.
+- K3 skills store text keys in `skill_name`/`description`; names shown via `tr()` (`EquipmentPickup.equip_name`, `ItemDB.item_name_of`, slot bar).
+- `export_presets.cfg`: "Windows Desktop" -> `build/windows/RelicKeep.exe`, include filter `*.txt` (credits).
+- Q0: `GameState.fixed_seed` (0 = random). The core play test pins it + `seed()` and uses its own `user://test_core_meta_<pid>.json`; guarded keys are tracked from the first frame (magnet could take one before tracking began).

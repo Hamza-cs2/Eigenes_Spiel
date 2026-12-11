@@ -59,8 +59,15 @@ func _ready() -> void:
 	slash.visible = false
 
 
-## Called by the arena when the fight starts.
+## FIX3: called by the arena while the intro pan runs: idle + invulnerable until activate().
+func hold_for_intro() -> void:
+	active = false
+	hurtbox.invincible = true
+
+
+## Called by the arena when the fight starts (after the intro pan).
 func activate() -> void:
+	hurtbox.invincible = false
 	active = true
 	aggroed = true
 	_pause = 1.0

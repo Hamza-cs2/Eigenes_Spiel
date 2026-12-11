@@ -7,8 +7,8 @@
 [resource]
 script = ExtResource("1_s")
 id = "relic_barrier"
-skill_name = "Relic Barrier"
-description = "A barrier that absorbs the next 30 damage."
+skill_name = "SKILL_RELIC_BARRIER"
+description = "SKILL_RELIC_BARRIER_DESC"
 icon = ExtResource("3_t")
 rarity = 0
 cooldown = 14.0

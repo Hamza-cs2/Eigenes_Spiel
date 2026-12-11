@@ -7,8 +7,8 @@
 [resource]
 script = ExtResource("1_s")
 id = "crossbow_turret"
-skill_name = "Crossbow Turret"
-description = "Deploy a turret for 8 s that shoots the nearest enemy."
+skill_name = "SKILL_CROSSBOW_TURRET"
+description = "SKILL_CROSSBOW_TURRET_DESC"
 icon = ExtResource("3_t")
 rarity = 1
 cooldown = 16.0

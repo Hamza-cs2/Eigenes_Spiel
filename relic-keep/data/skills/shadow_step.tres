@@ -7,8 +7,8 @@
 [resource]
 script = ExtResource("1_s")
 id = "shadow_step"
-skill_name = "Shadow Step"
-description = "Teleport a short distance forward. Your next hit crits."
+skill_name = "SKILL_SHADOW_STEP"
+description = "SKILL_SHADOW_STEP_DESC"
 icon = ExtResource("3_t")
 rarity = 0
 cooldown = 6.0

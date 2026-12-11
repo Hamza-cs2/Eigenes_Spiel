@@ -135,7 +135,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [ ] G4 **VFX:** particle scenes for statuses, skills, parry, flask, elite auras, collapse dust.
 
 ## Wave 12 – QA, balance, release
-- [ ] Q0 **Known flaky:** core test "killing an enemy drops coins that fly to you" failed once in ~6 full runs; investigate.
+- [x] Q0 **Known flaky:** core test "killing an enemy drops coins that fly to you" failed once in ~6 full runs; investigate. (FIX3: the play test ran on a random run seed + random global RNG and read the shared user://meta.json (other tests/worktrees write it) -> now fixed seeds (`GameState.fixed_seed`, `seed()`) + own per-process meta save; guarded keys were hooked only after 0.6 s, so a key the magnet took near the spawn counted as missing -> hooked one frame after the build; shop check no longer assumes a relic pedestal (W7).)
 - [x] Q0b **QA geometry/placement tests:** every enemy's sprite feet = body bottom and hurtbox covers the sprite (test_qa_geometry); floor hazards only on real floor of the finished level; no floating enemies; elite auras on their enemy (test_qa_placement).
 - [x] Q1 **Content validation test:** every .tres has icon + text keys, all sound IDs exist, all PNGs pow2, all templates valid, route data consistent. (fixed: 9 region + 8 perm-upgrade placeholder icons, buckler icon, stale k6 translations; relics/upgrades/statuses have no icon field until G3)
 - [ ] Q2 **Generator stress test:** 200 seeds × every region incl. hard + loop 1, no errors, exits reachable, collapse path valid.

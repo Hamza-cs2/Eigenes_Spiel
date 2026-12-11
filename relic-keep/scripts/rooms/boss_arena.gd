@@ -61,10 +61,17 @@ func start_fight() -> void:
 	var music_id := "miniboss" if room_type == RoomType.MINIBOSS else "final_boss" if GameState.act == GameState.ACTS and GameState.is_boss_level() else "boss"
 	var presentation: BossPresentation = BOSS_PRESENTATION.instantiate()
 	add_child(presentation)
+	# FIX3: boss stays idle + invulnerable until the camera pan is over (also fires if the presentation is freed).
+	boss.hold_for_intro()
+	presentation.intro_finished.connect(_on_intro_finished, CONNECT_ONE_SHOT)
 	presentation.play(boss, music_id)
-	boss.activate()
 	boss_started.emit(boss, boss.boss_title)
 	message.emit("%s awakens!" % boss.boss_title)
+
+
+func _on_intro_finished() -> void:
+	if is_instance_valid(boss) and not boss.dead and not finished:
+		boss.activate()
 
 
 func _on_summon(kind: String, global_pos: Vector2) -> void:
