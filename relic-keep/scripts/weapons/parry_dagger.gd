@@ -111,3 +111,17 @@ func _dir(player: Node2D) -> int:
 
 func _face(player: Node2D) -> void:
 	pivot.scale.x = float(_dir(player))
+
+
+## FIX4: shop power = stab DPS + parry/riposte value (weights in balance.gd).
+func power_score(bal: Balance, _weapon: WeaponData) -> float:
+	var stab_dps := stab_mult / maxf(stab_active + cooldown, 0.05)
+	return bal.offhand_stab_weight * stab_dps / maxf(bal.weapon_ref_dps, 0.01) \
+		+ bal.offhand_parry_window_weight * parry_window + bal.offhand_riposte_weight * riposte_mult \
+		+ bal.offhand_stun_weight * stun_time + bal.offhand_iframes_weight * iframes \
+		+ bal.weapon_status_value * _hit_status_count()
+
+
+## Statuses every stab/riposte applies (VenomDagger overrides).
+func _hit_status_count() -> int:
+	return 0

@@ -828,3 +828,12 @@ Level
 ```
 - Auto-tiling: own 4-neighbour mask (no Terrain sets, cheaper), inner corners, deep fill, deterministic decorations (cell hash, no level RNG). Tunables `@export` on `RegionTiles`.
 - Art: `python3 tools/gen_tilesets.py [region ids]` (layout in docs/ASSETS.md "R7"). Hub/tutorial still use the old flat tiles.
+## FIX4 – HUD weapon names, hub/door sprites, keeper advice, route map fit, weapon power
+- **HUD:** `scenes/ui/hud_widgets/90_weapons.tscn` (was 60_weapons; 60 was shared with 60_statuses) – `WeaponsWidget` (VBoxContainer, `top_level`, anchored bottom-right, ends 4 px above the `SlotBar`) > `Main`, `Off` (Labels, right-aligned, ellipsis). Takes no space in `TopLeft/Widgets`. Slot tooltips (`HudSlotBar`) show weapon/skill names.
+- **Hub portal** `scenes/hub/portal.tscn`: Portal (Area2D) > `Sprite` (swirl sheet, hframes 4, tinted `tint`), `Arch` (stone archway, untinted), CollisionShape2D, Label, InputPrompt. Locked = dark swirl + grey arch.
+- **Exit door** `scenes/rooms/exit_door.tscn`: ExitDoor > `Sprite` (glow sheet, hframes 4, tinted by lock state), `Frame` (stone frame), RegionIcon, CollisionShape2D, Prompt.
+- **Codex lectern:** new art only (`assets/sprites/npcs/codex_lectern.png`). Art: `tools/gen_hub_props.py`.
+- **Old Keeper:** `scenes/npc/old_keeper.tscn` now uses `scripts/npc/old_keeper.gd` (`OldKeeper extends Npc`); the choice "Show me your wares" (did nothing) became "Any advice?" (`advice`) → a one-line dialog with a random hint from `advice_keys`.
+- **Route map (U8):** door names one per line; door/region names fill the act column, end in "…" and show the full name as tooltip.
+- **Weapon power (W11):** melee adds weighted knockback, control statuses (stun/freeze/root) and AoE (attacks with `spawn_scene`); bows use `weapon_bow_power`; off-hands score themselves via `OffHand.power_score(bal, weapon)` (Shield/TestBuckler: block, ParryDagger/VenomDagger: stab + parry, OffHandLauncher: sustained/burst damage + knockback). `price` is only used if that returns < 0. Factors: Balance group "Weapon power (FIX4)".
+- **Settings:** `settings_menu.tscn` Box/Grid > `HitstopLabel` (key `S_HITSTOP`) + `Hitstop` (CheckButton) → `MetaState.settings["hitstop"]` (bool, default true, saved); read with `SettingsMenu.hitstop_enabled()` (G4 reads the key in GameState).

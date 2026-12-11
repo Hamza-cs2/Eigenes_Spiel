@@ -71,31 +71,33 @@ func _build_entry(e: Dictionary, is_current: bool) -> HBoxContainer:
 	if is_current:
 		text += "  " + tr("MAP_ROUTE_HERE")
 	var color := COLOR_CURRENT if is_current else (COLOR_HARD if hard else COLOR_NORMAL)
-	var lbl := _label(text, 9, color)
+	var lbl := _fit_label(text, 9, color, text)
 	lbl.name = "Name"
 	row.add_child(lbl)
 	return row
 
 
-func _build_doors(doors: Array, chosen: String) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.name = "Doors"
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 6)
+## FIX4: one door per line (a ~190 px act column can't fit 2-3 names side by side); long names
+## end in "…" and show the full name as tooltip.
+func _build_doors(doors: Array, chosen: String) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.name = "Doors"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 0)
 	if doors.is_empty():
-		return row
-	row.add_child(_label("  " + tr("MAP_ROUTE_DOORS"), 7, COLOR_DIM))
+		return box
+	box.add_child(_label("  " + tr("MAP_ROUTE_DOORS"), 7, COLOR_DIM))
 	for id in doors:
 		var rd := RegionData.by_id(String(id))
 		var hard := rd != null and rd.is_hard
 		var text := (SKULL + " " if hard else "") + region_name(String(id))
 		var color := COLOR_CHOSEN if id == chosen else (COLOR_HARD.darkened(0.3) if hard else COLOR_DIM)
-		var lbl := _label(("> " + text) if id == chosen else text, 7, color)
+		var lbl := _fit_label(("    > " + text) if id == chosen else ("      " + text), 7, color, text)
 		lbl.name = "Door_" + String(id)
 		lbl.set_meta("chosen", id == chosen)
 		lbl.set_meta("hard", hard)
-		row.add_child(lbl)
-	return row
+		box.add_child(lbl)
+	return box
 
 
 ## Region icon on the route map. PLACEHOLDER: colored square per region (red frame if hard).
@@ -145,4 +147,14 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", color)
 	l.clip_text = true
+	return l
+
+
+## FIX4: label that fills the column width, ends in "…" when too long and shows `full` as tooltip.
+func _fit_label(text: String, font_size: int, color: Color, full: String) -> Label:
+	var l := _label(text, font_size, color)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.tooltip_text = full
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	return l

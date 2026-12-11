@@ -36,3 +36,4 @@ S_ACT_INTERACT,Interact,Interagieren
 S_ACT_INVENTORY,Inventory,Inventar
 S_ACT_MAP,Map,Karte
 S_ACT_PAUSE,Pause,Pause
+S_HITSTOP,Hit-stop / screen shake,Treffer-Stopp / Bildschirmwackeln

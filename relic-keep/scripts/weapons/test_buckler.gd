@@ -22,3 +22,8 @@ func modify_incoming_damage(info: DamageInfo) -> DamageInfo:
 	if from_front:
 		info.amount = maxi(1, roundi(info.amount * frontal_mult))
 	return info
+
+
+## FIX4: shop power (front block only, no parry; can't move slower while held).
+func power_score(bal: Balance, _weapon: WeaponData) -> float:
+	return block_score(bal, frontal_mult, 1.0, 0.0, 0.0, 0.0)

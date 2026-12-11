@@ -37,6 +37,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] U9 **Keyboard-only menus (Dark Souls style):** every menu navigable with WASD/arrows (+ D-pad), E = confirm, Q = back (+ gamepad A/B), first button focused on open, no Enter/mouse needed.
 - [x] B10 **Warden rework:** more HP and attack variety (user: too little HP, too few attacks).
 - [x] R8b **Small dense room pack:** many small, complex rooms with verticality and plenty of spawn markers. (14 rooms, 6 open rooms → weight 0.4)
+- [x] FIX4 **Polish fixes:** HUD weapon names moved above the slot bar (90_weapons, top-level, no overlaps; slot tooltips), hub portals/exit doors = stone arch + tinted animated swirl sprites, codex lectern art, Old Keeper "wares" -> "Any advice?" (random hint), test_q1 requires relic/upgrade/status icons, route map door names fit (one per line, ellipsis + tooltip), weapon power counts knockback/stun/AoE and scores bows/off-hands from their stats; settings toggle "Hit-stop / screen shake" (`settings.hitstop`).
 
 ## Wave 0 – Setup (coordinator, no agents)
 - [x] S0.1 Clone GitHub repo, install Godot 4.7.2 headless, run tests. Found + fixed 2 failures (`Enemy._can_interrupt` hook missing in `enemy.gd` → archer shot was cancelled by normal hits).
@@ -139,7 +140,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 ## Wave 12 – QA, balance, release
 - [x] Q0 **Known flaky:** core test "killing an enemy drops coins that fly to you" failed once in ~6 full runs; investigate. (FIX3: the play test ran on a random run seed + random global RNG and read the shared user://meta.json (other tests/worktrees write it) -> now fixed seeds (`GameState.fixed_seed`, `seed()`) + own per-process meta save; guarded keys were hooked only after 0.6 s, so a key the magnet took near the spawn counted as missing -> hooked one frame after the build; shop check no longer assumes a relic pedestal (W7).)
 - [x] Q0b **QA geometry/placement tests:** every enemy's sprite feet = body bottom and hurtbox covers the sprite (test_qa_geometry); floor hazards only on real floor of the finished level; no floating enemies; elite auras on their enemy (test_qa_placement).
-- [x] Q1 **Content validation test:** every .tres has icon + text keys, all sound IDs exist, all PNGs pow2, all templates valid, route data consistent. (fixed: 9 region + 8 perm-upgrade placeholder icons, buckler icon, stale k6 translations; relics/upgrades/statuses have no icon field until G3)
+- [x] Q1 **Content validation test:** every .tres has icon + text keys, all sound IDs exist, all PNGs pow2, all templates valid, route data consistent. (fixed: 9 region + 8 perm-upgrade placeholder icons, buckler icon, stale k6 translations; relics/upgrades/statuses icons required since FIX4)
 - [x] Q2 **Generator stress test:** 200 seeds × every region incl. hard + loop 1, no errors, exits reachable, collapse path valid.
 - [ ] Q3 **Performance pass** for Intel UHD 630 (lights in Catacombs, particle caps, off-screen enemies).
 - [ ] Q4 **Playtest + balance** (user plays → coordinator edits balance.tres; review default keys).

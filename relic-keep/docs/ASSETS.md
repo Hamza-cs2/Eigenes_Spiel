@@ -25,7 +25,6 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 | `assets/sprites/arrow.png` | 8x4 | padded from 8x3 |
 | `assets/sprites/brute.png` | 32x32 | padded from 22x26 |
 | `assets/sprites/coin.png` | 8x8 | padded from 7x7 |
-| `assets/sprites/door.png` | 16x32 | ok |
 | `assets/sprites/flyer.png` | 16x16 | padded from 16x10 |
 | `assets/sprites/health_orb.png` | 8x8 | ok |
 | `assets/sprites/item.png` | 16x16 | padded from 12x12 |
@@ -119,7 +118,7 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 
 ## M6 / L2 codex + lore notes
 - `assets/sprites/items/lore_note.png` 16x16, single frame – lore note pickup (`scenes/items/lore_note.tscn`)
-- `assets/sprites/npcs/codex_lectern.png` 32x32, single frame – hub codex lectern (`scenes/hub/codex_lectern.tscn`)
+- `assets/sprites/npcs/codex_lectern.png` 32x32, single frame – hub codex lectern (`scenes/hub/codex_lectern.tscn`); FIX4: wooden lectern + open book + candle (`tools/gen_hub_props.py`)
 - `scenes/ui/codex_screen.tscn` – no textures; shows item/region `icon` from the data .tres (black modulate = silhouette)
 
 ## U6 main menu v2 / credits (no image files)
@@ -254,3 +253,11 @@ Tile sheet layout (x, y in tiles). Solid tiles: mask m = y*8 + x for rows 0-1, b
 - Top-edge tiles carry the region top decoration (moss, bones, algae, crimson trim, slime, rubble, frost, ash+embers, brass trim) inside rows 0-4.
 - Platform art: plank in rows 0-4 (logical collision = top 6 px). Deco tiles are drawn into AIR cells: ground deco sits on the bottom pixel row, hanging deco hangs from the top row.
 - Transparent pixels in solid tiles (rounded outer corners) show the background.
+## FIX4 props (`python3 tools/gen_hub_props.py`, then `godot --headless --import`)
+G2 style (dark outline, 3-tone stone, light top-left). Each part is its own file; swirls are white/grey with alpha and get their colour from the scene (`Portal.tint`, `ExitDoor` lock colours), so a repaint keeps them white.
+- `assets/sprites/hub/portal_arch.png` 64x64, single frame – stone archway (40x48 visible, feet on the bottom row), `scenes/hub/portal.tscn` node `Arch` (Sprite2D at y -32)
+- `assets/sprites/hub/portal_swirl.png` 256x64 – 4 frames 64x64 (hframes 4), swirl filling the arch opening, node `Sprite`; animated by `portal.gd` (`swirl_fps`)
+- `assets/sprites/level/exit_door_frame.png` 32x32 – small stone door frame, `scenes/rooms/exit_door.tscn` node `Frame`
+- `assets/sprites/level/exit_door_glow.png` 128x32 – 4 frames 32x32 (hframes 4), node `Sprite` (tinted red locked / green open / purple route), animated by `exit_door.gd` (`glow_fps`)
+- Removed: `assets/sprites/door.png` (old white rectangle, no longer used).
+

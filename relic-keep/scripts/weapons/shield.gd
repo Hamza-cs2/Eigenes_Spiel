@@ -120,3 +120,10 @@ func _reflect_projectiles(player: Node2D) -> void:
 		p.set_collision_layer_value(4, true)
 		p.set_active(true)
 		Effects.spawn(PARRY_FX, p.global_position)
+
+
+## FIX4: shop power from block/parry numbers (rare shields use the rare_* overrides).
+func power_score(bal: Balance, weapon: WeaponData) -> float:
+	var rare := weapon != null and weapon.rarity >= ItemData.Rarity.RARE
+	return block_score(bal, rare_front_mult if rare else front_mult, rare_held_speed_mult if rare else held_speed_mult,
+		rare_parry_window if rare else parry_window, rare_stun_seconds if rare else stun_seconds, reflect_damage_mult)

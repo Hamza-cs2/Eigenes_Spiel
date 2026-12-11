@@ -54,3 +54,19 @@ func launch(player: Node2D, dir: Vector2 = Vector2.ZERO) -> Projectile:
 	if fire_sfx != "":
 		Audio.sfx(fire_sfx, player.global_position)
 	return p
+
+
+## FIX4: shop power = base + sustained damage/s + burst damage + knockback (weights in balance.gd).
+## Subclasses report their fire rate via sustained_shots_per_second() / burst_shots().
+func power_score(bal: Balance, _weapon: WeaponData) -> float:
+	var kb_ratio := clampf(projectile_knockback / maxf(bal.weapon_ref_knockback, 1.0) - 1.0, -bal.weapon_knockback_cap, bal.weapon_knockback_cap)
+	return bal.offhand_launcher_base + bal.offhand_sustained_weight * damage_mult * sustained_shots_per_second() \
+		+ bal.offhand_burst_weight * damage_mult * burst_shots() + bal.weapon_knockback_weight * maxf(kb_ratio, 0.0)
+
+
+func sustained_shots_per_second() -> float:
+	return 1.0
+
+
+func burst_shots() -> int:
+	return 1
