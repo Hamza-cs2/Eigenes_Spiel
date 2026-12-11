@@ -66,7 +66,7 @@ var dead := false
 var _patrol_pause := 0.0
 var _patrol_walk := 0.0
 
-@onready var sprite: Sprite2D = $Sprite
+@onready var sprite: AnimatedSprite2D = $Sprite # G2: animated by the "Animator" child (EnemyAnimator)
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var status: StatusComponent = get_node_or_null("StatusComponent")
 

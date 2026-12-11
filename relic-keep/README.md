@@ -785,3 +785,15 @@ HealthOrb (Area2D)          EquipmentPickup / ItemPickup / BlueprintPickup (Area
   `godot --headless --path . --fixed-fps 60 res://tools/qa/gen_stress.tscn -- --seeds=200 [--from=0]` (split with `--from` to run 2 in parallel). Prints `PROBLEM …` lines + `GEN STRESS DONE levels=… problems=…`, exit code 1 on problems.
 - Per seed: every region (normal + hard) at loop 0 and 1, plus each act's boss stage, built like `Run._build_next_level`. Checks: no errors logged (Logger hook), START + END/BOSS present, a door for every route option, every connected exit meets another room, all rooms joined to START, every exit door on a floor and reachable from the spawn (tile walk/jump model, `jump_tiles` 7, locked gates = walls), shop/mini boss/relic rooms reachable, ≥1 key per key gate and every guarded key not in a wall + reachable, collapse path START→END joined room by room and not through a locked room.
 - `tools/tests/test_q2.gd`: same checks, 5 seeds. Fixed: route doors in boss arenas (3 doors) were placed inside the wall → `Level._door_offsets()` keeps all doors inside the room (`DOOR_SPACING`, `DOOR_WALL_MARGIN`).
+## G2 – Character sprites + animations
+- `EnemyAnimator` (scripts/enemies/enemy_animator.gd, Node child `Animator`): read-only, maps the parent's existing state to animations (dead/dying/collapsed → death; attacking/shooting/busy/sentry `state`/flyer swoop → telegraph until the strike (attack hitbox active, Slash visible, `windup` elapsed or windup glow ended) → attack; hit → hurt; moving → walk/fly; NPC dialog/bark/speech → talk; else idle). No AI changes; hurt flash / telegraph tints still go to `sprite.(self_)modulate`.
+- `Enemy.sprite` is now `AnimatedSprite2D` (node `Sprite`, flipped by `facing` as before). Every enemy/boss scene:
+```
+Enemy (CharacterBody2D)
+├─ Sprite (AnimatedSprite2D, sprite_frames = assets/sprites/<enemies|bosses>/<id>.tres, feet = body bottom)
+├─ … (CollisionShape2D, Hurtbox, AttackPivot … unchanged)
+└─ Animator (Node, enemy_animator.gd)
+```
+- `npc.tscn`: new `Sprite` (AnimatedSprite2D, frames set by old_keeper / blacksmith / collector) + `Animator`; the old `Sprite2D` (static `texture`) stays for non-character NPCs (codex lectern).
+- `merchant.tscn`: `Stall` (instance of `scenes/items/merchant_stall.tscn`: Node2D + Sprite2D, decorative, no collision, drawn behind) + `Sprite` (AnimatedSprite2D, 64x64 frames) + `Animator`; speech label moved up.
+- Art: `python3 tools/gen_sprites.py [ids]` (docs/ASSETS.md "G2"). `test_qa_geometry` now measures frame 0 of `idle` for AnimatedSprite2Ds.

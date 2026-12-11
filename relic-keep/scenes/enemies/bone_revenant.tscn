@@ -1,13 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/bone_revenant_enemy.gd" id="1_s"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/bone_revenant.png" id="2_t"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hitbox.tscn" id="3_hb"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
 [ext_resource type="Texture2D" path="res://assets/sprites/slash.png" id="5_sl"]
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/bone_pile.png" id="6_pl"]
 
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/enemies/bone_revenant.tres" id="g2_frames"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_animator.gd" id="g2_anim"]
 [sub_resource type="RectangleShape2D" id="Body"]
 size = Vector2(12, 30)
 
@@ -33,9 +34,11 @@ aggro_range = 130.0
 patrol_radius = 90.0
 coin_drop = Vector2i(2, 4)
 
-[node name="Sprite" type="Sprite2D" parent="."]
-position = Vector2(0, -16.0)
-texture = ExtResource("2_t")
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -16)
+sprite_frames = ExtResource("g2_frames")
+animation = &"idle"
+autoplay = "idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -15.0)
@@ -73,3 +76,6 @@ texture = ExtResource("5_sl")
 visible = false
 position = Vector2(0, -4)
 texture = ExtResource("6_pl")
+
+[node name="Animator" type="Node" parent="."]
+script = ExtResource("g2_anim")

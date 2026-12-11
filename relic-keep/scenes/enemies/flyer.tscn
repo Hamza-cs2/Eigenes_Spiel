@@ -1,11 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/flyer_enemy.gd" id="1_s"]
-[ext_resource type="Texture2D" path="res://assets/sprites/flyer.png" id="2_t"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hitbox.tscn" id="3_hb"]
 [ext_resource type="PackedScene" path="res://scenes/combat/hurtbox.tscn" id="4_hu"]
 
 [ext_resource type="PackedScene" path="res://scenes/combat/status_component.tscn" id="99_status"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/enemies/flyer.tres" id="g2_frames"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_animator.gd" id="g2_anim"]
 [sub_resource type="CircleShape2D" id="Body"]
 radius = 5.0
 
@@ -32,8 +33,11 @@ vertical_aggro = 120.0
 patrol_radius = 60.0
 coin_drop = Vector2i(1, 3)
 
-[node name="Sprite" type="Sprite2D" parent="."]
-texture = ExtResource("2_t")
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, 0)
+sprite_frames = ExtResource("g2_frames")
+animation = &"idle"
+autoplay = "idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("Body")
@@ -58,3 +62,6 @@ shape = SubResource("Contact")
 [editable path="ContactHitbox"]
 
 [node name="StatusComponent" parent="." instance=ExtResource("99_status")]
+
+[node name="Animator" type="Node" parent="."]
+script = ExtResource("g2_anim")
