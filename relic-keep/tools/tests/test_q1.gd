@@ -12,10 +12,10 @@ const AUDIO_SCRIPT := "res://scripts/autoload/audio.gd"
 const LOCALES: Array[String] = ["en", "de"]
 
 ## Content kinds (data/<kind>/) whose resource script has an `icon` field: it must be set.
-const ICON_REQUIRED: Array[String] = ["weapons", "skills", "regions", "perm_upgrades"]
-## ALLOWLIST – kinds whose resource script has NO icon field yet (task G3 adds icons for
-## relics/upgrades/statuses). Their display name must still be non-empty.
-const ICON_FIELD_MISSING: Array[String] = ["relics", "upgrades", "statuses"]
+## FIX4: relics/upgrades/statuses have an icon field since G3 -> required too.
+const ICON_REQUIRED: Array[String] = ["weapons", "skills", "regions", "perm_upgrades", "relics", "upgrades", "statuses"]
+## ALLOWLIST – kinds whose resource script has NO icon field (none left since G3).
+const ICON_FIELD_MISSING: Array[String] = []
 ## Properties that hold a translation key (must resolve in en + de).
 const KEY_PROPS: Array[String] = ["name_key", "desc_key", "effect_per_level"]
 ## Properties that hold a plain display name (must not be empty).

@@ -1,9 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/npc/old_keeper.gd" id="2_ok"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/npcs/old_keeper.tres" id="g2_frames"]
 
 [node name="OldKeeper" instance=ExtResource("1")]
+script = ExtResource("2_ok")
+advice_keys = PackedStringArray("L3_OK_HINT_1", "L3_OK_HINT_2", "L3_OK_HINT_3", "L3_OK_HINT_4", "L3_OK_HINT_5", "L3_OK_HINT_6", "L3_OK_HINT_7", "L3_OK_HINT_8", "L3_OK_HINT_9")
 npc_name = "DLG_OLD_KEEPER_NAME"
 dialog_id = "old_keeper_intro"
 

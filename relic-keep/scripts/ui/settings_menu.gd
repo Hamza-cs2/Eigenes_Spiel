@@ -1,7 +1,7 @@
 class_name SettingsMenu
 extends Control
 ## Settings screen (works while paused). Applies immediately, saves to MetaState.settings.
-## Keys: volumes{Master,Music,SFX,UI} (0..1), fullscreen, vsync, screen_shake (0..1), damage_numbers, locale.
+## Keys: volumes{Master,Music,SFX,UI} (0..1), fullscreen, vsync, screen_shake (0..1), damage_numbers, hitstop (FIX4, bool: hit-stop + screen shake on/off, read by GameState), locale.
 
 signal closed
 
@@ -15,6 +15,7 @@ const LOCALE_NAMES: Array[String] = ["English", "Deutsch"]
 @onready var vsync_check: CheckButton = %VSync
 @onready var shake_slider: HSlider = %Shake
 @onready var dmg_check: CheckButton = %DmgNumbers
+@onready var hitstop_check: CheckButton = %Hitstop
 @onready var language_option: OptionButton = %Language
 @onready var back_button: Button = %BackButton
 @onready var controls_button: Button = %ControlsButton
@@ -47,6 +48,11 @@ static func shake_scale() -> float:
 	return clampf(float(v), 0.0, 1.0)
 
 
+## FIX4: hit-stop / screen-shake toggle (default on).
+static func hitstop_enabled() -> bool:
+	return bool(MetaState.settings.get("hitstop", true))
+
+
 static func damage_numbers_enabled() -> bool:
 	return bool(MetaState.settings.get("damage_numbers", true))
 
@@ -70,15 +76,18 @@ func _ready() -> void:
 	dmg_check.toggled.connect(func(on: bool) -> void:
 		if not _loading:
 			MetaState.set_setting("damage_numbers", on))
+	hitstop_check.toggled.connect(func(on: bool) -> void:
+		if not _loading:
+			MetaState.set_setting("hitstop", on))
 	language_option.item_selected.connect(_on_language)
 	back_button.pressed.connect(close)
 	controls_button.pressed.connect(func() -> void: keybinds.open())
 	keybinds.closed.connect(controls_button.grab_focus)
 	# U9: W/S walks the list (wrapping), A/D changes sliders / toggles / language, Q / Esc / B = back.
 	var order: Array = [sliders[&"Master"], sliders[&"Music"], sliders[&"SFX"], sliders[&"UI"],
-			fullscreen_check, vsync_check, shake_slider, dmg_check, language_option, controls_button, back_button]
+			fullscreen_check, vsync_check, shake_slider, dmg_check, language_option, hitstop_check, controls_button, back_button]
 	MenuNav.link(order)
-	for c: Control in [fullscreen_check, vsync_check, dmg_check, language_option]:
+	for c: Control in [fullscreen_check, vsync_check, dmg_check, hitstop_check, language_option]:
 		MenuNav.make_lr_adjustable(c)
 	var nav := MenuInput.attach(self, self, close, func() -> bool: return not keybinds.visible)
 	keybinds.visibility_changed.connect(func() -> void: nav.prompts.visible = not keybinds.visible)
@@ -98,6 +107,7 @@ func open() -> void:
 	vsync_check.button_pressed = bool(MetaState.settings.get("vsync", true))
 	shake_slider.value = shake_scale()
 	dmg_check.button_pressed = damage_numbers_enabled()
+	hitstop_check.button_pressed = hitstop_enabled()
 	var loc := TranslationServer.get_locale().substr(0, 2)
 	language_option.select(maxi(LOCALES.find(loc), 0))
 	_loading = false

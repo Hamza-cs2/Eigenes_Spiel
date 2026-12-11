@@ -41,6 +41,7 @@ func refresh() -> void:
 
 
 func _set_weapon(slot: HudSlot, w: WeaponData) -> void:
+	slot.tooltip_text = tr(w.weapon_name) if w else ""
 	if w == null:
 		slot.set_content(null, "")
 		slot.fallback.visible = false
@@ -50,6 +51,7 @@ func _set_weapon(slot: HudSlot, w: WeaponData) -> void:
 
 func _set_skill(slot: HudSlot, i: int) -> void:
 	var d := GameState.skills[i] as SkillData
+	slot.tooltip_text = tr(d.skill_name) if d else ""
 	if d == null:
 		slot.set_content(null, "")
 		slot.fallback.visible = false

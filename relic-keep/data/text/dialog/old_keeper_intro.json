@@ -15,8 +15,8 @@
 	],
 	"choices": [
 		{
-			"id": "buy",
-			"text": "DLG_KEEPER_CHOICE_BUY"
+			"id": "advice",
+			"text": "DLG_KEEPER_CHOICE_ADVICE"
 		},
 		{
 			"id": "leave",
