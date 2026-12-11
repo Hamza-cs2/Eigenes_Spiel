@@ -91,6 +91,8 @@ func collapse_room(room: RoomTemplate) -> void:
 	var zone: CollapseZone = ZONE.instantiate()
 	zone.configure(room.get_rect_px().size, damage, tick)
 	room.add_child(zone)
+	var r := room.get_rect_px()
+	Effects.spawn_id(&"collapse_dust", Vector2(clampf(global_position.x, r.position.x, r.end.x), r.position.y + 40.0)) # G4
 	room_collapsed.emit(room)
 
 

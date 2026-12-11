@@ -54,3 +54,7 @@ func _physics_process(delta: float) -> void:
 		sprite.modulate = loaded_color
 		if reload_sfx != "":
 			Audio.sfx(reload_sfx)
+
+
+func sustained_shots_per_second() -> float:
+	return 1.0 / maxf(reload_time + recoil_time, 0.05)

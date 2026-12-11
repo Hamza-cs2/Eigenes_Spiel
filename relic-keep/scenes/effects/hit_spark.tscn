@@ -1,12 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/effects/burst_effect.gd" id="1_fx"]
+[ext_resource type="Material" path="res://resources/fx_additive.tres" id="g4_add"]
 
 [sub_resource type="Gradient" id="Ramp"]
 offsets = PackedFloat32Array(0, 0.5, 1)
 colors = PackedColorArray(1, 1, 1, 1, 1, 0.9, 0.4, 1, 1, 0.6, 0.2, 0)
 
 [node name="HitSpark" type="CPUParticles2D"]
+material = ExtResource("g4_add")
 editor_description = "Small white/yellow sparks when a hit lands. Points right; Effects.hit() flips it."
 emitting = false
 amount = 10

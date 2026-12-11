@@ -25,7 +25,6 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 | `assets/sprites/arrow.png` | 8x4 | padded from 8x3 |
 | `assets/sprites/brute.png` | 32x32 | padded from 22x26 |
 | `assets/sprites/coin.png` | 8x8 | padded from 7x7 |
-| `assets/sprites/door.png` | 16x32 | ok |
 | `assets/sprites/flyer.png` | 16x16 | padded from 16x10 |
 | `assets/sprites/health_orb.png` | 8x8 | ok |
 | `assets/sprites/item.png` | 16x16 | padded from 12x12 |
@@ -119,7 +118,7 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 
 ## M6 / L2 codex + lore notes
 - `assets/sprites/items/lore_note.png` 16x16, single frame – lore note pickup (`scenes/items/lore_note.tscn`)
-- `assets/sprites/npcs/codex_lectern.png` 32x32, single frame – hub codex lectern (`scenes/hub/codex_lectern.tscn`)
+- `assets/sprites/npcs/codex_lectern.png` 32x32, single frame – hub codex lectern (`scenes/hub/codex_lectern.tscn`); FIX4: wooden lectern + open book + candle (`tools/gen_hub_props.py`)
 - `scenes/ui/codex_screen.tscn` – no textures; shows item/region `icon` from the data .tres (black modulate = silhouette)
 
 ## U6 main menu v2 / credits (no image files)
@@ -209,3 +208,56 @@ Frame 0 of `idle`: feet on the bottom pixel row (flyer: centred); the scene's Sp
 - `assets/sprites/props/merchant_stall.png` 128x128, single frame (awning, counter with goods, sacks, lantern), `scenes/items/merchant_stall.tscn`, bottom = floor, merchant stands at its centre.
 - Restyled by the same script (same sizes): `enemies/clockwork_sentry_barrel.png` 8x4, `enemies/ember_shield.png` 4x16.
 - The old single-frame `assets/sprites/{walker,archer,brute,flyer,keeper,warden,merchant}.png` are no longer used by these scenes.
+
+## G4 – VFX effect ids
+All effects = `scenes/effects/<id>.tscn`, CPUParticles2D, no textures (1–4 px squares). Spawn with `Effects.spawn_id(&"<id>", world_pos, flip_x, tint)` (or `Effects.spawn(scene, …)`); replace an effect by replacing its file. Bright effects use `resources/fx_additive.tres` (CanvasItemMaterial, blend Add). Max `amount` per scene = `Balance.fx_max_particles` (64), max alive one-shots = `fx_max_active` (48).
+- One-shot (burst_effect.gd, self-freeing): `hit_spark`, `heavy_hit_spark`, `enemy_death_burst`, `player_hurt_burst`, `parry_flash`, `riposte_flash`, `flask_heal`, `dust_puff`, `gold_burst`, `scroll_burst`, `pickup_sparkle`, `ember_burst`, `bear_trap_snap`, `fire_bomb_explosion`, `frost_nova_burst`, `relic_barrier_break`, `shadow_step_puff`
+- New in G4 (one-shot): `status_pop` (status applied, tinted with status color), `status_tick` (DoT tick, tinted), `skill_cast` (any skill cast), `elite_spawn` (enemy became elite, affix color), `collapse_dust` (collapse reaches a room)
+- Looping (hang on their owner): `status_burn`, `status_poison`, `status_bleed`, `status_freeze`, `status_stun` (StatusData.effect_scene), `elite_aura`, `curse_motes`
+## G1 player sprite (`python3 tools/gen_sprites.py player`, then `godot --headless --import`)
+Hooded, caped hero (indigo cloak, ember-red cape, teal rim light, glowing eyes, ember wisp on the hood tip); no weapon drawn (S1 `HeldWeapons` adds it at the front hand, grip ~(5,-8) from the feet).
+- `assets/sprites/player/player.png` 512x512 = **16 columns x 16 rows** of 32x32 frames; each row holds two animations (cols 0-7 and 8-15). `player.tres` = SpriteFrames on `Player/Sprite` (AnimatedSprite2D at (0,-16): feet on the bottom pixel row).
+
+| Row | cols 0-7 (frames, fps, loop) | cols 8-15 (frames, fps, loop) |
+|---|---|---|
+| 0 | `idle` 4, 6, yes | `run` 6, 12, yes |
+| 1 | `jump` 2, 10, no | `fall` 2, 8, yes |
+| 2 | `land` 2, 14, no | `dash` 3, 20, no |
+| 3 | `attack_1` 4, 18, no | `attack_2` 4, 18, no |
+| 4 | `attack_3` 4, 14, no | `heavy_windup` 4, 12, no |
+| 5 | `heavy` 4, 14, no | `slam` 2, 12, yes |
+| 6 | `block` 2, 4, yes | `parry` 3, 16, no |
+| 7 | `drink` 4, 8, yes | `hurt` 2, 10, no |
+| 8 | `death` 6, 10, no | – |
+| 9-15 | spare | spare |
+
+Hand-painted sheet: same path, size and cell layout (or edit `player.tres` regions), then stop re-generating `player`. The old `assets/sprites/player.png` is no longer used by the player scene.
+## R7 region tilesets + parallax backgrounds (`python3 tools/gen_tilesets.py [ids]`, then `godot --headless --import`)
+Per region id (9): set in `data/regions/<id>.tres` (`tileset`, `background_scene`).
+| Path | Size | Note |
+|---|---|---|
+| `assets/sprites/tiles/<id>.png` | 128x64 | 8x4 tiles of 16x16, **identical layout for every region** (repaint in place) |
+| `assets/tiles/regions/<id>.tres` | – | render-only TileSet (source 0 = the sheet, all 32 tiles, no physics) |
+| `assets/sprites/backgrounds/<id>_far.png` | 512x256 | far silhouettes, top fades to transparent (region `clear_color` shows above), tiles in x |
+| `assets/sprites/backgrounds/<id>_mid.png` | 512x256 | mid structures, mostly transparent, tiles in x AND y |
+| `assets/sprites/backgrounds/<id>_fog.png` | 512x256 | god rays + ground fog (low alpha), tiles in x |
+| `scenes/backgrounds/<id>.tscn` | – | Background Node2D + Far/Mid/Fog Parallax2D (see README R7) |
+
+Tile sheet layout (x, y in tiles). Solid tiles: mask m = y*8 + x for rows 0-1, bits **N=1 E=2 S=4 W=8** set = air on that side (so (0,0) = full fill, (1,0) = top edge, (2,0) = right edge, (3,0) = top-right corner, (4,0) = bottom, (5,0) = top+bottom strip, (8 = (0,1)) = left edge, (9 = (1,1)) = top-left corner, (15 = (7,1)) = isolated block).
+| y | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| 0 | fill | N | E | NE | S | NS | SE | NES |
+| 1 | W | NW | EW | NEW | SW | NSW | ESW | all |
+| 2 | inner NE | inner SE | inner SW | inner NW | fill var 1 | fill var 2 (crack) | fill var 3 (detail) | deep fill (≥2 tiles from air) |
+| 3 | platform left | platform mid | platform right | platform single | ledge | ground deco A | ground deco B | hanging deco |
+- Top-edge tiles carry the region top decoration (moss, bones, algae, crimson trim, slime, rubble, frost, ash+embers, brass trim) inside rows 0-4.
+- Platform art: plank in rows 0-4 (logical collision = top 6 px). Deco tiles are drawn into AIR cells: ground deco sits on the bottom pixel row, hanging deco hangs from the top row.
+- Transparent pixels in solid tiles (rounded outer corners) show the background.
+## FIX4 props (`python3 tools/gen_hub_props.py`, then `godot --headless --import`)
+G2 style (dark outline, 3-tone stone, light top-left). Each part is its own file; swirls are white/grey with alpha and get their colour from the scene (`Portal.tint`, `ExitDoor` lock colours), so a repaint keeps them white.
+- `assets/sprites/hub/portal_arch.png` 64x64, single frame – stone archway (40x48 visible, feet on the bottom row), `scenes/hub/portal.tscn` node `Arch` (Sprite2D at y -32)
+- `assets/sprites/hub/portal_swirl.png` 256x64 – 4 frames 64x64 (hframes 4), swirl filling the arch opening, node `Sprite`; animated by `portal.gd` (`swirl_fps`)
+- `assets/sprites/level/exit_door_frame.png` 32x32 – small stone door frame, `scenes/rooms/exit_door.tscn` node `Frame`
+- `assets/sprites/level/exit_door_glow.png` 128x32 – 4 frames 32x32 (hframes 4), node `Sprite` (tinted red locked / green open / purple route), animated by `exit_door.gd` (`glow_fps`)
+- Removed: `assets/sprites/door.png` (old white rectangle, no longer used).
+

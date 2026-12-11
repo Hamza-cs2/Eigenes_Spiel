@@ -35,16 +35,18 @@ func is_two_handed() -> bool:
 
 
 ## W11: how good this weapon is (Rusty Sword ≈ 1.0). Uses DPS, attack speed, reach, hitbox height,
-## status effects and 1H/2H; weapons without melee attacks use their `price` as designer value.
-## (`price` is per rarity: divided by the rarity multiplier.) All factors come from balance.tres. Shop price: GameState.weapon_price().
+## status effects and 1H/2H. FIX4: + knockback, control statuses (stun/freeze/root) and AoE
+## (attacks with a spawn_scene, e.g. the hammer shockwave), weighted by how often each attack is used.
+## Bows: weapon_bow_power; off-hands: their scene root's `power_score(bal, weapon)` (OffHand);
+## only if that returns < 0 the hand-set `price` is used (divided by the rarity multiplier).
+## All factors come from balance.tres. Shop price: GameState.weapon_price().
 func power_score(bal: Balance = null) -> float:
 	if bal == null:
 		bal = Balance.get_default()
 	var power := 1.0
 	var attacks: Array[AttackData] = light_combo.filter(func(a: AttackData) -> bool: return a != null)
 	if attacks.is_empty() and heavy == null:
-		var r_mult: float = bal.weapon_price_rarity_mult[clampi(rarity, 0, bal.weapon_price_rarity_mult.size() - 1)]
-		power = price / maxf(bal.weapon_fallback_ref_price * r_mult, 1.0) if price > 0 else 1.0
+		power = _non_melee_power(bal)
 	else:
 		var light_dps := _dps(attacks)
 		var heavy_dps := _dps([heavy] as Array[AttackData]) if heavy != null else light_dps
@@ -68,10 +70,55 @@ func power_score(bal: Balance = null) -> float:
 		power *= 1.0 + bal.weapon_height_weight * (height / maxf(bal.weapon_ref_height, 1.0) - 1.0)
 		power *= 1.0 + bal.weapon_speed_weight * (attack_speed_mult - 1.0)
 		power += bal.weapon_status_value * status_sum / all.size()
+		power += _impact_bonus(attacks, bal)
 	power += bal.weapon_status_value * statuses.size()
-	if type == Type.TWO_HANDED or (type == Type.RANGED and not light_combo.is_empty()):
+	for st in statuses:
+		if st in bal.weapon_control_statuses:
+			power += bal.weapon_control_value
+	if type == Type.TWO_HANDED or type == Type.RANGED:
 		power *= bal.weapon_two_handed_mult
 	return clampf(power, bal.weapon_power_min, bal.weapon_power_max)
+
+
+## FIX4: knockback, control statuses and AoE of the melee attacks, each attack weighted by its share
+## (light combo shares weapon_light_share evenly, the heavy gets the rest).
+func _impact_bonus(attacks: Array[AttackData], bal: Balance) -> float:
+	var weighted: Array = [] # [AttackData, weight]
+	var light_w := bal.weapon_light_share if heavy != null else 1.0
+	for a in attacks:
+		weighted.append([a, light_w / attacks.size()])
+	if heavy != null:
+		weighted.append([heavy, 1.0 - light_w if not attacks.is_empty() else 1.0])
+	var kb := 0.0
+	var control := 0.0
+	var aoe := 0.0
+	for pair: Array in weighted:
+		var a: AttackData = pair[0]
+		var w: float = pair[1]
+		kb += a.knockback * w
+		for st in a.statuses:
+			if st in bal.weapon_control_statuses:
+				control += a.status_chance * w
+		if a.spawn_scene != null:
+			aoe += w
+	var kb_ratio := clampf(kb / maxf(bal.weapon_ref_knockback, 1.0) - 1.0, -bal.weapon_knockback_cap, bal.weapon_knockback_cap)
+	return bal.weapon_knockback_weight * kb_ratio + bal.weapon_control_value * control + bal.weapon_aoe_value * aoe
+
+
+## FIX4: bows and off-hands (no melee attack data).
+func _non_melee_power(bal: Balance) -> float:
+	if type == Type.RANGED and offhand_scene == null:
+		return bal.weapon_bow_power * (1.0 + bal.weapon_speed_weight * (attack_speed_mult - 1.0)) * attack_speed_mult
+	var score := -1.0
+	if offhand_scene != null:
+		var node := offhand_scene.instantiate()
+		if node.has_method("power_score"):
+			score = float(node.call("power_score", bal, self))
+		node.free()
+	if score >= 0.0:
+		return score
+	var r_mult: float = bal.weapon_price_rarity_mult[clampi(rarity, 0, bal.weapon_price_rarity_mult.size() - 1)]
+	return price / maxf(bal.weapon_fallback_ref_price * r_mult, 1.0) if price > 0 else 1.0
 
 
 static func _dps(attacks: Array[AttackData]) -> float:

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/effects/burst_effect.gd" id="1_fx"]
+[ext_resource type="Material" path="res://resources/fx_additive.tres" id="2_add"]
+
+[sub_resource type="Gradient" id="Ramp"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.6, 0.85, 1, 0.9, 0.3, 0.5, 1, 0)
+
+[node name="SkillCast" type="CPUParticles2D"]
+editor_description = "G4: quick bright flash on the player when a skill is cast (SkillCaster). Replace freely."
+material = ExtResource("2_add")
+emitting = false
+amount = 14
+lifetime = 0.3
+one_shot = true
+local_coords = true
+explosiveness = 1.0
+spread = 180.0
+gravity = Vector2(0, -60)
+initial_velocity_min = 40.0
+initial_velocity_max = 90.0
+damping_min = 200.0
+damping_max = 260.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color_ramp = SubResource("Ramp")
+script = ExtResource("1_fx")

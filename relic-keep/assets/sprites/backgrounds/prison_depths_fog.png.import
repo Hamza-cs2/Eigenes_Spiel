@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://wik85iwncxoy"
-path="res://.godot/imported/door.png-3ee73939605461ff1e6ac88070535c2f.ctex"
+uid="uid://bxhw5sx27qgho"
+path="res://.godot/imported/prison_depths_fog.png-ded14460f3c7e81f24cd5ff25ff87be0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/door.png"
-dest_files=["res://.godot/imported/door.png-3ee73939605461ff1e6ac88070535c2f.ctex"]
+source_file="res://assets/sprites/backgrounds/prison_depths_fog.png"
+dest_files=["res://.godot/imported/prison_depths_fog.png-ded14460f3c7e81f24cd5ff25ff87be0.ctex"]
 
 [params]
 

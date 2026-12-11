@@ -54,3 +54,11 @@ func _physics_process(delta: float) -> void:
 		charges_changed.emit(charges, max_charges)
 		if regen_sfx != "":
 			Audio.sfx(regen_sfx)
+
+
+func sustained_shots_per_second() -> float:
+	return 1.0 / maxf(regen_time, 0.05)
+
+
+func burst_shots() -> int:
+	return max_charges

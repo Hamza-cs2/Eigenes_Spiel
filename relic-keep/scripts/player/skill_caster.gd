@@ -28,4 +28,5 @@ func cast(slot: int) -> bool:
 	s.position = p.get_parent().to_local(p.global_position)
 	p.get_parent().add_child(s)
 	s.activate(p)
+	Effects.spawn_id(&"skill_cast", p.global_position + Vector2(0, -10)) # G4
 	return true

@@ -37,6 +37,8 @@ func apply(data: StatusData, stacks := 1) -> void:
 		s = {"data": data, "stacks": 0, "left": 0.0, "tick": data.tick_interval, "frozen": false, "fx": null}
 		_active[data.id] = s
 		s["fx"] = _make_fx(data)
+		if Balance.get_default().fx_status_pops:
+			Effects.spawn_id(&"status_pop", global_position + particle_offset, false, data.tint) # G4
 	if s["frozen"]:
 		return
 	s["stacks"] = mini(s["stacks"] + stacks, data.max_stacks)
@@ -110,6 +112,8 @@ func _tick(d: StatusData, stacks: int) -> void:
 		if _owner_node is Enemy:  # K5: player's status damage bonus
 			dmg = roundi(dmg * (1.0 + GameState.get_stat("status_damage")))
 		_owner_node.apply_status_damage(dmg, d.tint)
+		if Balance.get_default().fx_status_pops:
+			Effects.spawn_id(&"status_tick", global_position + particle_offset, false, d.tint) # G4
 
 
 func _end(id: StringName) -> void:

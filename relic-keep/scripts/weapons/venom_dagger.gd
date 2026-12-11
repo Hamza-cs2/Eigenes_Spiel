@@ -9,3 +9,7 @@ func _ready() -> void:
 	super()
 	for hb: Hitbox in [riposte_hitbox, stab_hitbox]:
 		hb.statuses = hit_statuses.duplicate()
+
+
+func _hit_status_count() -> int:
+	return hit_statuses.size()

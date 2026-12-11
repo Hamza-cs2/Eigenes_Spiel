@@ -803,3 +803,37 @@ Enemy (CharacterBody2D)
 - K3 skills store text keys in `skill_name`/`description`; names shown via `tr()` (`EquipmentPickup.equip_name`, `ItemDB.item_name_of`, slot bar).
 - `export_presets.cfg`: "Windows Desktop" -> `build/windows/RelicKeep.exe`, include filter `*.txt` (credits).
 - Q0: `GameState.fixed_seed` (0 = random). The core play test pins it + `seed()` and uses its own `user://test_core_meta_<pid>.json`; guarded keys are tracked from the first frame (magnet could take one before tracking began).
+
+## G4 – VFX + game feel
+- `Effects.spawn_id(id, world_pos, flip_x, tint)` loads `scenes/effects/<id>.tscn` (cached); all one-shots join group `vfx`, capped by `Balance.fx_max_active`. Ids: docs/ASSETS.md.
+- New one-shot scenes (CPUParticles2D root + burst_effect.gd, additive material `resources/fx_additive.tres`): `status_pop`, `status_tick`, `skill_cast`, `elite_spawn`, `collapse_dust` (not additive).
+- Hooks: StatusComponent apply/tick, SkillCaster.cast, EliteModifier.make_elite, CollapseFront.collapse_room, FallingRock impact (dust), shield / parry-dagger parry (hit-stop + shake).
+- Balance group "VFX / game feel (G4)": `hitstop_enabled/scale/max/parry`, `shake_scale/parry`, `fx_max_active`, `fx_max_particles`, `fx_status_pops`. Settings key `hitstop` (bool, default true, no UI yet) also disables hit-stop.
+## G1 – Player animations
+- `Player/Sprite` is now an `AnimatedSprite2D` (position (0,-16), feet on the body bottom, `sprite_frames` = `assets/sprites/player/player.tres`). `player.gd` only changed the `sprite` var type; it still sets modulate (dash/heavy/slam tints), visible (i-frame blink), scale (squash) and flip_h.
+- `Player/Animator` (Node, `scripts/player/player_animator.gd`, `PlayerAnimator`): read-only; `pick_animation()` maps player state -> animation (priority: death, hurt, drink, slam, dash, heavy_windup/heavy, attack_1..3, parry/block from the off-hand, jump/fall, land, run, idle). Attacks restart on every swing.
+- Art: `python3 tools/gen_sprites.py player` (spec `PLAYER`, poses `player_poses`); front hand at ~(5,-8) from the feet = `HeldWeapons/MainHand` grip.
+## R7 – Region tilesets + parallax backgrounds
+- `RegionData.tileset` (render-only TileSet, `assets/tiles/regions/<id>.tres`) + `RegionData.background_scene` (`scenes/backgrounds/<id>.tscn`): swap a region's look = change one field.
+- Collision is untouched: every room keeps its logical `Tiles` layer (`assets/tiles/tileset.tres`, atlas x 0/1 solid, 2 platform, 3 ledge); `Level` hides it and adds `RegionTiles.attach()` next to it.
+```
+Room
+├─ Tiles (TileMapLayer, logical, hidden, collision; script TileChangeNotifier set at runtime -> cells_changed)
+└─ TilesVisual (TileMapLayer, region_tiles.gd, region TileSet, no physics; auto-tiles from Tiles, re-tiles changed cells deferred)
+Level
+└─ Background (first child, Node2D z_index -100 absolute)
+   ├─ Far (Parallax2D scroll (0.1, 0), repeat x) └─ Sprite (512x256, y 104 = bottom of the 640x360 screen)
+   ├─ Mid (Parallax2D scroll (0.3, 0.3), repeat x+y) └─ Sprite (512x256)
+   └─ Fog (Parallax2D scroll (0.5, 0), autoscroll) └─ Sprite (512x256, god rays + ground fog)
+```
+- Auto-tiling: own 4-neighbour mask (no Terrain sets, cheaper), inner corners, deep fill, deterministic decorations (cell hash, no level RNG). Tunables `@export` on `RegionTiles`.
+- Art: `python3 tools/gen_tilesets.py [region ids]` (layout in docs/ASSETS.md "R7"). Hub/tutorial still use the old flat tiles.
+## FIX4 – HUD weapon names, hub/door sprites, keeper advice, route map fit, weapon power
+- **HUD:** `scenes/ui/hud_widgets/90_weapons.tscn` (was 60_weapons; 60 was shared with 60_statuses) – `WeaponsWidget` (VBoxContainer, `top_level`, anchored bottom-right, ends 4 px above the `SlotBar`) > `Main`, `Off` (Labels, right-aligned, ellipsis). Takes no space in `TopLeft/Widgets`. Slot tooltips (`HudSlotBar`) show weapon/skill names.
+- **Hub portal** `scenes/hub/portal.tscn`: Portal (Area2D) > `Sprite` (swirl sheet, hframes 4, tinted `tint`), `Arch` (stone archway, untinted), CollisionShape2D, Label, InputPrompt. Locked = dark swirl + grey arch.
+- **Exit door** `scenes/rooms/exit_door.tscn`: ExitDoor > `Sprite` (glow sheet, hframes 4, tinted by lock state), `Frame` (stone frame), RegionIcon, CollisionShape2D, Prompt.
+- **Codex lectern:** new art only (`assets/sprites/npcs/codex_lectern.png`). Art: `tools/gen_hub_props.py`.
+- **Old Keeper:** `scenes/npc/old_keeper.tscn` now uses `scripts/npc/old_keeper.gd` (`OldKeeper extends Npc`); the choice "Show me your wares" (did nothing) became "Any advice?" (`advice`) → a one-line dialog with a random hint from `advice_keys`.
+- **Route map (U8):** door names one per line; door/region names fill the act column, end in "…" and show the full name as tooltip.
+- **Weapon power (W11):** melee adds weighted knockback, control statuses (stun/freeze/root) and AoE (attacks with `spawn_scene`); bows use `weapon_bow_power`; off-hands score themselves via `OffHand.power_score(bal, weapon)` (Shield/TestBuckler: block, ParryDagger/VenomDagger: stab + parry, OffHandLauncher: sustained/burst damage + knockback). `price` is only used if that returns < 0. Factors: Balance group "Weapon power (FIX4)".
+- **Settings:** `settings_menu.tscn` Box/Grid > `HitstopLabel` (key `S_HITSTOP`) + `Hitstop` (CheckButton) → `MetaState.settings["hitstop"]` (bool, default true, saved); read with `SettingsMenu.hitstop_enabled()` (G4 reads the key in GameState).

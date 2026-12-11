@@ -212,3 +212,49 @@ static func get_default() -> Balance:
 @export var drop_min_bounce_speed := 60.0
 ## Drops spawned with no floor below within this distance stay where they are.
 @export var drop_max_fall_distance := 600.0
+@export_group("VFX / game feel (G4)")
+## Hit-stop (freeze frame) on hits/parries. Off = no hit-stop at all. Settings key "hitstop" (bool) can also turn it off.
+@export var hitstop_enabled := true
+## Multiplies every hit-stop duration; the result is capped at hitstop_max seconds.
+@export var hitstop_scale := 1.0
+@export var hitstop_max := 0.12
+@export var hitstop_parry := 0.08
+## Multiplies every camera shake (on top of the settings slider). 0 = no shake.
+@export var shake_scale := 1.0
+@export var shake_parry := 3.0
+## Max one-shot effects (group "vfx") alive at once; Effects.spawn skips new ones above this.
+@export var fx_max_active := 48
+## Max `amount` of one effect scene (checked by test_g4; keep particle counts low for iGPUs).
+@export var fx_max_particles := 64
+## Small pops on status apply / damage-over-time ticks.
+@export var fx_status_pops := true
+@export_group("Weapon power (FIX4)")
+## Melee: weighted knockback (light share / heavy share) that counts as 1.0 (Rusty Sword ≈ 145);
+## power += weight * clamp(kb / ref - 1, -cap, cap).
+@export var weapon_ref_knockback := 145.0
+@export var weapon_knockback_weight := 0.15
+@export var weapon_knockback_cap := 2.0
+## Statuses that take control of the enemy; each adds weapon_control_value (weighted by attack share * chance
+## for attack statuses, fully for weapon-wide ones) on top of weapon_status_value.
+@export var weapon_control_statuses: Array[String] = ["stun", "freeze", "root"]
+@export var weapon_control_value := 0.2
+## Attacks with a spawn_scene (shockwave / slam AoE), weighted by attack share.
+@export var weapon_aoe_value := 1.4
+## Bows (RANGED main hands without melee data): base power (then attack speed, statuses, two-handed mult).
+@export var weapon_bow_power := 1.15
+## Off-hand launchers (knives, crossbow): base + sustained dmg/s * w + burst dmg * w (dmg = damage_mult)
+## + knockback bonus (projectile_knockback vs weapon_ref_knockback, same weight/cap as melee).
+@export var offhand_launcher_base := 0.3
+@export var offhand_sustained_weight := 0.4
+@export var offhand_burst_weight := 0.3
+## Shields: (1 - front damage mult) * w + held move speed * w + parry window (s) * w + stun (s) * w + reflect mult * w.
+@export var offhand_block_weight := 0.4
+@export var offhand_move_weight := 0.2
+@export var offhand_parry_window_weight := 1.0
+@export var offhand_stun_weight := 0.08
+@export var offhand_reflect_weight := 0.05
+## Parry daggers: stab dmg/s / weapon_ref_dps * w + parry window * parry_window_weight + riposte mult * w
+## + stun * offhand_stun_weight + i-frames (s) * w; hit statuses add weapon_status_value each.
+@export var offhand_stab_weight := 0.6
+@export var offhand_riposte_weight := 0.1
+@export var offhand_iframes_weight := 0.3

@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/rooms/exit_door.gd" id="1_s"]
-[ext_resource type="Texture2D" path="res://assets/sprites/door.png" id="2_t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/level/exit_door_glow.png" id="2_t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/level/exit_door_frame.png" id="3_f"]
 
 [sub_resource type="RectangleShape2D" id="Shape"]
 size = Vector2(20, 32)
@@ -14,6 +15,11 @@ script = ExtResource("1_s")
 [node name="Sprite" type="Sprite2D" parent="."]
 position = Vector2(0, -16)
 texture = ExtResource("2_t")
+hframes = 4
+
+[node name="Frame" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+texture = ExtResource("3_f")
 
 [node name="RegionIcon" type="Sprite2D" parent="."]
 visible = false

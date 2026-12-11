@@ -9,6 +9,7 @@ Usage (from relic-keep/):
     python3 tools/gen_sprites.py              # all characters
     python3 tools/gen_sprites.py walker brute # only these ids
     python3 tools/gen_sprites.py --check      # only print the idle-frame fit report
+    python3 tools/gen_sprites.py player       # G1 player sheet (512x512, own layout: PLAYER_ANIMS)
 Then: godot --headless --path . --import
 
 Output per character id (see docs/ASSETS.md "G2"):
@@ -352,6 +353,19 @@ def draw_head(c, s, h, lean, p):
         c.seg(add(brim, fwd, -r * 0.85), add(brim, fwd, r * 0.85), 1, s.get("hat_band", pal["rim"]))
     if s.get("beard"):
         c.poly([add(h, fwd, r * 0.9), add(h, fwd - 0.6, r * 0.3), add(add(h, lean, r * 1.6), fwd, r * 0.3)], s["beard"])
+    if s.get("flame"):  # G1 player: ember wisp rising from the hood tip (fx layer, no outline)
+        fc = s["flame"]
+        t = p.get("t", 0.0)
+        ln = s.get("flame_len", 4.0) * (1.0 + glow * 0.35) * p.get("flame", 1.0)
+        tip = add(h, lean + math.pi * 1.2, r * 1.7)
+        n = 4
+        for i in range(n):
+            k = i / float(n - 1)
+            q = add(tip, lean + math.pi - 0.7 - p.get("flame_bend", 0.0) + math.sin(t * 2.1 + i * 1.3) * 0.3, ln * k)
+            col = mix(fc, rgb("fff0b4"), 0.5 * (1 - k))
+            rad = max(0.5, (1.0 - k * 0.75) * r * 0.42)
+            c.ell(q, rad, rad, col[:3] + (int(255 * (1 - k * 0.45)),), c.f)
+        c.glow(tip, fc, 1.0 + glow * 0.5)
     # eyes
     if eyes:
         squint = p.get("squint", False)
@@ -969,12 +983,14 @@ def write_frames(path, tex_path, F, meta):
     lines = ['[gd_resource type="SpriteFrames" format=3]', "",
              '[ext_resource type="Texture2D" path="%s" id="1_sheet"]' % tex_path, ""]
     anims = []
-    for name, row, n, fps, loop in meta:
+    for m in meta:
+        name, row, n, fps, loop = m[:5]
+        col0 = m[5] if len(m) > 5 else 0  # G1 player sheet: two animations per row
         refs = []
         for i in range(n):
             sid = "%s_%d" % (name, i)
             lines += ['[sub_resource type="AtlasTexture" id="%s"]' % sid, 'atlas = ExtResource("1_sheet")',
-                      "region = Rect2(%d, %d, %d, %d)" % (i * F, row * F, F, F), ""]
+                      "region = Rect2(%d, %d, %d, %d)" % ((col0 + i) * F, row * F, F, F), ""]
             refs.append('{\n"duration": 1.0,\n"texture": SubResource("%s")\n}' % sid)
         anims.append('{\n"frames": [%s],\n"loop": %s,\n"name": &"%s",\n"speed": %.1f\n}'
                      % (", ".join(refs), "true" if loop else "false", name, fps))
@@ -1077,6 +1093,9 @@ def main(argv):
         if i == "merchant_stall":
             build_stall()
             continue
+        if i == "player":
+            build_player(check)
+            continue
         if not build(i, check):
             bad.append(i)
     if not check and len(ids) == len(CHARS):
@@ -1084,6 +1103,153 @@ def main(argv):
         build_small_props()
     if bad:
         print("WARNING: idle sprite larger than hurtbox/0.72:", ", ".join(bad))
+
+
+# ------------------------------------------------------------------ G1 player
+
+# Sheet 512x512 = 16 columns x 16 rows of 32x32. Row r holds two animations: cols 0-7 and cols 8-15.
+# name, row, col0, frames, fps, loop
+PLAYER_ANIMS = [
+    ("idle", 0, 0, 4, 6.0, True), ("run", 0, 8, 6, 12.0, True),
+    ("jump", 1, 0, 2, 10.0, False), ("fall", 1, 8, 2, 8.0, True),
+    ("land", 2, 0, 2, 14.0, False), ("dash", 2, 8, 3, 20.0, False),
+    ("attack_1", 3, 0, 4, 18.0, False), ("attack_2", 3, 8, 4, 18.0, False),
+    ("attack_3", 4, 0, 4, 14.0, False), ("heavy_windup", 4, 8, 4, 12.0, False),
+    ("heavy", 5, 0, 4, 14.0, False), ("slam", 5, 8, 2, 12.0, True),
+    ("block", 6, 0, 2, 4.0, True), ("parry", 6, 8, 3, 16.0, False),
+    ("drink", 7, 0, 4, 8.0, True), ("hurt", 7, 8, 2, 10.0, False),
+    ("death", 8, 0, 6, 10.0, False),
+]
+PLAYER = dict(id="player", cat="player", F=32, pal="hero", hurt=(10, 18), style="player",
+              spec=humanoid(19, head="hood", eyes=2, eye_col=rgb("ffe6a0"), flame=rgb("ff8a2a"), flame_len=4.5,
+                            sw=8, hw=6, lw=2, aw=2, arm=7, head_r=3.0, body_col=rgb("343a5e"), head_col=rgb("2a2e4c"),
+                            leg_col=rgb("262a3e"), cape=rgb("a8382a"), boot=rgb("4a3428"), belt_col=rgb("6a4a2a")))
+PAL["hero"] = {n: rgb(c) for n, c in dict(out="0c0a14", base="343a5e", shade="22263e", light="5a628e", rim="5ee0d0",
+                                           glow="ffb43c", metal="9a9aa8", metal_d="55556a", skin="c8a088",
+                                           cloth="a8382a", wood="6a4a2a").items()}
+
+
+def player_poses(s):
+    """{anim: [pose, ...]} for the player. No weapon is drawn: S1 HeldWeapons puts the real one in the hand."""
+    leg = s["leg"]
+    base = dict(ua=0.1, fa=0.6, ub=-0.15, fb_=0.15)
+    sp = {}
+    sp["idle"] = [dict(base, bob=[0, 0, 1, 1][f], cape=[0, 0.5, 1, 0.5][f], t=f * 0.8,
+                       ua=base["ua"] + [0, 0.04, 0.08, 0.04][f]) for f in range(4)]
+    run = []
+    stride, lift = leg * 1.1, leg * 0.35
+    for f in range(6):
+        ph = f / 6.0 * 2 * math.pi
+        fx_ = math.sin(ph) * stride * 0.5
+        run.append(dict(ff=(fx_, max(0.0, math.cos(ph)) * lift), fb=(-fx_, max(0.0, -math.cos(ph)) * lift),
+                        bob=-1 if f % 3 == 1 else 0, cape=2.0 + math.sin(ph) * 0.6, lean=0.22, t=f * 1.1,
+                        ua=0.6 - math.sin(ph) * 0.5, fa=1.3 - math.sin(ph) * 0.4, ub=-0.2 + math.sin(ph) * 0.6,
+                        fb_=0.3 + math.sin(ph) * 0.4, flame_bend=0.4))
+    sp["run"] = run
+    sp["jump"] = [dict(ff=(2, 4), fb=(-2, 2), lean=0.05, ua=-0.4, fa=0.3, ub=-0.7, fb_=-0.3, cape=-1, t=0, flame_bend=-0.3),
+                  dict(ff=(3, 5), fb=(-1, 4), lean=0.1, ua=-0.2, fa=0.6, ub=-0.5, fb_=0.0, cape=-0.5, t=1, flame_bend=-0.3)]
+    sp["fall"] = [dict(ff=(2, 2), fb=(-3, 3), lean=-0.05, ua=2.2, fa=2.5, ub=-2.0, fb_=-2.3, cape=1.5, t=f * 1.5,
+                       flame_bend=-0.6, flame=1.3) for f in range(2)]
+    sp["land"] = [dict(base, crouch=3, ff=(3, 0), fb=(-3, 0), lean=0.15, ua=0.9, fa=1.2, cape=1.5),
+                  dict(base, crouch=1.5, ff=(2, 0), fb=(-2, 0), lean=0.08, cape=0.8)]
+    sp["dash"] = [dict(lean=0.55, crouch=1, ff=(5, 1), fb=(-5, 2), ua=-1.0, fa=-0.7, ub=-1.2, fb_=-0.9, cape=3.0,
+                       trail=a, t=f, flame_bend=0.9, flame=0.8) for f, a in enumerate([0.9, 0.7, 0.4])]
+    lunge = (leg * 0.5, 0)
+    sp["attack_1"] = [dict(ua=-0.6, fa=-0.9, ub=0.3, fb_=0.5, lean=-0.1, crouch=1),
+                      dict(ua=1.5, fa=1.6, ub=-0.4, fb_=-0.2, lean=0.25, ff=lunge, smear=(3.7, 1.5, 0.85)),
+                      dict(ua=1.0, fa=0.8, ub=-0.3, fb_=0.0, lean=0.2, ff=lunge, smear=(2.4, 0.9, 0.4)),
+                      dict(base, lean=0.05)]
+    sp["attack_2"] = [dict(ua=1.0, fa=0.6, ub=-0.3, fb_=0.0, lean=0.1, crouch=1.5),
+                      dict(ua=2.5, fa=2.8, ub=-0.6, fb_=-0.3, lean=-0.1, ff=lunge, smear=(0.9, 2.9, 0.85)),
+                      dict(ua=2.7, fa=3.0, ub=-0.5, fb_=-0.2, lean=-0.12, ff=lunge, smear=(1.9, 3.0, 0.4)),
+                      dict(base, lean=0.0)]
+    sp["attack_3"] = [dict(ua=2.9, fa=3.1, ub=2.4, fb_=2.8, lean=-0.25, crouch=1.5, glow=0.6),
+                      dict(ua=1.6, fa=1.5, ub=1.4, fb_=1.3, lean=0.35, crouch=1, ff=(leg * 0.7, 0), smear=(3.4, 1.0, 0.95), glow=0.8),
+                      dict(ua=1.0, fa=0.7, ub=0.9, fb_=0.7, lean=0.3, crouch=2, ff=(leg * 0.7, 0), smear=(2.0, 0.7, 0.45)),
+                      dict(base, lean=0.1, crouch=0.5)]
+    sp["heavy_windup"] = [dict(ua=-0.8 - 1.8 * k, fa=-1.0 - 2.0 * k, ub=0.4 + 0.6 * k, fb_=0.6 + 0.8 * k,
+                               lean=-0.28 * k, crouch=2.5 * k, glow=1.2 * k, ff=(leg * 0.35, 0), fb=(-leg * 0.35, 0),
+                               cape=-1, t=f, flame=1.0 + 0.4 * k, dx=(1 if f == 3 else 0))
+                          for f, k in enumerate([0.3, 0.6, 0.9, 1.0])]
+    hl = (leg * 0.8, 0)
+    sp["heavy"] = [dict(ua=1.6, fa=1.7, ub=1.2, fb_=1.4, lean=0.45, crouch=2, ff=hl, smear=(4.0, 1.4, 1.0), glow=1.0),
+                   dict(ua=1.2, fa=1.0, ub=1.0, fb_=0.9, lean=0.4, crouch=2.5, ff=hl, smear=(2.6, 0.8, 0.6), glow=0.6),
+                   dict(ua=0.8, fa=0.6, ub=0.6, fb_=0.5, lean=0.3, crouch=2, ff=hl),
+                   dict(base, lean=0.12, crouch=1)]
+    sp["slam"] = [dict(ua=0.15, fa=0.05, ub=-0.1, fb_=0.0, ff=(3, 6), fb=(-2, 5), lean=0.05, vtrail=a, cape=-2,
+                       flame_bend=-1.2, flame=1.4, t=f * 2, glow=0.5) for f, a in enumerate([0.9, 0.6])]
+    sp["block"] = [dict(ua=1.3, fa=2.3, ub=-0.3, fb_=0.0, lean=-0.05, crouch=1.2 + 0.4 * f, ff=(3, 0), fb=(-3, 0),
+                        t=f) for f in range(2)]
+    sp["parry"] = [dict(ua=1.7, fa=2.0, ub=-0.5, fb_=-0.2, lean=0.2, crouch=1, ff=lunge, glow=1.5, streak=(1.9, 4)),
+                   dict(ua=1.5, fa=1.7, ub=-0.4, fb_=-0.1, lean=0.15, crouch=1, ff=lunge, glow=0.8),
+                   dict(base, lean=0.05)]
+    sp["drink"] = [dict(ua=0.9 + 0.1 * (f % 2), fa=2.7, ub=-0.2, fb_=0.1, lean=-0.18 - 0.04 * (f % 2), flask=True,
+                        bob=[0, 0, 1, 1][f], t=f) for f in range(4)]
+    sp["hurt"] = [dict(ua=-0.8, fa=-0.3, ub=-1.0, fb_=-0.6, lean=-0.35, dx=-1, squint=True, crouch=1, cape=1.5),
+                  dict(ua=-0.4, fa=0.2, ub=-0.6, fb_=-0.2, lean=-0.2, dx=-1, squint=True, cape=1)]
+    for k in sp:
+        for q in sp[k]:
+            for key, val in base.items():
+                q.setdefault(key, val)
+    return sp
+
+
+def render_player_pose(pose):
+    pal = PAL[PLAYER["pal"]]
+    s = PLAYER["spec"]
+    c = Ctx(PLAYER["F"], pal)
+    hand = draw_humanoid(c, s, pose)
+    if pose.get("flask"):  # green flask at the mouth
+        q = add(hand, math.pi * 0.85, 1.5)
+        c.d.rectangle([round(q[0] - 1), round(q[1] - 2), round(q[0] + 1), round(q[1] + 1)], fill=rgb("3aa85a"))
+        c.glow(q, rgb("8aff9a"), 1.0)
+    a = pose.get("trail")
+    if a:  # dash afterimage streaks behind the body
+        for k, (dy, ln) in enumerate(((-14, 9), (-9, 12), (-4, 8))):
+            x0 = c.C - 5
+            c.seg((x0, c.G + dy), (x0 - ln, c.G + dy), 1, lighter(pal["rim"], 0.3)[:3] + (int(200 * a) - k * 30,), c.f)
+    a = pose.get("vtrail")
+    if a:  # slam: speed lines above the head
+        for dx, ln in ((-4, 6), (0, 9), (4, 6)):
+            top = c.G - 22
+            c.seg((c.C + dx, top), (c.C + dx, top - ln), 1, lighter(pal["glow"], 0.3)[:3] + (int(200 * a),), c.f)
+    return c.finish(), hand
+
+
+def build_player(check_only=False):
+    ch = dict(PLAYER)
+    F = ch["F"]
+    sp = player_poses(ch["spec"])
+    frames, hands = {}, {}
+    for name, *_ in PLAYER_ANIMS:
+        if name == "death":
+            continue
+        out = [render_player_pose(q) for q in sp[name]]
+        frames[name] = [o[0] for o in out]
+        hands[name] = [o[1] for o in out]
+    frames["death"] = death_frames(ch, frames["hurt"][0])
+    bb = frames["idle"][0].getbbox()
+    oy = bb[3] - F
+    ox = F // 2
+    vis_w, vis_h = bb[2] - bb[0], bb[3] - bb[1]
+    feet_y = oy + F  # canvas y of the frame's bottom edge
+    h = hands["idle"][0]
+    print("player            F=32  idle vis %dx%d (x %d..%d)  hand rel. feet (%.1f, %.1f)"
+          % (vis_w, vis_h, bb[0] - F, bb[2] - F, h[0] - F, h[1] - feet_y))
+    if check_only:
+        return True
+    sheet = Image.new("RGBA", (16 * F, 16 * F), (0, 0, 0, 0))
+    meta = []
+    for name, row, col0, n, fps, loop in PLAYER_ANIMS:
+        imgs = frames[name][:8]
+        for i, img in enumerate(imgs):
+            sheet.alpha_composite(img.crop((ox, oy, ox + F, oy + F)), ((col0 + i) * F, row * F))
+        meta.append((name, row, len(imgs), fps, loop, col0))
+    png_rel = "assets/sprites/player/player.png"
+    os.makedirs(os.path.join(ROOT, "assets/sprites/player"), exist_ok=True)
+    sheet.save(os.path.join(ROOT, png_rel))
+    write_frames(os.path.join(ROOT, "assets/sprites/player/player.tres"), "res://" + png_rel, F, meta)
+    return True
 
 
 if __name__ == "__main__":
