@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/qa/weapon_drop_sim.gd" id="1_s"]
+
+[node name="WeaponDropSim" type="Node"]
+script = ExtResource("1_s")

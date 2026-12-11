@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_data.gd" id="2_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/rusty_sword.png" id="3_t"]
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2_a")
+windup = 0.05
+active = 0.1
+recovery = 0.14
+damage_mult = 0.95
+hitbox_size = Vector2(26, 20)
+hitbox_offset = Vector2(14, -10)
+lunge = 0.0
+knockback = 70.0
+anim = "slash"
+statuses = Array[String]([])
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2_a")
+windup = 0.05
+active = 0.1
+recovery = 0.14
+damage_mult = 0.95
+hitbox_size = Vector2(26, 20)
+hitbox_offset = Vector2(14, -10)
+lunge = 0.0
+knockback = 70.0
+anim = "slash_up"
+statuses = Array[String]([])
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2_a")
+windup = 0.05
+active = 0.1
+recovery = 0.14
+damage_mult = 1.52
+hitbox_size = Vector2(26, 20)
+hitbox_offset = Vector2(14, -10)
+lunge = 0.0
+knockback = 180.0
+anim = "slash_big"
+statuses = Array[String]([])
+
+[sub_resource type="Resource" id="h1"]
+script = ExtResource("2_a")
+windup = 0.3
+active = 0.12
+recovery = 0.3
+damage_mult = 2.38
+hitbox_size = Vector2(40, 30)
+hitbox_offset = Vector2(20, -12)
+lunge = 150.0
+knockback = 260.0
+anim = "heavy"
+statuses = Array[String]([])
+
+[resource]
+script = ExtResource("1_w")
+id = "worn_sword"
+weapon_name = "Worn Sword"
+type = 0
+rarity = 0
+icon = ExtResource("3_t")
+sprite = ExtResource("3_t")
+light_combo = Array[ExtResource("2_a")]([SubResource("a1"), SubResource("a2"), SubResource("a3")])
+heavy = SubResource("h1")
+statuses = Array[String]([])
+price = 15
+attack_speed_mult = 1.0
+description = "Starter blade, chipped and dull. Replace it soon."
+lootable = false

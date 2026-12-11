@@ -172,3 +172,9 @@ One 16x16 PNG per content id (single frame, pow2; repaint at 16x16 or 32x32 – 
 - Look per id: `SPEC` table in `tools/make_icons.gd` (shape + primary + accent colour; upgrades by `stat` in `STAT_SPEC`, unknown ids by id keyword). Shapes: `tools/icon_art.gd` (sword, bow, ring, amulet, gem, scroll, skull, rune, potion, crown, flame, ...).
 - World pickups (relic, weapon/skill, blueprint, shop offer, defense relic, shard, key) all use `scenes/items/pickup_visual.tscn`: icon scaled to `world_size` (32 px; shop/defense 24, key 16, shard 12), rarity outline shader `scenes/items/pickup_outline.gdshader`, radial glow (GradientTexture2D), bob. Swap pickup look there.
 - Old `assets/sprites/item.png`, `relic.png` (defense relic fallback), `key.png`, `items/shard.png`, `skills/<id>.png`, `weapons/<id>.png` stay as in-world/skill/held sprites.
+## S1 held (in-hand) weapon sprites – NOT UI icons
+- `assets/sprites/weapons_held/<weapon id>.png` – 32x32, single frame, one per weapon id (incl. `worn_*`). Drawn by `scenes/player/held_weapons.tscn` on Player/AttackPivot.
+  Convention: weapon points **up**, grip at pixel **(16,24)** (= rotation point), facing right (flipped by code). Repaint a file in place to replace it; nothing else changes.
+- `assets/sprites/weapons_held/kinds/<kind>.png` – 32x32 silhouettes: sword, greatsword, rapier, dagger, axe, mace, spear, hammer, bow, crossbow, knives, shield. Fallback textures (sword = 1H, greatsword = 2H, bow = ranged, shield = off-hand) for weapons without their own file.
+- Generator: `godot --headless --path . res://tools/make_held_weapons.tscn [-- --force]` (only writes missing files unless `--force`; kind + tint per id in `IDS`). Then `godot --headless --import`.
+- `WeaponData.icon` / `sprite` are not used for in-hand art. Off-hands whose scene draws its own sprite (hand crossbow, shield while blocking) hide the held sprite meanwhile.

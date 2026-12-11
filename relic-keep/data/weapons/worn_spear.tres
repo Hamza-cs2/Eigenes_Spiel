@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_data.gd" id="2_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/spear.png" id="3_t"]
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2_a")
+windup = 0.1
+active = 0.1
+recovery = 0.2
+damage_mult = 1.1
+hitbox_size = Vector2(52, 10)
+hitbox_offset = Vector2(30, -12)
+lunge = 60
+knockback = 110
+anim = "slash"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2_a")
+windup = 0.1
+active = 0.1
+recovery = 0.2
+damage_mult = 1.1
+hitbox_size = Vector2(52, 10)
+hitbox_offset = Vector2(30, -12)
+lunge = 60
+knockback = 110
+anim = "slash_up"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2_a")
+windup = 0.1
+active = 0.1
+recovery = 0.2
+damage_mult = 1.53
+hitbox_size = Vector2(52, 10)
+hitbox_offset = Vector2(30, -12)
+lunge = 120
+knockback = 180
+anim = "slash_big"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="h1"]
+script = ExtResource("2_a")
+windup = 0.3
+active = 0.14
+recovery = 0.32
+damage_mult = 2.55
+hitbox_size = Vector2(64, 12)
+hitbox_offset = Vector2(36, -12)
+lunge = 320
+knockback = 250
+anim = "heavy"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[resource]
+script = ExtResource("1_w")
+id = "worn_spear"
+weapon_name = "Worn Spear"
+type = 1
+rarity = 0
+icon = ExtResource("3_t")
+sprite = ExtResource("3_t")
+light_combo = Array[ExtResource("2_a")]([SubResource("a1"), SubResource("a2"), SubResource("a3")])
+heavy = SubResource("h1")
+statuses = Array[String]([])
+price = 15
+attack_speed_mult = 0.95
+description = "Starter spear with a cracked shaft. Replace it soon."
+lootable = false

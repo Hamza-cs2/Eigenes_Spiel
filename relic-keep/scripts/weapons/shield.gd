@@ -23,10 +23,19 @@ var parry_left := 0.0
 var _rare := false
 
 @onready var reflect_area: Area2D = $ReflectArea
+## S1: the shield sprite only shows while blocking; otherwise the player's HeldWeapons draws it.
+@onready var _block_sprite: CanvasItem = get_node_or_null("ReflectArea/Sprite2D")
+
+
+func _ready() -> void:
+	if _block_sprite:
+		_block_sprite.visible = false
 
 
 func on_press(player: Node2D) -> void:
 	held = true
+	if _block_sprite:
+		_block_sprite.visible = true
 	_rare = GameState.off_hand != null and GameState.off_hand.rarity >= ItemData.Rarity.RARE
 	parry_left = rare_parry_window if _rare else parry_window
 	_place(player)
@@ -35,6 +44,8 @@ func on_press(player: Node2D) -> void:
 func on_release(_player: Node2D) -> void:
 	held = false
 	parry_left = 0.0
+	if _block_sprite:
+		_block_sprite.visible = false
 
 
 func on_hold(player: Node2D, delta: float) -> void:

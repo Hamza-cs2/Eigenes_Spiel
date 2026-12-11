@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1_w"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_data.gd" id="2_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/war_hammer.png" id="3_t"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/hammer_shockwave.tscn" id="5_sw"]
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2_a")
+windup = 0.16
+active = 0.12
+recovery = 0.28
+damage_mult = 1.35
+hitbox_size = Vector2(34, 28)
+hitbox_offset = Vector2(18, -12)
+lunge = 0
+knockback = 200
+anim = "slash"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2_a")
+windup = 0.16
+active = 0.12
+recovery = 0.28
+damage_mult = 1.35
+hitbox_size = Vector2(34, 28)
+hitbox_offset = Vector2(18, -12)
+lunge = 0
+knockback = 200
+anim = "slash_up"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2_a")
+windup = 0.16
+active = 0.12
+recovery = 0.28
+damage_mult = 1.95
+hitbox_size = Vector2(34, 28)
+hitbox_offset = Vector2(18, -12)
+lunge = 0
+knockback = 300
+anim = "slash_big"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+
+[sub_resource type="Resource" id="h1"]
+script = ExtResource("2_a")
+windup = 0.5
+active = 0.14
+recovery = 0.42
+damage_mult = 3.0
+hitbox_size = Vector2(40, 34)
+hitbox_offset = Vector2(20, -14)
+lunge = 0
+knockback = 360
+anim = "heavy"
+statuses = Array[String]([])
+status_chance = 1
+crit_bonus = 0
+spawn_scene = ExtResource("5_sw")
+
+[resource]
+script = ExtResource("1_w")
+id = "worn_war_hammer"
+weapon_name = "Worn War Hammer"
+type = 1
+rarity = 0
+icon = ExtResource("3_t")
+sprite = ExtResource("3_t")
+light_combo = Array[ExtResource("2_a")]([SubResource("a1"), SubResource("a2"), SubResource("a3")])
+heavy = SubResource("h1")
+statuses = Array[String]([])
+price = 15
+attack_speed_mult = 0.8
+description = "Starter hammer, the head wobbles. Replace it soon."
+lootable = false
