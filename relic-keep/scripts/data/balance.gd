@@ -212,3 +212,19 @@ static func get_default() -> Balance:
 @export var drop_min_bounce_speed := 60.0
 ## Drops spawned with no floor below within this distance stay where they are.
 @export var drop_max_fall_distance := 600.0
+@export_group("VFX / game feel (G4)")
+## Hit-stop (freeze frame) on hits/parries. Off = no hit-stop at all. Settings key "hitstop" (bool) can also turn it off.
+@export var hitstop_enabled := true
+## Multiplies every hit-stop duration; the result is capped at hitstop_max seconds.
+@export var hitstop_scale := 1.0
+@export var hitstop_max := 0.12
+@export var hitstop_parry := 0.08
+## Multiplies every camera shake (on top of the settings slider). 0 = no shake.
+@export var shake_scale := 1.0
+@export var shake_parry := 3.0
+## Max one-shot effects (group "vfx") alive at once; Effects.spawn skips new ones above this.
+@export var fx_max_active := 48
+## Max `amount` of one effect scene (checked by test_g4; keep particle counts low for iGPUs).
+@export var fx_max_particles := 64
+## Small pops on status apply / damage-over-time ticks.
+@export var fx_status_pops := true

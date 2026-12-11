@@ -11,6 +11,7 @@ const FREE_DELAY := 0.1
 
 
 func _ready() -> void:
+	add_to_group(&"vfx") # G4: Effects.spawn caps how many are alive
 	one_shot = true
 	emitting = true
 	restart()

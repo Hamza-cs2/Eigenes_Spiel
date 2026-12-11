@@ -31,6 +31,8 @@ func _physics_process(delta: float) -> void:
 	var hit := get_world_2d().direct_space_state.intersect_ray(q)
 	if not hit.is_empty() or _age > lifetime:
 		landed = true
+		if not hit.is_empty():
+			Effects.dust(hit["position"]) # G4: impact dust
 		hitbox.set_active(false)
 		queue_free()
 		return

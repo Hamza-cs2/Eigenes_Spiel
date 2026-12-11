@@ -1,8 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/effects/burst_effect.gd" id="1_s"]
+[ext_resource type="Material" path="res://resources/fx_additive.tres" id="g4_add"]
 
 [node name="FireBombExplosion" type="CPUParticles2D"]
+material = ExtResource("g4_add")
 editor_description = "Placeholder one-shot burst. Replace freely."
 script = ExtResource("1_s")
 emitting = false
