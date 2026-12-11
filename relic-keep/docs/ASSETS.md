@@ -215,3 +215,21 @@ All effects = `scenes/effects/<id>.tscn`, CPUParticles2D, no textures (1–4 px 
 - One-shot (burst_effect.gd, self-freeing): `hit_spark`, `heavy_hit_spark`, `enemy_death_burst`, `player_hurt_burst`, `parry_flash`, `riposte_flash`, `flask_heal`, `dust_puff`, `gold_burst`, `scroll_burst`, `pickup_sparkle`, `ember_burst`, `bear_trap_snap`, `fire_bomb_explosion`, `frost_nova_burst`, `relic_barrier_break`, `shadow_step_puff`
 - New in G4 (one-shot): `status_pop` (status applied, tinted with status color), `status_tick` (DoT tick, tinted), `skill_cast` (any skill cast), `elite_spawn` (enemy became elite, affix color), `collapse_dust` (collapse reaches a room)
 - Looping (hang on their owner): `status_burn`, `status_poison`, `status_bleed`, `status_freeze`, `status_stun` (StatusData.effect_scene), `elite_aura`, `curse_motes`
+## G1 player sprite (`python3 tools/gen_sprites.py player`, then `godot --headless --import`)
+Hooded, caped hero (indigo cloak, ember-red cape, teal rim light, glowing eyes, ember wisp on the hood tip); no weapon drawn (S1 `HeldWeapons` adds it at the front hand, grip ~(5,-8) from the feet).
+- `assets/sprites/player/player.png` 512x512 = **16 columns x 16 rows** of 32x32 frames; each row holds two animations (cols 0-7 and 8-15). `player.tres` = SpriteFrames on `Player/Sprite` (AnimatedSprite2D at (0,-16): feet on the bottom pixel row).
+
+| Row | cols 0-7 (frames, fps, loop) | cols 8-15 (frames, fps, loop) |
+|---|---|---|
+| 0 | `idle` 4, 6, yes | `run` 6, 12, yes |
+| 1 | `jump` 2, 10, no | `fall` 2, 8, yes |
+| 2 | `land` 2, 14, no | `dash` 3, 20, no |
+| 3 | `attack_1` 4, 18, no | `attack_2` 4, 18, no |
+| 4 | `attack_3` 4, 14, no | `heavy_windup` 4, 12, no |
+| 5 | `heavy` 4, 14, no | `slam` 2, 12, yes |
+| 6 | `block` 2, 4, yes | `parry` 3, 16, no |
+| 7 | `drink` 4, 8, yes | `hurt` 2, 10, no |
+| 8 | `death` 6, 10, no | – |
+| 9-15 | spare | spare |
+
+Hand-painted sheet: same path, size and cell layout (or edit `player.tres` regions), then stop re-generating `player`. The old `assets/sprites/player.png` is no longer used by the player scene.

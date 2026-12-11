@@ -93,7 +93,7 @@ const AIM_MAX_DOWN := 14.0
 ## Without direction keys, the swing may also turn around to an enemy this close behind you.
 const AIM_TURN_RANGE := 28.0
 
-@onready var sprite: Sprite2D = $Sprite
+@onready var sprite: AnimatedSprite2D = $Sprite
 @onready var status: StatusComponent = get_node_or_null("StatusComponent")
 @onready var flask: Flask = get_node_or_null("Flask")
 @onready var attack_pivot: Node2D = $AttackPivot

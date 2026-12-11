@@ -809,3 +809,7 @@ Enemy (CharacterBody2D)
 - New one-shot scenes (CPUParticles2D root + burst_effect.gd, additive material `resources/fx_additive.tres`): `status_pop`, `status_tick`, `skill_cast`, `elite_spawn`, `collapse_dust` (not additive).
 - Hooks: StatusComponent apply/tick, SkillCaster.cast, EliteModifier.make_elite, CollapseFront.collapse_room, FallingRock impact (dust), shield / parry-dagger parry (hit-stop + shake).
 - Balance group "VFX / game feel (G4)": `hitstop_enabled/scale/max/parry`, `shake_scale/parry`, `fx_max_active`, `fx_max_particles`, `fx_status_pops`. Settings key `hitstop` (bool, default true, no UI yet) also disables hit-stop.
+## G1 – Player animations
+- `Player/Sprite` is now an `AnimatedSprite2D` (position (0,-16), feet on the body bottom, `sprite_frames` = `assets/sprites/player/player.tres`). `player.gd` only changed the `sprite` var type; it still sets modulate (dash/heavy/slam tints), visible (i-frame blink), scale (squash) and flip_h.
+- `Player/Animator` (Node, `scripts/player/player_animator.gd`, `PlayerAnimator`): read-only; `pick_animation()` maps player state -> animation (priority: death, hurt, drink, slam, dash, heavy_windup/heavy, attack_1..3, parry/block from the off-hand, jump/fall, land, run, idle). Attacks restart on every swing.
+- Art: `python3 tools/gen_sprites.py player` (spec `PLAYER`, poses `player_poses`); front hand at ~(5,-8) from the feet = `HeldWeapons/MainHand` grip.
