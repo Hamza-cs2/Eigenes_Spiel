@@ -3,10 +3,14 @@
 [ext_resource type="Script" path="res://scripts/level/region_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/level/decorators/crumble_decorator.gd" id="3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/regions/ossuary.png" id="q1_icon"]
+[ext_resource type="TileSet" path="res://assets/tiles/regions/ossuary.tres" id="r7_tiles"]
+[ext_resource type="PackedScene" path="res://scenes/backgrounds/ossuary.tscn" id="r7_bg"]
 
 [resource]
 script = ExtResource("1")
 icon = ExtResource("q1_icon")
+tileset = ExtResource("r7_tiles")
+background_scene = ExtResource("r7_bg")
 id = "ossuary"
 order = 2
 name_key = "REGION_OSSUARY"

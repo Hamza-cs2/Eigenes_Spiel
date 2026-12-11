@@ -803,3 +803,18 @@ Enemy (CharacterBody2D)
 - K3 skills store text keys in `skill_name`/`description`; names shown via `tr()` (`EquipmentPickup.equip_name`, `ItemDB.item_name_of`, slot bar).
 - `export_presets.cfg`: "Windows Desktop" -> `build/windows/RelicKeep.exe`, include filter `*.txt` (credits).
 - Q0: `GameState.fixed_seed` (0 = random). The core play test pins it + `seed()` and uses its own `user://test_core_meta_<pid>.json`; guarded keys are tracked from the first frame (magnet could take one before tracking began).
+## R7 – Region tilesets + parallax backgrounds
+- `RegionData.tileset` (render-only TileSet, `assets/tiles/regions/<id>.tres`) + `RegionData.background_scene` (`scenes/backgrounds/<id>.tscn`): swap a region's look = change one field.
+- Collision is untouched: every room keeps its logical `Tiles` layer (`assets/tiles/tileset.tres`, atlas x 0/1 solid, 2 platform, 3 ledge); `Level` hides it and adds `RegionTiles.attach()` next to it.
+```
+Room
+├─ Tiles (TileMapLayer, logical, hidden, collision; script TileChangeNotifier set at runtime -> cells_changed)
+└─ TilesVisual (TileMapLayer, region_tiles.gd, region TileSet, no physics; auto-tiles from Tiles, re-tiles changed cells deferred)
+Level
+└─ Background (first child, Node2D z_index -100 absolute)
+   ├─ Far (Parallax2D scroll (0.1, 0), repeat x) └─ Sprite (512x256, y 104 = bottom of the 640x360 screen)
+   ├─ Mid (Parallax2D scroll (0.3, 0.3), repeat x+y) └─ Sprite (512x256)
+   └─ Fog (Parallax2D scroll (0.5, 0), autoscroll) └─ Sprite (512x256, god rays + ground fog)
+```
+- Auto-tiling: own 4-neighbour mask (no Terrain sets, cheaper), inner corners, deep fill, deterministic decorations (cell hash, no level RNG). Tunables `@export` on `RegionTiles`.
+- Art: `python3 tools/gen_tilesets.py [region ids]` (layout in docs/ASSETS.md "R7"). Hub/tutorial still use the old flat tiles.
