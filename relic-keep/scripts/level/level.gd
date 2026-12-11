@@ -38,6 +38,9 @@ static var VAULT_CHANCE: float = Balance.get_default().vault_chance
 const MAX_ATTEMPTS := 60
 ## Max rooms connected to each other only by up/down exits (one vertical "column").
 const MAX_VERTICAL_GROUP := 3
+## Route doors in one room: distance between doors, min distance of a door's centre to the wall (px).
+const DOOR_SPACING := 28.0
+const DOOR_WALL_MARGIN := 12.0
 const OPPOSITE := [RoomExit.Dir.RIGHT, RoomExit.Dir.LEFT, RoomExit.Dir.DOWN, RoomExit.Dir.UP]
 
 ## Normal (non-hard) regions from data/regions/*.tres; index = region_index.
@@ -449,8 +452,9 @@ func _instantiate(plan: Array) -> void:
 					if ids.is_empty():
 						ids.append(exit_options[end_door_i % exit_options.size()])
 					end_door_i += ids.size()
+					var offs := _door_offsets(room, ids.size())
 					for k in ids.size():
-						var door := _add_route_door(room, ids[k], (k - (ids.size() - 1) / 2.0) * 28.0)
+						var door := _add_route_door(room, ids[k], offs[k])
 						door.set_locked(false)
 						door.prompt.text = door.get_meta("open_text")
 					continue
@@ -465,8 +469,9 @@ func _instantiate(plan: Array) -> void:
 			RoomTemplate.RoomType.BOSS:
 				if not exit_options.is_empty():
 					var arena := room as BossArena
+					var offs := _door_offsets(room, exit_options.size())
 					for i in exit_options.size():
-						var d := _add_route_door(room, exit_options[i], (i - (exit_options.size() - 1) / 2.0) * 28.0)
+						var d := _add_route_door(room, exit_options[i], offs[i])
 						d.set_locked(true)
 						d.prompt.text = "Sealed - defeat the boss"
 						arena.exit_doors.append(d)
@@ -594,6 +599,23 @@ func _pick_exit_regions(count: int) -> Array:
 	var options := range(regions().size()).filter(func(i: int) -> bool: return i != region_index)
 	_shuffle(options)
 	return options.slice(0, count)
+
+
+## Q2: x offsets (from LevelExit) for `count` doors, DOOR_SPACING apart, shifted as a group so
+## every door stays inside the room's walls (3 doors next to a wall used to end up inside it).
+func _door_offsets(room: RoomTemplate, count: int) -> Array[float]:
+	var base := (room.get_node("LevelExit") as Marker2D).position.x
+	var lo := RoomExit.BORDER * TILE + DOOR_WALL_MARGIN - base
+	var hi := (room.size_tiles.x - RoomExit.BORDER) * TILE - DOOR_WALL_MARGIN - base
+	var out: Array[float] = []
+	for i in count:
+		out.append((i - (count - 1) / 2.0) * DOOR_SPACING)
+	if out.is_empty():
+		return out
+	var shift := maxf(minf(0.0, hi - out[-1]), lo - out[0])
+	for i in count:
+		out[i] += shift
+	return out
 
 
 ## Exit door to region `id` (hard regions get the skull marker). x_offset spreads several doors.
