@@ -463,6 +463,33 @@ def draw_deco(m, kind, rng):
     return img
 
 
+DECO_SOLID = {"skull", "bones", "mushroom", "candle", "cross", "rocks", "crystal", "cog", "bolts", "twig", "drift"}
+
+
+def polish_deco(img, m, kind):
+    """Polish: solid deco props get light from the upper-left, a shadow side and a closed dark outline,
+    so they read like the characters. Thin/soft decos (grass, chains, webs, drips, roots) stay as drawn."""
+    if kind not in DECO_SOLID:
+        return img
+    src = img.copy()
+    sp, px = src.load(), img.load()
+    op = lambda x, y: 0 <= x < T and 0 <= y < T and sp[x, y][3] > 0
+    for y in range(T):
+        for x in range(T):
+            c = sp[x, y]
+            if c[3] == 0:
+                if any(op(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) and y < T - 1:
+                    px[x, y] = m.out
+                continue
+            if c[:3] == m.out[:3] or c[:3] == m.p["glow"][:3]:
+                continue
+            if not op(x - 1, y) or not op(x, y - 1):
+                px[x, y] = mix(c, (255, 255, 255, 255), 0.18)
+            elif not op(x + 1, y) or not op(x, y + 1):
+                px[x, y] = darker(c, 0.25)
+    return img
+
+
 def make_sheet(rid):
     m = Mat(rid)
     rng = random.Random(rid)
@@ -478,7 +505,7 @@ def make_sheet(rid):
         sheet.paste(draw_platform(m, part), (part * T, 3 * T))
     sheet.paste(draw_ledge(m), (4 * T, 3 * T))
     for i, kind in enumerate(m.st["deco"]):
-        sheet.paste(draw_deco(m, kind, rng), ((5 + i) * T, 3 * T))
+        sheet.paste(polish_deco(draw_deco(m, kind, rng), m, kind), ((5 + i) * T, 3 * T))
     return sheet
 
 
