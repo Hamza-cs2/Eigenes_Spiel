@@ -94,6 +94,7 @@ def lighter(c, t=0.35):
 
 # ------------------------------------------------------------------ geometry helpers
 
+BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 SHADE_EDGE = 0.28  # polish: how dark the lower/right edge band of every body gets (0 = off)
 
 
@@ -163,6 +164,34 @@ class Ctx:
     def glow(self, p, col=None, strength=1.0):
         self.glows.append((R(p), col or self.pal["glow"], strength))
 
+    def form_shade(self, px, alpha):
+        """Polish for big sprites (bosses): round the large flat areas. Per row, each opaque run is lit on
+        its left quarter and shaded (ordered dither) on its right third, so torsos/robes read as volumes."""
+        S = self.size
+        out = self.pal["out"][:3]
+        for y in range(S):
+            x = 0
+            while x < S:
+                if not alpha[x][y]:
+                    x += 1
+                    continue
+                x0 = x
+                while x < S and alpha[x][y]:
+                    x += 1
+                n = x - x0
+                if n < 8:
+                    continue
+                for i in range(n):
+                    c = px[x0 + i, y]
+                    if c[:3] == out:
+                        continue
+                    t = i / (n - 1)
+                    b = BAYER4[y % 4][(x0 + i) % 4]
+                    if t < 0.22:
+                        px[x0 + i, y] = lighter(c, 0.12)
+                    elif t > 0.62 and (t - 0.62) * 2.6 * 16 > b:
+                        px[x0 + i, y] = darker(c, 0.22)
+
     def finish(self):
         """Rim light + outline on the body layer, then fx + glows on top."""
         img = self.body
@@ -170,6 +199,8 @@ class Ctx:
         S = self.size
         pal = self.pal
         alpha = [[px[x, y][3] > 0 for y in range(S)] for x in range(S)]
+        if self.F >= 64:
+            self.form_shade(px, alpha)
         rim = pal["rim"]
         light_rim = mix(rim, (255, 255, 255, 255), 0.25)
         # rim light: back (left) edge gets the accent colour, top edge a lighter tone
@@ -479,6 +510,12 @@ def draw_humanoid(c, s, p):
         c.poly([add(top, perp, -hw * 0.55), add(top, perp, hw * 0.55),
                 (C + s["robe"] * 0.5 + sway * u + p.get("lunge", 0) * u, G), (C - s["robe"] * 0.5 + sway * u, G)], rc)
         c.seg((C - s["robe"] * 0.5 + sway * u, G - u), (C + s["robe"] * 0.5 + sway * u, G - u), max(1, round(u)), darker(rc, 0.3))
+        if s["robe"] >= 20:  # polish: cloth folds on big robes (bosses)
+            for k in (-0.22, 0.08, 0.3):
+                a = add(top, perp, hw * k)
+                b = (C + s["robe"] * k * 0.9 + sway * u, G - 2 * u)
+                c.seg(a, b, 1, darker(rc, 0.28))
+                c.seg((a[0] - 1, a[1] + 2), (b[0] - 1, b[1]), 1, lighter(rc, 0.12))
     if s.get("apron"):
         c.poly([add(add(hip, lean + math.pi, torso * 0.8), perp, hw * 0.1), add(add(hip, lean + math.pi, torso * 0.8), perp, hw * 0.6),
                 add(add(hip, lean, leg * 0.6), perp, hw * 0.7), add(add(hip, lean, leg * 0.6), perp, 0)], s["apron"])
@@ -489,6 +526,12 @@ def draw_humanoid(c, s, p):
             q = add(add(pk, lean + math.pi, s["pack"][1] * u * 0.8), perp, (k - 1) * 2 * u)
             c.d.rectangle([round(q[0] - u), round(q[1] - 1.5 * u), round(q[0] + u), round(q[1] + 1.5 * u)], fill=pal["metal_d"])
             c.glow(q, s.get("jar_glow"), 0.8)
+    if s.get("head") == "helm" and u >= 1.3:  # polish: armour plate seams on big armoured bosses
+        for k in (0.33, 0.62):
+            q = add(hip, lean + math.pi, torso * k)
+            c.seg(add(q, perp, -hw * 0.45), add(q, perp, hw * 0.45), 1, darker(base, 0.45))
+            q2 = add(q, lean + math.pi, 1)
+            c.seg(add(q2, perp, -hw * 0.4), add(q2, perp, hw * 0.4), 1, lighter(base, 0.18))
     if s.get("ribs"):
         for k in range(3):
             q = add(neck, lean, (k + 1) * torso / 4.5)

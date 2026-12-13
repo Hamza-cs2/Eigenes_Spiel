@@ -14,9 +14,16 @@ Branch base: PR #11 head (claude/project-thread-2m5nc8-juice, contains #10). Onc
    - Platforms: wood grain, plank seams + nails; stone slab joints.
 Sizes, ids, paths and sheet layouts unchanged. Re-run the scripts to regenerate.
 
-## Next (most visible first)
-- Pickups (coin/heart/key/shard; legacy PNGs, no generator yet → add tools/gen_pickups.py, same sizes).
-- Ground deco + hanging deco row (row 3, cols 5-7) more detail; top-edge moss/slime variety.
-- Hub props (gen_hub_props.py), weapon/item icons (make_icons.gd / icon_art.gd), UI frames (assets/sprites/ui).
-- Bosses: per-boss detail (crown, armor plates) beyond the shared shading pass.
-- After merging main: run the asset tests (test_f1 pow2) once.
+4. Pickups: tools/gen_pickups.py (editable pixel grids): coin, health_orb (heart), key, shard.
+5. Deco tiles: `polish_deco` in gen_tilesets.py (light/shadow + outline for solid props only).
+6. Hub props: grit + moss on portal arch / exit door frame (gen_hub_props.py).
+7. HUD: tools/gen_ui.py (frame_ornate/slot_frame/bar_frame, same NinePatch margins, 3 px border; portrait; flasks).
+8. Icons: icon_art.gd `_shade` (upper-left light, right shadow, glint); regenerated via make_icons --force.
+9. Bosses/big sprites (F>=64): `Ctx.form_shade` (dithered volume per row), robe folds, armour plate seams.
+Main (#10/#11) merged into the branch; test_f1 (pow2) passes.
+
+## Next
+- Weapon sprites/held weapons (make_held_weapons.gd), hazards (spikes, fire, ice), effects sprites.
+- Parallax backgrounds (gen_tilesets.py make_far/make_mid) detail pass.
+- Remaining legacy PNGs in assets/sprites/*.png (arrow, slash, pedestal, relic, scroll, item) → generator.
+- Team art ideas: adapt when they arrive. Run the full test suite once before this ever becomes a PR.
