@@ -27,6 +27,6 @@ Main (#10/#11) merged into the branch; test_f1 (pow2) passes.
 
 ## Next
 - Backgrounds left as they are on purpose (dark, low contrast keeps fights readable); only touch them if the team asks.
-- Held weapons (weapons_held/, make_held_weapons.gd) could get the icon shading; relic/scroll/shockwave are OK.
+- Held weapons got the same edge shading (make_held_weapons.gd `_shade`, regenerated with --force). relic/scroll/shockwave are OK.
 - Unused legacy PNGs in assets/sprites/ (archer, brute, flyer, item, keeper, merchant, player, walker, warden: 0 refs) could be deleted.
 - Team art ideas: adapt when they arrive. Run the full test suite once before this becomes a PR.
