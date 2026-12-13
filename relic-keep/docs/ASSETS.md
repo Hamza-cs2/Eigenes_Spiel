@@ -211,7 +211,7 @@ Frame 0 of `idle`: feet on the bottom pixel row (flyer: centred); the scene's Sp
 
 ## G4 – VFX effect ids
 All effects = `scenes/effects/<id>.tscn`, CPUParticles2D, no textures (1–4 px squares). Spawn with `Effects.spawn_id(&"<id>", world_pos, flip_x, tint)` (or `Effects.spawn(scene, …)`); replace an effect by replacing its file. Bright effects use `resources/fx_additive.tres` (CanvasItemMaterial, blend Add). Max `amount` per scene = `Balance.fx_max_particles` (64), max alive one-shots = `fx_max_active` (48).
-- One-shot (burst_effect.gd, self-freeing): `hit_spark`, `heavy_hit_spark`, `enemy_death_burst`, `player_hurt_burst`, `parry_flash`, `riposte_flash`, `flask_heal`, `dust_puff`, `gold_burst`, `scroll_burst`, `pickup_sparkle`, `ember_burst`, `bear_trap_snap`, `fire_bomb_explosion`, `frost_nova_burst`, `relic_barrier_break`, `shadow_step_puff`
+- One-shot (burst_effect.gd, self-freeing): `hit_spark`, `heavy_hit_spark`, `enemy_death_burst`, `player_hurt_burst`, `parry_flash`, `riposte_flash`, `flask_heal`, `dust_puff`, `gold_burst`, `scroll_burst`, `pickup_sparkle`, `ember_burst`, `bear_trap_snap`, `fire_bomb_explosion`, `frost_nova_burst`, `relic_barrier_break`, `shadow_step_puff`, `flask_sip` (FIX6, green droplets while drinking)
 - New in G4 (one-shot): `status_pop` (status applied, tinted with status color), `status_tick` (DoT tick, tinted), `skill_cast` (any skill cast), `elite_spawn` (enemy became elite, affix color), `collapse_dust` (collapse reaches a room)
 - Looping (hang on their owner): `status_burn`, `status_poison`, `status_bleed`, `status_freeze`, `status_stun` (StatusData.effect_scene), `elite_aura`, `curse_motes`
 ## G1 player sprite (`python3 tools/gen_sprites.py player`, then `godot --headless --import`)
@@ -261,3 +261,6 @@ G2 style (dark outline, 3-tone stone, light top-left). Each part is its own file
 - `assets/sprites/level/exit_door_glow.png` 128x32 – 4 frames 32x32 (hframes 4), node `Sprite` (tinted red locked / green open / purple route), animated by `exit_door.gd` (`glow_fps`)
 - Removed: `assets/sprites/door.png` (old white rectangle, no longer used).
 
+## FIX6
+- `scenes/effects/flask_sip.tscn` one-shot CPUParticles2D (no texture), green droplets at the mouth while the flask is drunk.
+- `assets/sprites/backgrounds/toxic_sewers_mid.png` (512x256) regenerated: pipe outlet stubs + short dim trickle replace the bright floating slime lines.

@@ -649,8 +649,13 @@ def make_mid(rid):
             cv.rect(0, y, BG_W, y + 9, col)
             cv.rect(0, y + 7, BG_W, y + 9, dk)
             cv.rect(0, y, BG_W, y, rimc)
+        # FIX6: outlet stubs under the horizontal pipe with a short, dim trickle attached to them
+        # (the old bright 2x22 px slime lines read as green bars floating in mid-air).
         for x in (140, 330):
-            cv.line([(x, 99), (x, 120)], mix(p["rim"], col, 0.5), 2)
+            cv.rect(x - 2, 99, x + 3, 104, col)
+            cv.rect(x + 2, 99, x + 3, 104, dk)
+            cv.rect(x - 3, 104, x + 4, 106, dk)
+            cv.line([(x, 107), (x, 111)], mix(p["rim"], col, 0.8), 1)
     elif kind == "timbers":
         for x in (40, 210, 380):
             cv.rect(x, 0, x + 10, BG_H, mix(p["wood"], col, 0.6))

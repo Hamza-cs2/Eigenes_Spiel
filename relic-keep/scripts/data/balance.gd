@@ -258,3 +258,7 @@ static func get_default() -> Balance:
 @export var offhand_stab_weight := 0.6
 @export var offhand_riposte_weight := 0.1
 @export var offhand_iframes_weight := 0.3
+
+@export_group("FIX6")
+## Seconds between flask sip droplet effects while drinking (first one at drink start).
+@export var flask_sip_interval := 0.3

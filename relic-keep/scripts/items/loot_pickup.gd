@@ -16,10 +16,18 @@ const PICKUP_DELAY := 0.35
 @export var value := 1
 @export var magnet_range := 56.0
 @export var magnet_speed := 280.0
+## FIX6: the magnet lets go when the target gets this many times magnet_range away (teleport, door).
+@export var magnet_release_mult := 3.0
+## FIX6: physics mask of solid tiles a pickup must never rest inside (1 = World).
+@export_flags_2d_physics var solid_mask := 1
+## FIX6: how many 8 px steps the unstick search tries in each direction.
+@export var unstick_steps := 6
 
 var _age := 0.0
 var _magnet := false
 var _collected := false
+## FIX6: last position that was not inside a solid tile (unstick target).
+var _last_free_pos := Vector2.INF
 
 @onready var area: Area2D = $PickupArea
 @onready var sprite: Sprite2D = $Sprite
@@ -73,19 +81,74 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_age += delta
-	if _age < PICKUP_DELAY or _collected:
+	if _collected:
+		return
+	if not _magnet:
+		_guard_solid()
+	if _age < PICKUP_DELAY:
 		return
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player == null or player.dead:
+		_release_magnet()
 		return
 	var target := player.global_position + Vector2(0, -10)
-	if not _magnet and global_position.distance_to(target) < magnet_range:
+	if _magnet and global_position.distance_to(target) > magnet_range * magnet_release_mult:
+		_release_magnet() # FIX6: player teleported away -> don't fly through walls after him
+	if not _magnet and global_position.distance_to(target) < magnet_range and _has_line_of_sight(target):
 		_magnet = true
 		set_deferred("freeze", true)
 	if _magnet:
 		global_position = global_position.move_toward(target, magnet_speed * delta)
 		if global_position.distance_to(target) < 8.0:
 			_collect()
+
+
+## FIX6: only pull pickups the player can "see" (no magnet through walls).
+func _has_line_of_sight(target: Vector2) -> bool:
+	var q := PhysicsRayQueryParameters2D.create(global_position, target, solid_mask)
+	return get_world_2d().direct_space_state.intersect_ray(q).is_empty()
+
+
+func _release_magnet() -> void:
+	if not _magnet:
+		return
+	_magnet = false
+	set_deferred("freeze", false)
+	_guard_solid()
+
+
+func is_inside_solid(pos := global_position) -> bool:
+	var q := PhysicsPointQueryParameters2D.new()
+	q.position = pos
+	q.collision_mask = solid_mask
+	q.collide_with_areas = false
+	return not get_world_2d().direct_space_state.intersect_point(q, 1).is_empty()
+
+
+## FIX6: keys/coins must never end inside solid tiles. Remembers the last free spot; if the pickup
+## is inside a wall it goes back there (or to the nearest free spot found around it).
+func _guard_solid() -> void:
+	if not is_inside_tree():
+		return
+	if not is_inside_solid():
+		_last_free_pos = global_position
+		return
+	var to := _last_free_pos
+	if to == Vector2.INF or is_inside_solid(to):
+		to = _find_free_spot()
+	if to != Vector2.INF:
+		global_position = to
+		linear_velocity = Vector2.ZERO
+		_last_free_pos = to
+
+
+func _find_free_spot() -> Vector2:
+	for i in range(1, unstick_steps + 1):
+		for dir: Vector2 in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
+			var p := global_position + dir * 8.0 * i
+			if not is_inside_solid(p):
+				return p
+	return Vector2.INF
 
 
 func _on_body_entered(body: Node2D) -> void:
