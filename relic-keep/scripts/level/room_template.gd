@@ -60,6 +60,8 @@ const GUARD_FLYER_OFFSETS: Array[Vector2] = [
 @export var max_enemies := -1
 ## Chance per ItemSpawn marker to drop an item (BRANCH rooms: always).
 @export_range(0.0, 1.0) var item_chance := 0.15
+## R8: only used in these region ids (RegionData.id). Empty = every region.
+@export var regions: PackedStringArray = []
 
 var level_index := 1
 var rng: RandomNumberGenerator

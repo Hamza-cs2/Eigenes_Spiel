@@ -4,6 +4,7 @@
 Usage (from relic-keep/):
     python3 tools/gen_tilesets.py                 # all 9 regions
     python3 tools/gen_tilesets.py ossuary ...     # only these region ids
+    python3 tools/gen_tilesets.py hub tutorial    # R12: hub + tutorial look (EXTRA, no region file)
 Then: godot --headless --path . --import
 
 Per region id (see docs/ASSETS.md "R7"):
@@ -61,6 +62,16 @@ REGIONS = {
                         far="clockface", mid="gears", dc=("5a3c1c", "a0742e", "e6c078"), dark=0.4),
 }
 
+# R12: non-region scenes (hub, tutorial). Same sheet layout; no data/regions file, so the clear colour
+# (= the scene's `background` export) lives here. Used via Hub/Tutorial `tileset` + `background_scene` exports.
+EXTRA = {
+    "hub": dict(pal="hub", fill="brick", top="moss", plat="wood", deco=("candle", "grass", "banner"),
+                far="towers", mid="windows", dc=("4a3a2a", "7a6040", "ffc878"), clear="120f19"),
+    "tutorial": dict(pal="hub", fill="rock", top="rubble", plat="wood", deco=("rocks", "tuft", "roots"),
+                     far="crags", mid="timbers", dc=("3a2e22", "6a5640", "a08068"), clear="120f19", dark=0.15),
+}
+STYLES = {**REGIONS, **EXTRA}
+
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
 
@@ -70,6 +81,8 @@ def dith(x, y, t):
 
 
 def clear_color(rid):
+    if rid in EXTRA:
+        return rgb(EXTRA[rid]["clear"])[:3] + (255,)
     path = os.path.join(ROOT, "data/regions/%s.tres" % rid)
     m = re.search(r"clear_color = Color\(([^)]*)\)", open(path).read())
     r, g, b = [float(v) for v in m.group(1).split(",")[:3]]
@@ -80,7 +93,7 @@ class Mat:
     """Terrain colours of one region (darker than the characters so enemies stay readable)."""
 
     def __init__(self, rid):
-        st = REGIONS[rid]
+        st = STYLES[rid]
         p = PAL[st["pal"]]
         dk = st.get("dark", 0.0)  # extra darkening for bright palettes
         p = {k: mix(v, p["out"], dk) if k in ("base", "shade", "light", "wood") else v for k, v in p.items()}
@@ -649,8 +662,13 @@ def make_mid(rid):
             cv.rect(0, y, BG_W, y + 9, col)
             cv.rect(0, y + 7, BG_W, y + 9, dk)
             cv.rect(0, y, BG_W, y, rimc)
+        # FIX6: outlet stubs under the horizontal pipe with a short, dim trickle attached to them
+        # (the old bright 2x22 px slime lines read as green bars floating in mid-air).
         for x in (140, 330):
-            cv.line([(x, 99), (x, 120)], mix(p["rim"], col, 0.5), 2)
+            cv.rect(x - 2, 99, x + 3, 104, col)
+            cv.rect(x + 2, 99, x + 3, 104, dk)
+            cv.rect(x - 3, 104, x + 4, 106, dk)
+            cv.line([(x, 107), (x, 111)], mix(p["rim"], col, 0.8), 1)
     elif kind == "timbers":
         for x in (40, 210, 380):
             cv.rect(x, 0, x + 10, BG_H, mix(p["wood"], col, 0.6))
@@ -775,13 +793,14 @@ def main(ids):
         make_fog(rid).save(os.path.join(ROOT, "assets/sprites/backgrounds/%s_fog.png" % rid))
         with open(os.path.join(ROOT, "scenes/backgrounds/%s.tscn" % rid), "w") as f:
             f.write(BG_TSCN.format(rid=rid))
-        patch_region(rid)
+        if rid in REGIONS:
+            patch_region(rid)
         print("R7", rid)
 
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("-")]
-    bad = [a for a in args if a not in REGIONS]
+    bad = [a for a in args if a not in STYLES]
     if bad:
         sys.exit("unknown region ids: %s" % bad)
-    main(args or list(REGIONS))
+    main(args or list(STYLES))

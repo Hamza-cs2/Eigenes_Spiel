@@ -21,7 +21,14 @@ const BOSSES := {"MINIBOSS": "res://scenes/enemies/warden.tscn", "BOSS": "res://
 func _ready() -> void:
 	var layouts: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tools/room_layouts.json"))
 	var tileset: TileSet = load("res://assets/tiles/tileset.tres")
+	# Optional: `-- --only=name1,name2` builds just these layouts (so other templates keep their unique_ids).
+	var only := PackedStringArray()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			only = a.trim_prefix("--only=").split(",")
 	for layout in layouts:
+		if not only.is_empty() and not layout.name in only:
+			continue
 		var rows: Array = layout.rows
 		var h := rows.size()
 		var w: int = rows[0].length()
@@ -32,6 +39,8 @@ func _ready() -> void:
 		root.room_type = TYPES[layout.type]
 		root.weight = layout.weight
 		root.min_level = int(layout.min_level)
+		if layout.has("regions"):
+			root.regions = PackedStringArray(layout.regions)
 		if BOSSES.has(layout.type):
 			root.boss_scene = load(BOSSES[layout.type])
 

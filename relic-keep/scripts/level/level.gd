@@ -284,7 +284,8 @@ func _connect_dead_ends(placed: Array) -> void:
 
 func _filter(templates: Array[Dictionary], type: RoomTemplate.RoomType) -> Array:
 	return templates.filter(func(t: Dictionary) -> bool:
-		return t.type == type and t.min_level <= level_index)
+		return t.type == type and t.min_level <= level_index \
+			and (t.get("regions", PackedStringArray()).is_empty() or (region.data as RegionData).id in t.regions))
 
 
 func _free_exits(entry: Dictionary) -> Array:
@@ -498,6 +499,7 @@ func _instantiate(plan: Array) -> void:
 		rd.decorator_script.new().decorate(self, rooms, _rng)
 	_place_upgrade_scrolls()
 	LoreNotePickup.place_in_level(rooms, rd, _lore_rng()) # L2
+	add_child(PerfCuller.new()) # Q3: pauses idle off-screen enemies / emitters / lights
 
 
 ## R7: region parallax background (RegionData.background_scene), drawn behind everything.

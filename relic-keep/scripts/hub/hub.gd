@@ -17,12 +17,16 @@ const HARD_FLAG := &"hard_act1_unlocked"
 
 ## Background color of the hub (levels set their own from RegionData).
 @export var background := Color(0.07, 0.06, 0.1)
+## R12: render-only tile look (R7 sheet layout; null = old flat logical tiles) and parallax background.
+@export var tileset: TileSet
+@export var background_scene: PackedScene
 
 
 func _ready() -> void:
 	Audio.music("hub")
 	GameState.run_active = false
 	RenderingServer.set_default_clear_color(background)
+	RegionTiles.dress(self, $Tiles, tileset, background_scene)
 	player.teleport(spawn.global_position, Rect2(0, 0, 640, 224))
 	run_portal.activated.connect(func() -> void: run_requested.emit(false))
 	hard_portal.locked = not MetaState.get_flag(HARD_FLAG)

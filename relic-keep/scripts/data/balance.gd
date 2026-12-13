@@ -258,3 +258,22 @@ static func get_default() -> Balance:
 @export var offhand_stab_weight := 0.6
 @export var offhand_riposte_weight := 0.1
 @export var offhand_iframes_weight := 0.3
+@export_group("Performance (Q3)")
+## Off-screen culling (scripts/level/perf_culler.gd, child "PerfCuller" of every Level). Off = nothing is paused.
+@export var perf_cull_enabled := true
+## Seconds between visibility checks (lower = wakes sooner, costs a bit more).
+@export var perf_cull_interval := 0.15
+## Idle (not aggroed, not defending/attacking a relic) enemies further than this many px outside the camera
+## view stop their AI/physics/animation until they come back into range. Bigger than every aggro range.
+@export var perf_enemy_margin := 224.0
+## Looping particle emitters (hazards, auras) stop simulating when their reach is this many px outside the view.
+@export var perf_particle_margin := 64.0
+## PointLight2Ds (Catacombs lanterns) are hidden when their circle is this many px outside the view.
+@export var perf_light_margin := 32.0
+## Catacombs (DarknessTwist): lights also shade the parallax background. Off = background layers get
+## light_mask 0 (they stay dark under the CanvasModulate; ~40% cheaper frames with the player light on).
+@export var perf_light_background := false
+
+@export_group("FIX6")
+## Seconds between flask sip droplet effects while drinking (first one at drink start).
+@export var flask_sip_interval := 0.3

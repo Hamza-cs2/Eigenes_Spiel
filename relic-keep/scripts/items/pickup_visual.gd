@@ -6,7 +6,7 @@ extends Sprite2D
 ## Use: `$Icon.show_content(res)` or `$Icon.show_icon(texture, color)`.
 
 ## Size of the icon in the world (px); the texture is scaled to fit.
-@export var world_size := 32.0
+@export var world_size := 16.0
 ## Bob height (px) and speed (rad/s). 0 = no bob (owner moves it itself).
 @export var bob_amplitude := 2.0
 @export var bob_speed := 3.0

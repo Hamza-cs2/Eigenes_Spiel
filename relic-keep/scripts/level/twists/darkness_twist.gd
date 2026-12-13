@@ -35,6 +35,13 @@ func setup(level: Node) -> void:
 	modulate_node = CanvasModulate.new()
 	modulate_node.color = darkness
 	level.add_child(modulate_node)
+	# Q3: full-screen parallax layers under a light cost a lot of fill rate on iGPUs and are barely
+	# visible in the dark anyway -> they ignore lights unless Balance.perf_light_background.
+	var bg := level.get_node_or_null(^"Background")
+	if bg and not Balance.get_default().perf_light_background:
+		for c in [bg] + bg.find_children("*", "CanvasItem", true, false):
+			if c is CanvasItem:
+				(c as CanvasItem).light_mask = 0
 	# The run's player (the hub may still have its own player in the group).
 	var player: Node2D = null
 	var holder := level.get_parent()

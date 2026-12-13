@@ -581,6 +581,12 @@ Lurker (scenes/enemies/lurker.tscn, lurker_enemy.gd extends MeleeEnemy): 34 HP, 
 - Test `tools/tests/test_r8b.gd`: size/exits/markers per new room, exit-to-exit reachability (BFS over standable 1x2 cells, jump 3 up / 5 across, drop-through platforms, UP/DOWN passages as added by `RoomExit.open_passage`), 100 generator seeds. Reuse its BFS when adding rooms (add the name to `NEW_ROOMS`).
 - Note: rebuilding from the JSON rewrites every starter template's unique_ids; only commit the files you actually changed.
 
+## R8 – Region room pack
+- 18 NORMAL templates (weight 1.5) in `scenes/rooms/templates/`, generated from `tools/room_layouts.json`, 3 per normal region: Prison Depths `pd_cell_block`, `pd_oubliette`, `pd_chain_gallery`; Toxic Sewers `ts_sluice`, `ts_pipe_maze`, `ts_drain_shaft`; Ossuary `os_bone_niches`, `os_charnel_steps`, `os_skull_well`; Frozen Ramparts `fr_battlement`, `fr_ice_chimney`, `fr_watch_steps`; Clock Tower `ct_gear_loft`, `ct_pendulum_hall`, `ct_bell_climb`; Throne of Ash `ta_cinder_stair`, `ta_ash_vault`, `ta_brazier_pit`. Compact (14x24 shafts or 22-28 x 16-20), 3-4 exits, 3-row step tiers, 6-8 EnemySpawns (2 AIR). Same node tree as every room template.
+- New `RoomTemplate.regions` (`PackedStringArray` of `RegionData.id`, empty = every region); `RoomLibrary` meta `regions`; `Level._filter` skips templates of other regions (so hard regions never get them). JSON layouts take an optional `"regions": [...]`.
+- `build_room_templates.tscn` takes `-- --only=name1,name2` to rebuild just those layouts (other templates keep their unique_ids).
+- Test `tools/tests/test_r8.gd` (extends test_r8b: same per-room checks incl. exit reachability), 3 rooms per normal region, 20 seeds x every region: complete levels, rooms only in their own region.
+
 ## U2 – Keybind remapping
 - `scripts/ui/keybinds.gd` (`Keybinds`, static): `ACTIONS` (15 gameplay actions), `rebind(action, event)` replaces the action's primary keyboard key / gamepad input (the one InputPrompt shows); if another gameplay action used it, that action gets the old input (swap, returns its name). Defaults = `ProjectSettings "input/<action>"`, so `ui_*` (menu E/Q) are never changed. Saved as `MetaState.settings["keybinds"]` = {action: [{t:key|mouse|pad|axis,...}]} (only actions differing from default); `apply_saved()` (called by `SettingsMenu.apply_saved`), `reset_to_defaults()`. After every change all InputPrompts (group `input_prompts`, new `refresh()`) update.
 - Settings menu: new `ControlsButton` (S_CONTROLS) above Back opens the child `Keybinds` (keybind_menu.tscn); settings' MenuInput is gated while it's open.
@@ -827,7 +833,7 @@ Level
    └─ Fog (Parallax2D scroll (0.5, 0), autoscroll) └─ Sprite (512x256, god rays + ground fog)
 ```
 - Auto-tiling: own 4-neighbour mask (no Terrain sets, cheaper), inner corners, deep fill, deterministic decorations (cell hash, no level RNG). Tunables `@export` on `RegionTiles`.
-- Art: `python3 tools/gen_tilesets.py [region ids]` (layout in docs/ASSETS.md "R7"). Hub/tutorial still use the old flat tiles.
+- Art: `python3 tools/gen_tilesets.py [region ids]` (layout in docs/ASSETS.md "R7"). Hub/tutorial: see R12.
 ## FIX4 – HUD weapon names, hub/door sprites, keeper advice, route map fit, weapon power
 - **HUD:** `scenes/ui/hud_widgets/90_weapons.tscn` (was 60_weapons; 60 was shared with 60_statuses) – `WeaponsWidget` (VBoxContainer, `top_level`, anchored bottom-right, ends 4 px above the `SlotBar`) > `Main`, `Off` (Labels, right-aligned, ellipsis). Takes no space in `TopLeft/Widgets`. Slot tooltips (`HudSlotBar`) show weapon/skill names.
 - **Hub portal** `scenes/hub/portal.tscn`: Portal (Area2D) > `Sprite` (swirl sheet, hframes 4, tinted `tint`), `Arch` (stone archway, untinted), CollisionShape2D, Label, InputPrompt. Locked = dark swirl + grey arch.
@@ -837,3 +843,26 @@ Level
 - **Route map (U8):** door names one per line; door/region names fill the act column, end in "…" and show the full name as tooltip.
 - **Weapon power (W11):** melee adds weighted knockback, control statuses (stun/freeze/root) and AoE (attacks with `spawn_scene`); bows use `weapon_bow_power`; off-hands score themselves via `OffHand.power_score(bal, weapon)` (Shield/TestBuckler: block, ParryDagger/VenomDagger: stab + parry, OffHandLauncher: sustained/burst damage + knockback). `price` is only used if that returns < 0. Factors: Balance group "Weapon power (FIX4)".
 - **Settings:** `settings_menu.tscn` Box/Grid > `HitstopLabel` (key `S_HITSTOP`) + `Hitstop` (CheckButton) → `MetaState.settings["hitstop"]` (bool, default true, saved); read with `SettingsMenu.hitstop_enabled()` (G4 reads the key in GameState).
+## R12 – Hub + tutorial tiles
+- `Hub` / `Tutorial` root exports `tileset` (render-only TileSet, R7 layout) + `background_scene`; `_ready` calls `RegionTiles.dress(root, $Tiles, tileset, background_scene)` (null = old flat look).
+```
+Hub / Tutorial
+├─ Background (added first, scenes/backgrounds/{hub,tutorial}.tscn: Far/Mid/Fog Parallax2D)
+├─ Tiles (logical, hidden, collision)
+└─ TilesVisual (RegionTiles, runtime)
+```
+- Art: `python3 tools/gen_tilesets.py hub tutorial` (styles in `EXTRA`; no data/regions file is patched).
+## Q3 – Performance pass (Intel UHD 630, Compatibility)
+```
+Level
+└─ PerfCuller (Node, scripts/level/perf_culler.gd, added last by Level._instantiate)
+```
+- Every `perf_cull_interval` s it compares against the current Camera2D view: idle enemies (no target, not aggroed, no relic, on floor/flying, not a BossEnemy, not busy) more than `perf_enemy_margin` px off-screen stop `_process`/`_physics_process` + `Animator` + `Sprite` (process_mode DISABLED); collision, hurtbox, timers, tweens and statuses keep running, a hit aggroes → wakes. Looping CPUParticles2D (not one-shot / "vfx") pause while their reach is off-screen; PointLight2Ds in "light_sources" hide while off-screen. No camera = no culling. Stats in `PerfCuller.stats`.
+- Catacombs (`DarknessTwist`): the parallax `Background` gets `light_mask = 0` unless `perf_light_background` (lit full-screen layers were the main fill-rate cost).
+- Tunables: Balance group "Performance (Q3)". Perf report: `godot --headless --path . --fixed-fps 60 res://tools/perf/perf_report.tscn -- [--regions=a,b] [--frames=N] [--no-cull] [--no-lights]` (with GPU: `xvfb-run -a godot --path . --rendering-driver opengl3 ...`, `--shot=dir`). Prints `PERF <region> frame … ms, draws, nodes, enemies asleep, emitters off, lights`.
+
+## FIX6 – Keeper advice, flask sip VFX, sewer background lines, key wall guard
+- **Old Keeper "Any advice?":** `DialogPicker.pick()` – a variant without its own `"choices"` now keeps the file's top-level choices (before, the always-matching last variant had none, so the advice choice never showed).
+- **Flask sip:** `Flask` spawns `scenes/effects/flask_sip.tscn` (CPUParticles2D + burst_effect.gd, green droplets) at `sip_offset` (mirrored with facing) at drink start and every `Balance.flask_sip_interval` (group "FIX6") while drinking; `Flask.sips` counts them.
+- **Toxic Sewers green lines:** cause = bright 2×22 px slime lines baked into the Mid parallax layer (`toxic_sewers_mid.png`), much brighter than the dark pipe they hung from, so they read as green bars floating in the room. `tools/gen_tilesets.py` now draws outlet stubs with a short dim trickle instead.
+- **Keys in walls:** `LootPickup` (keys, coins, shards) – the magnet only starts with a clear line of sight (`solid_mask`), lets go when the player is dead or more than `magnet_range * magnet_release_mult` away, and `_guard_solid()` moves a pickup found inside a solid tile back to its last free position (or the nearest free spot, `unstick_steps` × 8 px).

@@ -307,6 +307,12 @@ func _play_test() -> void:
 
 	# Enemies patrol while the player is far away
 	var all_enemies: Array = get_tree().get_nodes_in_group("enemies")
+	# Q3: idle enemies far off-screen sleep; turn the culler off so the patrol AI itself is checked.
+	var culler := get_tree().root.find_child("PerfCuller", true, false) as PerfCuller
+	check(culler != null and all_enemies.any(func(e: Node) -> bool: return PerfCuller.is_asleep(e)), "far idle enemies sleep (Q3)")
+	if culler:
+		culler.enabled = false
+		culler.refresh()
 	var far := all_enemies.filter(func(e: Enemy) -> bool:
 		return e.uses_gravity and e.global_position.distance_to(player.global_position) > 400)
 	var start_pos := far.map(func(e: Enemy) -> Vector2: return e.global_position)
@@ -316,6 +322,8 @@ func _play_test() -> void:
 		if is_instance_valid(far[i]) and far[i].global_position.distance_to(start_pos[i]) > 8:
 			moved += 1
 	check(far.size() > 0 and moved >= far.size() / 2, "idle enemies patrol (%d/%d moved)" % [moved, far.size()])
+	if culler:
+		culler.enabled = true
 	var woke := far.filter(func(e) -> bool: return is_instance_valid(e) and e.aggroed).map(func(e) -> String: return "%s d=%d" % [e.name, int(e.global_position.distance_to(player.global_position))])
 	check(woke.is_empty(), "far enemies are not aggroed %s" % [woke])
 
