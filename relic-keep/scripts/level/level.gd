@@ -499,6 +499,7 @@ func _instantiate(plan: Array) -> void:
 		rd.decorator_script.new().decorate(self, rooms, _rng)
 	_place_upgrade_scrolls()
 	LoreNotePickup.place_in_level(rooms, rd, _lore_rng()) # L2
+	add_child(PerfCuller.new()) # Q3: pauses idle off-screen enemies / emitters / lights
 
 
 ## R7: region parallax background (RegionData.background_scene), drawn behind everything.

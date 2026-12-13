@@ -852,3 +852,11 @@ Hub / Tutorial
 └─ TilesVisual (RegionTiles, runtime)
 ```
 - Art: `python3 tools/gen_tilesets.py hub tutorial` (styles in `EXTRA`; no data/regions file is patched).
+## Q3 – Performance pass (Intel UHD 630, Compatibility)
+```
+Level
+└─ PerfCuller (Node, scripts/level/perf_culler.gd, added last by Level._instantiate)
+```
+- Every `perf_cull_interval` s it compares against the current Camera2D view: idle enemies (no target, not aggroed, no relic, on floor/flying, not a BossEnemy, not busy) more than `perf_enemy_margin` px off-screen stop `_process`/`_physics_process` + `Animator` + `Sprite` (process_mode DISABLED); collision, hurtbox, timers, tweens and statuses keep running, a hit aggroes → wakes. Looping CPUParticles2D (not one-shot / "vfx") pause while their reach is off-screen; PointLight2Ds in "light_sources" hide while off-screen. No camera = no culling. Stats in `PerfCuller.stats`.
+- Catacombs (`DarknessTwist`): the parallax `Background` gets `light_mask = 0` unless `perf_light_background` (lit full-screen layers were the main fill-rate cost).
+- Tunables: Balance group "Performance (Q3)". Perf report: `godot --headless --path . --fixed-fps 60 res://tools/perf/perf_report.tscn -- [--regions=a,b] [--frames=N] [--no-cull] [--no-lights]` (with GPU: `xvfb-run -a godot --path . --rendering-driver opengl3 ...`, `--shot=dir`). Prints `PERF <region> frame … ms, draws, nodes, enemies asleep, emitters off, lights`.
