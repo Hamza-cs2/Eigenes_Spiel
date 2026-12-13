@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/effects/afterimage.gd" id="1_ai"]
+[ext_resource type="Material" path="res://resources/fx_additive.tres" id="g4_add"]
+
+[node name="Afterimage" type="Sprite2D"]
+material = ExtResource("g4_add")
+editor_description = "Juice: dash afterimage. Texture/flip/position are copied from the player sprite."
+z_index = 9
+script = ExtResource("1_ai")

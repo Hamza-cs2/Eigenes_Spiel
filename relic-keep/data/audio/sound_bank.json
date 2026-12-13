@@ -305,6 +305,12 @@
    "bus": "UI",
    "volume_db": -8,
    "pitch_rand": 0.0
+  },
+  "kill_pop": {
+   "file": "res://assets/audio/sfx/kill_pop.wav",
+   "bus": "SFX",
+   "volume_db": -8,
+   "pitch_rand": 0.08
   }
  },
  "music": {

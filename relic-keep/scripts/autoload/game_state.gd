@@ -694,7 +694,31 @@ func hitstop(duration := 0.04) -> void:
 		return
 	Engine.time_scale = 0.05
 	await get_tree().create_timer(duration, true, false, true).timeout
-	Engine.time_scale = 1.0
+	Engine.time_scale = _slowmo_scale if _slowmo_until > Time.get_ticks_msec() else 1.0
+
+
+var _slowmo_scale := 1.0
+var _slowmo_until := 0
+var _slowmo_id := 0
+
+
+## Juice: short slow motion (parry). Same on/off rules as hitstop; real-time duration.
+func slowmo(scale: float, duration: float) -> void:
+	var b := Balance.get_default()
+	if duration <= 0.0 or not b.hitstop_enabled or not bool(MetaState.settings.get("hitstop", true)):
+		return
+	_slowmo_id += 1
+	var my_id := _slowmo_id
+	_slowmo_scale = scale
+	_slowmo_until = Time.get_ticks_msec() + int(duration * 1000.0)
+	if Engine.time_scale > 0.06: # not inside a hit-stop freeze (that one restores to the slow-mo)
+		Engine.time_scale = scale
+	await get_tree().create_timer(duration, true, false, true).timeout
+	if my_id != _slowmo_id:
+		return # a newer slow-mo took over
+	_slowmo_until = 0
+	if is_equal_approx(Engine.time_scale, _slowmo_scale):
+		Engine.time_scale = 1.0
 
 
 # ---------------------------------------------------------------- save

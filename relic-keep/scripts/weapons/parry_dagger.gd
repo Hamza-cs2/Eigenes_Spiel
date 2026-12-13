@@ -75,6 +75,8 @@ func modify_incoming_damage(info: DamageInfo) -> DamageInfo:
 		inv.start(iframes)
 	Audio.sfx("parry", player.global_position)
 	GameState.hitstop(Balance.get_default().hitstop_parry) # G4
+	GameState.slowmo(Balance.get_default().parry_slowmo_scale, Balance.get_default().parry_slowmo_time) # juice
+	Effects.screen_flash(Color.WHITE, 0.6)
 	if player.has_method("shake"):
 		player.shake(Balance.get_default().shake_parry)
 	_start_attack(riposte_hitbox, riposte_mult, State.RIPOSTE, riposte_active, true)

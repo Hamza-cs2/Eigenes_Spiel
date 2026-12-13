@@ -71,6 +71,8 @@ func try_open() -> bool:
 	set_process(false)
 	prompt.visible = false
 	Audio.sfx("gate_unlock", global_position)
+	Effects.spawn(Effects.GOLD_BURST, global_position + Vector2(0, -16)) # juice
+	Effects.dust(global_position)
 	opened.emit()
 	var tw := create_tween()
 	tw.tween_property(self, "modulate:a", 0.0, 0.4)

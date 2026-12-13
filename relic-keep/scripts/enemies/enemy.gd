@@ -17,6 +17,10 @@ const SIGHT_MASK := 1 | 64 | 128
 const FLOOR_MASK := 1 | 64 | 128 # world + platforms + ledges: something to stand on
 const HEALTH_ORB := preload("res://scenes/items/health_orb.tscn")
 
+var _killed_by_player := false # last hit came from the player (juice on kill)
+var _squash_tween: Tween
+var _sprite_scale := Vector2.ONE
+
 @export var max_hp := 30
 @export var move_speed := 50.0
 @export var attack_damage := 10
@@ -211,7 +215,8 @@ func _on_hurt(info: DamageInfo) -> void:
 		return
 	# Hazards (spike traps etc.) hurt enemies but must not make them hunt the player.
 	# Hazards and other enemies (explosions, friendly fire) hurt enemies but must not make them hunt the player.
-	if not _from_world_or_enemy(info):
+	_killed_by_player = not _from_world_or_enemy(info)
+	if _killed_by_player:
 		aggroed = true
 		if status and status.has_status(&"burn"):  # K5 "+dmg vs burning"
 			info.amount = roundi(info.amount * (1.0 + GameState.get_stat("dmg_vs_burning")))
@@ -223,7 +228,11 @@ func _on_hurt(info: DamageInfo) -> void:
 	Audio.sfx("crit" if info.is_crit else "hit", global_position)
 	sprite.modulate = Color(4, 4, 4)
 	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.15)
-	Effects.hit(hurtbox.global_position + Vector2(0, -10 if uses_gravity else 0), info.origin, info.is_heavy or info.is_crit)
+	var fx_pos := hurtbox.global_position + Vector2(0, -10 if uses_gravity else 0)
+	Effects.hit(fx_pos, info.origin, info.is_heavy or info.is_crit)
+	if info.is_heavy or info.is_crit:
+		Effects.spawn(Effects.CRIT_BURST, fx_pos)
+	_hit_squash(1.5 if info.is_heavy or info.is_crit else 1.0)
 	var dir := signf(global_position.x - info.origin.x)
 	var push := 1.0 - knockback_resist
 	velocity.x = dir * info.knockback * push
@@ -239,6 +248,23 @@ func _on_hurt(info: DamageInfo) -> void:
 	health_changed.emit(maxi(hp, 0), max_hp)
 	if hp <= 0:
 		_die()
+
+
+## Juice: quick squash-and-stretch of the sprite on a hit (Balance.hit_squash). Keeps the
+## sprite's own scale (elites are scaled up).
+func _hit_squash(strength: float) -> void:
+	var amt := Balance.get_default().hit_squash * strength
+	if amt <= 0.0:
+		return
+	if _squash_tween:
+		_squash_tween.kill()
+		sprite.scale = _sprite_scale
+	else:
+		_sprite_scale = sprite.scale
+	sprite.scale = _sprite_scale * Vector2(1.0 + amt, 1.0 - amt * 0.6)
+	_squash_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_squash_tween.tween_property(sprite, "scale", _sprite_scale, 0.18)
+	_squash_tween.tween_callback(func() -> void: _squash_tween = null)
 
 
 ## Damage over time (StatusComponent): no knockback, crits or hit flash.
@@ -273,7 +299,16 @@ func _die() -> void:
 		EquipmentPickup.maybe_drop_weapon(get_parent(), position + Vector2(0, -12), has_node("EliteModifier"))
 	died.emit(self)
 	Audio.sfx("enemy_death", global_position)
-	Effects.spawn(Effects.ENEMY_DEATH, global_position + Vector2(0, -10 if uses_gravity else 0))
+	var center := global_position + Vector2(0, -10 if uses_gravity else 0)
+	Effects.spawn(Effects.ENEMY_DEATH, center)
+	Effects.spawn(Effects.SOUL_WISP, center)
+	if _killed_by_player:
+		Audio.sfx("kill_pop", global_position)
+		var b := Balance.get_default()
+		GameState.hitstop(b.kill_hitstop)
+		var player := get_tree().get_first_node_in_group("player") as Player
+		if player:
+			player.shake(b.kill_shake)
 	var tw := create_tween()
 	tw.tween_property(self, "modulate", Color(1, 1, 1, 0), 0.25)
 	tw.tween_callback(queue_free)

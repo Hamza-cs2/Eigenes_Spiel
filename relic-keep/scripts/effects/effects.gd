@@ -59,3 +59,45 @@ static func hit(world_pos: Vector2, from: Vector2, big := false) -> void:
 
 static func dust(world_pos: Vector2, tint := Color.WHITE) -> void:
 	spawn(DUST_PUFF, world_pos, false, tint)
+
+
+# ---------------------------------------------------------------- juice (game feel)
+# All tunables live in Balance group "Juice". Every look is its own scene in scenes/effects/.
+
+const SOUL_WISP := preload("res://scenes/effects/soul_wisp.tscn")
+const CRIT_BURST := preload("res://scenes/effects/crit_burst.tscn")
+const SCREEN_FLASH := preload("res://scenes/effects/sprites/screen_flash.tscn")
+const AFTERIMAGE := preload("res://scenes/effects/sprites/afterimage.tscn")
+
+static var _flash: ScreenFlash
+
+
+## Full-screen flash (parry, getting hurt). Only one at a time; off with Balance.screen_flash_alpha = 0.
+static func screen_flash(color: Color, strength := 1.0) -> void:
+	var b := Balance.get_default()
+	var root := GameState.effects_root
+	if b.screen_flash_alpha <= 0.0 or not is_instance_valid(root) or not root.is_inside_tree():
+		return
+	if is_instance_valid(_flash):
+		_flash.queue_free()
+	_flash = SCREEN_FLASH.instantiate()
+	root.get_tree().root.add_child(_flash)
+	_flash.play(color, b.screen_flash_alpha * strength, b.screen_flash_time)
+
+
+## Fading copy of the current frame of `spr` (dash afterimages). Respects the vfx cap.
+static func afterimage(spr: AnimatedSprite2D, tint: Color) -> void:
+	var root := GameState.effects_root
+	if not is_instance_valid(root) or not root.is_inside_tree() or spr.sprite_frames == null:
+		return
+	if root.get_tree().get_node_count_in_group(&"vfx") >= Balance.get_default().fx_max_active:
+		return
+	var ghost: Afterimage = AFTERIMAGE.instantiate()
+	ghost.texture = spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
+	ghost.flip_h = spr.flip_h
+	ghost.offset = spr.offset
+	ghost.centered = spr.centered
+	ghost.scale = spr.global_scale
+	ghost.position = root.to_local(spr.global_position) if root is Node2D else spr.global_position
+	root.add_child(ghost)
+	ghost.play(tint, Balance.get_default().afterimage_fade)

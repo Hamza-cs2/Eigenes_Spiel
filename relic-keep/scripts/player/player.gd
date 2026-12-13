@@ -116,6 +116,7 @@ const AIM_TURN_RANGE := 28.0
 @onready var run_dust: CPUParticles2D = $RunDust
 @onready var dash_trail: CPUParticles2D = $DashTrail
 @onready var _sprite_base: Vector2 = sprite.position
+var _afterimage_t := 0.0
 @onready var _held: Node2D = get_node_or_null("AttackPivot/HeldWeapons")
 
 var facing := 1
@@ -226,9 +227,19 @@ func _physics_process(delta: float) -> void:
 		elif Input.is_action_just_pressed("attack") and not heavy_attacking:
 			_request_attack()
 
+	var fall_speed := velocity.y
 	move_and_slide()
 	if is_on_floor() and not on_floor and not is_slamming:
 		Audio.sfx("land", global_position)
+		if fall_speed > Balance.get_default().hard_land_speed: # juice: heavy landing
+			shake(Balance.get_default().hard_land_shake)
+			Effects.dust(global_position + Vector2(-6, 0))
+			Effects.dust(global_position + Vector2(6, 0))
+	if is_dashing:
+		_afterimage_t -= delta
+		if _afterimage_t <= 0.0 and Balance.get_default().afterimage_interval > 0.0:
+			_afterimage_t = Balance.get_default().afterimage_interval
+			Effects.afterimage(sprite, Color(0.45, 0.85, 1.0, 0.55))
 	if is_on_floor() and is_slamming:
 		_land_slam()
 	_update_visuals(delta)
@@ -594,14 +605,14 @@ func _cancel_heavy() -> void:
 func _on_heavy_hit_landed(_hurtbox: Hurtbox) -> void:
 	GameState.on_player_dealt_damage(heavy_hitbox.damage)
 	GameState.set_mp(GameState.mp + Balance.get_default().mp_on_hit)
-	shake(4.0 if not heavy_hitbox.is_crit else 6.0)
+	shake(4.0 * (1.0 if not heavy_hitbox.is_crit else Balance.get_default().crit_shake_mult))
 	GameState.hitstop(0.07 if not heavy_hitbox.is_crit else 0.1)
 
 
 func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 	GameState.on_player_dealt_damage(hitbox.damage)
 	GameState.set_mp(GameState.mp + Balance.get_default().mp_on_hit)
-	shake(1.5 if not hitbox.is_crit else 3.0)
+	shake(1.5 * (1.0 if not hitbox.is_crit else 2.0 * Balance.get_default().crit_shake_mult))
 	GameState.hitstop(0.03 if not hitbox.is_crit else 0.06)
 
 
@@ -647,6 +658,7 @@ func _on_hurt(info: DamageInfo) -> void:
 	knockback_time = KNOCKBACK_TIME
 	invincible_timer.start(HURT_INVINCIBILITY)
 	shake(5.0)
+	Effects.screen_flash(Color(1, 0.15, 0.1), 0.7) # juice
 	if GameState.hp <= 0:
 		_die()
 
