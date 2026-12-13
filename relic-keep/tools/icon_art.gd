@@ -108,10 +108,23 @@ func _shade() -> void:
 				continue
 			var up := y == 0 or src.get_pixel(x, y - 1).a == 0.0
 			var down := y == SIZE - 1 or src.get_pixel(x, y + 1).a == 0.0
+			var left := x == 0 or src.get_pixel(x - 1, y).a == 0.0
+			var right := x == SIZE - 1 or src.get_pixel(x + 1, y).a == 0.0
 			if up:
 				img.set_pixel(x, y, c.lightened(0.3))
+			elif left:  # polish: light comes from the upper-left
+				img.set_pixel(x, y, c.lightened(0.15))
 			elif down:
 				img.set_pixel(x, y, c.darkened(0.25))
+			elif right:
+				img.set_pixel(x, y, c.darkened(0.18))
+	# polish: one bright glint on the top-left-most lit pixel
+	for s in range(2, SIZE * 2):
+		for x in range(0, s + 1):
+			var y := s - x
+			if x < SIZE and y < SIZE and src.get_pixel(x, y).a > 0.0:
+				img.set_pixel(x, y, src.get_pixel(x, y).lerp(Color.WHITE, 0.6))
+				return
 
 
 func _outline() -> void:
