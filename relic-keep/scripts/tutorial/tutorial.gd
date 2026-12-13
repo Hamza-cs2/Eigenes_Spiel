@@ -14,6 +14,9 @@ const FLAG := &"tutorial_done"
 ## Room 4: HP is set to this fraction on entering, so the flask can be tried.
 @export_range(0.1, 1.0) var refill_hp_pct := 0.5
 @export var background := Color(0.07, 0.06, 0.1)
+## R12: render-only tile look (R7 sheet layout; null = old flat logical tiles) and parallax background.
+@export var tileset: TileSet
+@export var background_scene: PackedScene
 @export var music_id := "hub"
 
 var _done := false
@@ -31,6 +34,7 @@ var _in_refill := false
 func _ready() -> void:
 	Audio.music(music_id)
 	RenderingServer.set_default_clear_color(background)
+	RegionTiles.dress(self, tiles, tileset, background_scene)
 	_setup_state()
 	GameState.effects_root = self
 	player.teleport(spawn.global_position, bounds())

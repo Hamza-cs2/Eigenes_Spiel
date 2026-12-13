@@ -261,3 +261,9 @@ G2 style (dark outline, 3-tone stone, light top-left). Each part is its own file
 - `assets/sprites/level/exit_door_glow.png` 128x32 – 4 frames 32x32 (hframes 4), node `Sprite` (tinted red locked / green open / purple route), animated by `exit_door.gd` (`glow_fps`)
 - Removed: `assets/sprites/door.png` (old white rectangle, no longer used).
 
+
+## R12 hub + tutorial tiles/backgrounds (`python3 tools/gen_tilesets.py hub tutorial`, styles in `EXTRA`)
+Same layout/sizes as R7, ids `hub` and `tutorial`:
+- `assets/sprites/tiles/{hub,tutorial}.png` 128x64 (8x4 tiles of 16x16, R7 layout) -> `assets/tiles/regions/{hub,tutorial}.tres` (render-only TileSet)
+- `assets/sprites/backgrounds/{hub,tutorial}_{far,mid,fog}.png` 512x256 each -> `scenes/backgrounds/{hub,tutorial}.tscn`
+- Swap: repaint the PNGs, or point the `tileset` / `background_scene` exports on `hub.tscn` / `tutorial.tscn` root at other resources.
