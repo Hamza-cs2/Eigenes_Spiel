@@ -107,7 +107,7 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] R5 **Clock Tower:** Clockwork Sentry (stationary burst turret), moving gear platforms + pendulums.
 - [x] R6 **Throne of Ash:** Ember Knight (front shield, burn), fire vents.
 - [x] R7 **Tilesets + parallax backgrounds** for all 9 regions: pow2 placeholder sheets, identical atlas layout so artists just repaint.
-- [ ] R8 **Room pack:** +3 templates per normal region (18) via `room_layouts.json`.
+- [x] R8 **Room pack:** +3 templates per normal region (18) via `room_layouts.json`.
 - [x] R9 **Sunken Catacombs (hard):** darkness (CanvasModulate + player light, Compatibility-safe), lanterns to light with E, Lurker enemy only visible in light, 3 rooms.
 - [x] R10 **Collapsing Mine (hard):** collapse wall follows the critical path from start to exit (kill zone + falling rocks), speed from balance, Sapper bomber enemy, 3 rooms.
 - [x] R11 **Cursed Cathedral (hard):** forces elites, disables health orbs + flask, Penitent enemy (explodes on death), 3 rooms.
@@ -142,15 +142,15 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [x] Q0b **QA geometry/placement tests:** every enemy's sprite feet = body bottom and hurtbox covers the sprite (test_qa_geometry); floor hazards only on real floor of the finished level; no floating enemies; elite auras on their enemy (test_qa_placement).
 - [x] Q1 **Content validation test:** every .tres has icon + text keys, all sound IDs exist, all PNGs pow2, all templates valid, route data consistent. (fixed: 9 region + 8 perm-upgrade placeholder icons, buckler icon, stale k6 translations; relics/upgrades/statuses icons required since FIX4)
 - [x] Q2 **Generator stress test:** 200 seeds × every region incl. hard + loop 1, no errors, exits reachable, collapse path valid.
-- [ ] Q3 **Performance pass** for Intel UHD 630 (lights in Catacombs, particle caps, off-screen enemies).
+- [x] Q3 **Performance pass** for Intel UHD 630 (lights in Catacombs, particle caps, off-screen enemies).
 - [ ] Q4 **Playtest + balance** (user plays → coordinator edits balance.tres; review default keys).
 - [ ] Q5 **Windows export preset + build script**, version on main menu.
 
 ## Wave 13 – Content + polish (parallel)
-- [ ] R8 **Room pack:** +3 room templates per normal region (6 normal regions → 18) via the existing room template data; varied, compact, winding rooms with more enemies (user wants small twisty rooms); all must pass Q1/Q2 validation (exits reachable, jump limits: max 3 tiles up).
-- [ ] R12 **Hub + tutorial tiles:** give the hub and the tutorial rooms the R7 look (own tileset + Parallax2D background via region_tiles.gd / tools/gen_tilesets.py), no more flat purple boxes; pow2 textures; easy to swap.
-- [ ] Q3 **Performance pass** for Intel UHD 630 (Compatibility renderer): lights in Catacombs, particle caps, pause/disable off-screen enemies + their animators, parallax cost; add a perf test/report tool.
-- [ ] FIX6 **Open issues:** Old Keeper "Any advice?" never shown (dialog variant always matches first) → make it reachable; flask drink sip VFX; Toxic Sewers green vertical lines floating mid-air (background layer?) → fix; keys pulled into walls (investigate, at least add a guard so keys never end inside solid tiles).
+- [x] R8 **Room pack:** +3 room templates per normal region (6 normal regions → 18) via the existing room template data; varied, compact, winding rooms with more enemies (user wants small twisty rooms); all must pass Q1/Q2 validation (exits reachable, jump limits: max 3 tiles up).
+- [x] R12 **Hub + tutorial tiles:** give the hub and the tutorial rooms the R7 look (own tileset + Parallax2D background via region_tiles.gd / tools/gen_tilesets.py), no more flat purple boxes; pow2 textures; easy to swap.
+- [x] Q3 **Performance pass** for Intel UHD 630 (Compatibility renderer): lights in Catacombs, particle caps, pause/disable off-screen enemies + their animators, parallax cost; add a perf test/report tool.
+- [x] FIX6 **Open issues:** Old Keeper "Any advice?" never shown (dialog variant always matches first) → make it reachable; flask drink sip VFX; Toxic Sewers green vertical lines floating mid-air (background layer?) → fix; keys pulled into walls (investigate, at least add a guard so keys never end inside solid tiles).
 
 ## Coordinator procedure (run in a chat inside this project)
 1. Say: "Run wave N of the roadmap."
