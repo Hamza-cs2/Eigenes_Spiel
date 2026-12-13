@@ -62,6 +62,18 @@ static func attach(tiles: TileMapLayer, visual_set: TileSet, room_bounds := Rect
 	return v
 
 
+## R12: hand-built scenes (hub, tutorial): region look from a TileSet + background scene (both optional).
+## Adds TilesVisual next to `tiles` and the background as first child "Background" of `root`.
+static func dress(root: Node, tiles: TileMapLayer, visual_set: TileSet, background_scene: PackedScene) -> void:
+	if visual_set:
+		attach(tiles, visual_set)
+	if background_scene:
+		var bg := background_scene.instantiate()
+		bg.name = "Background"
+		root.add_child(bg)
+		root.move_child(bg, 0)
+
+
 func kind_at(cell: Vector2i) -> Kind:
 	if not _grid.is_empty() and _grid_rect.has_point(cell):
 		var p := cell - _grid_rect.position
