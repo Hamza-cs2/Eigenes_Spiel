@@ -310,6 +310,6 @@ static func get_default() -> Balance:
 ## Player damage taken that counts as a "really strong" hit (boss hits always do).
 @export var impact_frame_hurt_min := 25
 ## Rounded screen-edge vignette (0 = off), where it starts (0 center .. 1 edge) and corner shape.
-@export_range(0.0, 1.0) var vignette_strength := 0.45
-@export_range(0.0, 1.0) var vignette_inner := 0.55
+@export_range(0.0, 1.0) var vignette_strength := 0.6
+@export_range(0.0, 1.0) var vignette_inner := 0.45
 @export_range(1.0, 8.0) var vignette_roundness := 3.0
