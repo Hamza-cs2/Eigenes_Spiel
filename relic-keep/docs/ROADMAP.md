@@ -146,6 +146,12 @@ Status: `[ ]` open · `[~]` running · `[x]` merged · `[!]` failed/needs redo.
 - [ ] Q4 **Playtest + balance** (user plays → coordinator edits balance.tres; review default keys).
 - [ ] Q5 **Windows export preset + build script**, version on main menu.
 
+## Wave 13 – Content + polish (parallel)
+- [ ] R8 **Room pack:** +3 room templates per normal region (6 normal regions → 18) via the existing room template data; varied, compact, winding rooms with more enemies (user wants small twisty rooms); all must pass Q1/Q2 validation (exits reachable, jump limits: max 3 tiles up).
+- [ ] R12 **Hub + tutorial tiles:** give the hub and the tutorial rooms the R7 look (own tileset + Parallax2D background via region_tiles.gd / tools/gen_tilesets.py), no more flat purple boxes; pow2 textures; easy to swap.
+- [ ] Q3 **Performance pass** for Intel UHD 630 (Compatibility renderer): lights in Catacombs, particle caps, pause/disable off-screen enemies + their animators, parallax cost; add a perf test/report tool.
+- [ ] FIX6 **Open issues:** Old Keeper "Any advice?" never shown (dialog variant always matches first) → make it reachable; flask drink sip VFX; Toxic Sewers green vertical lines floating mid-air (background layer?) → fix; keys pulled into walls (investigate, at least add a guard so keys never end inside solid tiles).
+
 ## Coordinator procedure (run in a chat inside this project)
 1. Say: "Run wave N of the roadmap."
 2. Clone https://github.com/Hamza-cs2/Eigenes_Spiel (Godot project in `relic-keep/`), install Godot 4.7.2 headless, check tests pass.
