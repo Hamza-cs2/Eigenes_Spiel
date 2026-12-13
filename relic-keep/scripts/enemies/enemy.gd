@@ -11,7 +11,9 @@ signal died(enemy: Enemy)
 signal health_changed(hp: int, max_hp: int)
 
 const GRAVITY := 900.0
-const WORLD_MASK := 1 # layer 1: blocks line of sight
+const WORLD_MASK := 1 # layer 1: solid world
+## Blocks line of sight: world + one-way platforms (7) + ledges (8). Hazards (see-through) don't.
+const SIGHT_MASK := 1 | 64 | 128
 const FLOOR_MASK := 1 | 64 | 128 # world + platforms + ledges: something to stand on
 const HEALTH_ORB := preload("res://scenes/items/health_orb.tscn")
 
@@ -157,7 +159,7 @@ func _pick_target() -> void:
 
 func can_see(point: Vector2) -> bool:
 	var query := PhysicsRayQueryParameters2D.create(
-			global_position + Vector2(0, -10), point + Vector2(0, -10), WORLD_MASK)
+			global_position + Vector2(0, -10), point + Vector2(0, -10), SIGHT_MASK)
 	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
 

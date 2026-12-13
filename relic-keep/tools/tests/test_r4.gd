@@ -44,7 +44,7 @@ func run() -> void:
 			frozen_ok = frozen_ok and pr.statuses.size() == 1 and (pr.statuses[0].status as StatusData).id == &"freeze"
 		if i == 2 and new.size() == 3:
 			var dirs := new.map(func(n: Projectile) -> float: return n.direction.y)
-			check(dirs.min() < -0.1 and dirs.max() > 0.1, "fan arrows spread (%s)" % [dirs])
+			check(dirs.min() < -0.05 and dirs.max() > 0.05, "fan arrows spread (within the archer cone) (%s)" % [dirs])
 		for pr in new:
 			pr.queue_free()
 	check(counts == [1, 1, 3], "every 3rd shot is a 3-arrow fan (%s)" % [counts])

@@ -1,105 +1,251 @@
 #!/usr/bin/env python3
 """Generates placeholder SFX wavs into assets/audio/sfx/ and writes data/audio/sound_bank.json.
-Run from relic-keep/: python3 tools/gen_placeholder_sfx.py"""
-import json, math, os, random, struct, wave
+Run from anywhere: python3 tools/gen_placeholder_sfx.py   (needs numpy)
+
+Playtest: the old square/saw beeps sounded too electronic. Sounds are now built from softer,
+more physical building blocks: filtered noise (whooshes, dust, impacts), pitch-dropping sine thumps,
+plucked strings (Karplus-Strong), bell-like chimes (inharmonic partials) and a light room reverb.
+Every sound is a placeholder: replace a .wav with the same file name to swap it (ids unchanged)."""
+import json, os, wave
+import numpy as np
 
 RATE = 22050
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-random.seed(7)
+RNG = np.random.default_rng(7)
 
-def synth(dur, f0, f1=None, wave_kind="sine", noise=0.0, vol=0.6, decay=4.0):
+
+def _t(dur):
+    return np.arange(int(RATE * dur)) / RATE
+
+
+def env(dur, decay, attack=0.004):
+    t = _t(dur)
+    e = np.exp(-decay * t) * np.minimum(1.0, t / attack)
+    fade = np.minimum(1.0, (dur - t) / 0.01)  # no click at the end
+    return e * fade
+
+
+def lowpass(x, cutoff):
+    """One-pole low-pass; cutoff (Hz) may be a scalar or an array (sweep)."""
+    c = np.broadcast_to(np.asarray(cutoff, dtype=float), x.shape)
+    a = 1.0 - np.exp(-2 * np.pi * c / RATE)
+    y = np.empty_like(x)
+    acc = 0.0
+    for i in range(len(x)):
+        acc += a[i] * (x[i] - acc)
+        y[i] = acc
+    return y
+
+
+def bandnoise(dur, c0, c1):
+    """Noise band that sweeps from c0 to c1 Hz (two low-passes subtracted, run twice = softer slope)."""
+    n = RNG.uniform(-1, 1, int(RATE * dur))
+    sweep = np.geomspace(c0, c1, len(n))
+    hi = lowpass(lowpass(n, sweep), sweep)
+    lo = lowpass(lowpass(n, sweep * 0.35), sweep * 0.35)
+    return hi - lo
+
+
+def whoosh(dur, c0, c1, vol, decay):
+    x = bandnoise(dur, c0, c1)
+    t = _t(dur)
+    shape = np.sin(np.pi * np.minimum(1.0, t / dur)) ** 0.7  # swell in and out like air
+    return norm(x * shape * env(dur, decay * 0.3, 0.01)) * vol
+
+
+def dust(dur, cutoff, vol, decay):
+    """Low-passed noise burst: impacts, debris, breath."""
+    x = lowpass(lowpass(RNG.uniform(-1, 1, int(RATE * dur)), cutoff), cutoff)
+    return norm(x * env(dur, decay, 0.002)) * vol
+
+
+def thump(dur, f0, f1, vol, decay):
+    """Body/drum impact: sine with a fast pitch drop + a little soft noise."""
+    t = _t(dur)
+    f = f1 + (f0 - f1) * np.exp(-t * 18.0)
+    ph = 2 * np.pi * np.cumsum(f) / RATE
+    x = np.sin(ph) + 0.15 * np.sin(2 * ph) + 0.25 * lowpass(RNG.uniform(-1, 1, len(t)), 900)
+    return norm(np.tanh(1.5 * x) * env(dur, decay, 0.002)) * vol
+
+
+def tone(dur, f0, f1, vol, decay):
+    t = _t(dur)
+    f = np.geomspace(f0, f1, len(t))
+    return np.sin(2 * np.pi * np.cumsum(f) / RATE) * env(dur, decay, 0.01) * vol
+
+
+def voice(dur, f0, f1, vol, decay, shape=0.1):
+    """Breathy, slightly wobbly tone (vibrato + a few soft harmonics + breath noise), low-passed."""
+    t = _t(dur)
+    f = np.geomspace(f0, f1, len(t)) * (1 + 0.012 * np.sin(2 * np.pi * 5.5 * t))
+    ph = 2 * np.pi * np.cumsum(f) / RATE
+    x = np.sin(ph) + 0.35 * np.sin(2 * ph) + 0.15 * np.sin(3 * ph)
+    x = np.tanh((1 + 4 * shape) * x) + 0.2 * lowpass(RNG.uniform(-1, 1, len(t)), 2500)
+    return norm(lowpass(x, 2200) * env(dur, decay, 0.02)) * vol
+
+
+def chime(dur, f, vol, decay):
+    """Bell/coin: inharmonic partials that decay at different speeds."""
+    t = _t(dur)
+    x = np.zeros_like(t)
+    for ratio, amp, dk in ((1.0, 1.0, 1.0), (2.76, 0.4, 1.8), (5.4, 0.2, 3.0), (8.93, 0.08, 4.5)):
+        x += amp * np.sin(2 * np.pi * f * ratio * t) * np.exp(-decay * dk * t)
+    return norm(x * env(dur, 0.0, 0.002)) * vol
+
+
+def pluck(dur, f, vol, damp=0.985):
+    """Karplus-Strong plucked string / wooden tick."""
     n = int(RATE * dur)
-    f1 = f0 if f1 is None else f1
-    out, ph = [], 0.0
+    p = max(2, int(RATE / f))
+    buf = list(lowpass(RNG.uniform(-1, 1, p), 4000))
+    out = np.empty(n)
     for i in range(n):
-        t = i / n
-        f = f0 + (f1 - f0) * t
-        ph += 2 * math.pi * f / RATE
-        if wave_kind == "square":
-            s = 1.0 if math.sin(ph) >= 0 else -1.0
-        elif wave_kind == "saw":
-            s = ((ph / (2 * math.pi)) % 1.0) * 2 - 1
-        else:
-            s = math.sin(ph)
-        s = s * (1 - noise) + (random.uniform(-1, 1) * noise)
-        env = math.exp(-decay * t) * min(1.0, i / 80)
-        out.append(s * env * vol)
+        s = buf[i % p]
+        nxt = buf[(i + 1) % p]
+        buf[i % p] = damp * 0.5 * (s + nxt)
+        out[i] = s
+    return norm(out * env(dur, 3.0, 0.001)) * vol
+
+
+def click(vol):
+    return dust(0.03, 5000, vol, 120)
+
+
+def creak(dur, vol):
+    """Wood/hinge creak: noise through a resonant wobble."""
+    t = _t(dur)
+    x = bandnoise(dur, 900, 500) * (0.6 + 0.4 * np.sin(2 * np.pi * 37 * t) * np.sin(2 * np.pi * 3 * t))
+    return norm(x * env(dur, 3.0, 0.03)) * vol
+
+
+def gulp(i):
+    return mix(voice(0.07, 220 + 30 * i, 360 + 30 * i, 0.4, 20, shape=0.05), dust(0.05, 900, 0.2, 40))
+
+
+def shatter(dur, vol):
+    out = np.zeros(int(RATE * dur))
+    for _ in range(9):
+        d = RNG.uniform(0.0, dur * 0.4)
+        c = later(d, chime(dur * 0.5, RNG.uniform(1800, 4200), 1.0, RNG.uniform(8, 16)))[:len(out)]
+        out[:len(c)] += c
+    return norm(out) * vol
+
+
+def later(delay, x):
+    return np.concatenate([np.zeros(int(RATE * delay)), x])
+
+
+def rev(x):
+    """Reversed sound (swells in instead of decaying)."""
+    return x[::-1].copy()
+
+
+def trem(x, hz):
+    t = np.arange(len(x)) / RATE
+    return x * (0.75 + 0.25 * np.sin(2 * np.pi * hz * t))
+
+
+def mix(*parts):
+    n = max(len(p) for p in parts)
+    out = np.zeros(n)
+    for p in parts:
+        out[:len(p)] += p
     return out
+
+
+def norm(x):
+    m = np.max(np.abs(x)) if len(x) else 0.0
+    return x / m if m > 0 else x
+
+
+def room(x):
+    """Tiny, soft room: a few low-passed early reflections, so nothing sounds bone-dry/synthetic."""
+    out = np.concatenate([x, np.zeros(int(RATE * 0.12))])
+    for delay, g in ((0.023, 0.22), (0.041, 0.16), (0.067, 0.1), (0.089, 0.06)):
+        d = int(RATE * delay)
+        out[d:d + len(x)] += g * lowpass(x, 3500)
+    return out
+
+
+def finish(x):
+    x = lowpass(room(x), 7000)  # take the harsh top off
+    peak = np.max(np.abs(x))
+    if peak > 0.9:
+        x = x * (0.9 / peak)
+    return np.tanh(x * 1.1) / np.tanh(1.1)
+
 
 def save(name, samples):
     path = os.path.join(ROOT, "assets", "audio", "sfx", name + ".wav")
+    data = (np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes()
     with wave.open(path, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)
-        w.writeframes(b"".join(struct.pack("<h", int(max(-1, min(1, s)) * 32767)) for s in samples))
+        w.writeframes(data)
 
-def seq(*parts):
-    r = []
-    for p in parts: r += p
-    return r
 
+# id: (recipe, volume_db, pitch_rand). Ids, volumes and pitch randomisation are unchanged from the
+# old generator; only the recipes are new.
 SOUNDS = {
-    "jump": (synth(0.15, 280, 520, "square", 0.0, 0.3, 5), -6, 0.05),
-    "land": (synth(0.12, 120, 60, "sine", 0.4, 0.6, 6), -6, 0.05),
-    "dash": (synth(0.2, 900, 200, "saw", 0.6, 0.3, 5), -6, 0.05),
-    "swing": (synth(0.15, 600, 300, "saw", 0.7, 0.3, 6), -6, 0.1),
-    "heavy_swing": (synth(0.3, 400, 120, "saw", 0.6, 0.4, 4), -4, 0.08),
-    "hit": (synth(0.12, 220, 80, "square", 0.5, 0.45, 7), -3, 0.1),
-    "crit": (seq(synth(0.08, 900, 900, "square", 0.2, 0.4, 5), synth(0.18, 1400, 700, "square", 0.3, 0.45, 5)), -3, 0.03),
-    "hurt": (synth(0.25, 300, 90, "saw", 0.3, 0.5, 4), -3, 0.05),
-    "enemy_death": (synth(0.4, 400, 40, "square", 0.5, 0.45, 4), -4, 0.08),
-    "coin": (seq(synth(0.06, 988, 988, "square", 0, 0.3, 3), synth(0.14, 1319, 1319, "square", 0, 0.3, 5)), -8, 0.03),
-    "key": (seq(synth(0.07, 660, 660, "sine", 0, 0.5, 3), synth(0.07, 880, 880, "sine", 0, 0.5, 3), synth(0.15, 1320, 1320, "sine", 0, 0.5, 5)), -6, 0.0),
-    "pickup": (synth(0.25, 400, 900, "sine", 0.0, 0.5, 4), -6, 0.03),
-    "ui_move": (synth(0.04, 700, 700, "square", 0, 0.25, 4), -10, 0.0),
-    "ui_confirm": (seq(synth(0.06, 600, 600, "square", 0, 0.3, 3), synth(0.1, 900, 900, "square", 0, 0.3, 5)), -8, 0.0),
-    "door": (synth(0.45, 90, 50, "saw", 0.5, 0.5, 3), -4, 0.05),
-    "clock_tick": (seq(synth(0.03, 2400, 2000, "square", 0.3, 0.35, 9), synth(0.05, 1200, 900, "sine", 0.2, 0.3, 8)), -8, 0.04),
-    "knife_throw": (synth(0.1, 1800, 700, "saw", 0.6, 0.3, 7), -8, 0.1),
-    "crossbow_shot": (seq(synth(0.04, 300, 200, "square", 0.6, 0.5, 6), synth(0.2, 900, 250, "saw", 0.4, 0.4, 6)), -4, 0.05),
-    "crossbow_reload": (seq(synth(0.05, 1500, 1500, "square", 0.3, 0.3, 8), synth(0.05, 1100, 1100, "square", 0.3, 0.3, 8)), -10, 0.03),
-    "knife_regen": (synth(0.08, 1600, 2000, "sine", 0.0, 0.25, 6), -14, 0.02),
-    # K3 skill pack B
-    "skill_turret_shot": (synth(0.12, 900, 300, "square", 0.3, 0.4, 8), -10, 0.05),
-    "skill_barrier": (synth(0.35, 300, 700, "sine", 0.0, 0.5, 3), -6, 0.05),
-    "skill_barrier_break": (synth(0.3, 800, 150, "saw", 0.4, 0.45, 6), -6, 0.05),
-    "skill_shadow_step": (synth(0.2, 200, 1200, "sine", 0.5, 0.4, 5), -6, 0.05),
-    # A1 SFX hooks (append only: keeps the random sequence of the sounds above identical)
-    "air_jump": (synth(0.15, 420, 780, "square", 0.0, 0.3, 5), -7, 0.05),
-    "slam_start": (synth(0.18, 500, 900, "saw", 0.5, 0.3, 4), -7, 0.05),
-    "slam_land": (seq(synth(0.06, 160, 60, "square", 0.7, 0.6, 5), synth(0.3, 70, 35, "sine", 0.5, 0.6, 4)), -3, 0.05),
-    "heavy_charge": (synth(0.3, 150, 450, "saw", 0.3, 0.3, 1.5), -9, 0.03),
-    "player_death": (seq(synth(0.25, 400, 200, "square", 0.2, 0.45, 2), synth(0.5, 200, 50, "square", 0.3, 0.45, 3)), -2, 0.0),
-    "flask_drink": (seq(synth(0.08, 300, 500, "sine", 0.1, 0.4, 3), synth(0.08, 320, 540, "sine", 0.1, 0.4, 3), synth(0.08, 340, 580, "sine", 0.1, 0.4, 3)), -7, 0.04),
-    "flask_heal": (seq(synth(0.1, 523, 523, "sine", 0, 0.45, 2), synth(0.1, 659, 659, "sine", 0, 0.45, 2), synth(0.25, 784, 784, "sine", 0, 0.45, 4)), -6, 0.0),
-    "flask_cancel": (synth(0.15, 500, 200, "square", 0.3, 0.3, 5), -8, 0.0),
-    "block": (synth(0.12, 180, 120, "square", 0.6, 0.55, 8), -4, 0.08),
-    "parry": (seq(synth(0.04, 2200, 2200, "square", 0.3, 0.45, 4), synth(0.3, 1760, 1500, "sine", 0.05, 0.5, 5)), -3, 0.04),
-    "enemy_attack": (synth(0.14, 450, 200, "saw", 0.7, 0.3, 6), -9, 0.12),
-    "enemy_shoot": (synth(0.1, 1200, 500, "square", 0.4, 0.3, 7), -10, 0.1),
-    "boss_windup": (synth(0.3, 90, 220, "saw", 0.3, 0.45, 1.5), -6, 0.05),
-    "boss_roar": (synth(0.8, 140, 60, "saw", 0.6, 0.6, 2), -2, 0.03),
-    "boss_intro": (seq(synth(0.3, 110, 110, "square", 0.2, 0.5, 1), synth(0.6, 82, 82, "square", 0.2, 0.5, 3)), -4, 0.0),
-    "boss_death": (seq(synth(0.4, 300, 80, "saw", 0.5, 0.55, 2), synth(0.9, 80, 30, "sine", 0.6, 0.6, 3)), -2, 0.0),
-    "shard": (seq(synth(0.05, 1568, 1568, "sine", 0, 0.35, 3), synth(0.15, 2093, 2093, "sine", 0, 0.35, 5)), -8, 0.03),
-    "health_orb": (synth(0.25, 600, 1000, "sine", 0.0, 0.4, 3), -7, 0.04),
-    "sell": (seq(synth(0.05, 1319, 1319, "square", 0, 0.3, 3), synth(0.05, 988, 988, "square", 0, 0.3, 3), synth(0.15, 1319, 1319, "square", 0, 0.3, 5)), -7, 0.0),
-    "shop_buy": (seq(synth(0.06, 784, 784, "square", 0, 0.3, 3), synth(0.06, 988, 988, "square", 0, 0.3, 3), synth(0.2, 1568, 1568, "square", 0, 0.3, 5)), -6, 0.0),
-    "shop_deny": (seq(synth(0.08, 200, 200, "square", 0, 0.35, 2), synth(0.14, 150, 150, "square", 0, 0.35, 4)), -8, 0.0),
-    "gate_unlock": (seq(synth(0.06, 1200, 1000, "square", 0.4, 0.35, 6), synth(0.35, 120, 70, "saw", 0.4, 0.45, 3)), -4, 0.03),
-    "door_seal": (synth(0.5, 70, 40, "square", 0.6, 0.55, 2.5), -3, 0.03),
-    "door_open": (synth(0.5, 50, 90, "saw", 0.5, 0.5, 2.5), -4, 0.03),
-    "relic_break": (synth(0.6, 1800, 300, "square", 0.7, 0.5, 4), -3, 0.03),
-    "ui_back": (seq(synth(0.05, 700, 700, "square", 0, 0.3, 3), synth(0.08, 500, 500, "square", 0, 0.3, 5)), -8, 0.0),
-    "ui_pause": (synth(0.12, 400, 800, "sine", 0, 0.35, 4), -8, 0.0),
+    "jump": (lambda: mix(whoosh(0.16, 700, 2200, 0.5, 9), tone(0.12, 200, 300, 0.12, 14)), -6, 0.05),
+    "land": (lambda: mix(thump(0.14, 110, 45, 0.7, 14), dust(0.12, 900, 0.35, 18)), -6, 0.05),
+    "dash": (lambda: whoosh(0.24, 2600, 500, 0.6, 7), -6, 0.05),
+    "swing": (lambda: whoosh(0.16, 1200, 3200, 0.55, 10), -6, 0.1),
+    "heavy_swing": (lambda: whoosh(0.32, 500, 1800, 0.7, 6), -4, 0.08),
+    "hit": (lambda: mix(thump(0.13, 170, 60, 0.8, 16), dust(0.07, 2500, 0.5, 30)), -3, 0.1),
+    "crit": (lambda: mix(thump(0.13, 190, 60, 0.8, 16), dust(0.06, 3000, 0.5, 30), later(0.03, chime(0.3, 1400, 0.25, 9))), -3, 0.03),
+    "hurt": (lambda: mix(thump(0.18, 220, 90, 0.6, 10), voice(0.22, 330, 170, 0.35, 8)), -3, 0.05),
+    "enemy_death": (lambda: mix(thump(0.4, 140, 35, 0.8, 7), whoosh(0.35, 1500, 300, 0.4, 6)), -4, 0.08),
+    "coin": (lambda: mix(chime(0.3, 1900, 0.45, 10), later(0.05, chime(0.3, 2530, 0.4, 10))), -8, 0.03),
+    "key": (lambda: mix(chime(0.25, 880, 0.45, 8), later(0.07, chime(0.25, 1175, 0.45, 8)), later(0.14, chime(0.4, 1760, 0.45, 7))), -6, 0.0),
+    "pickup": (lambda: mix(voice(0.25, 400, 800, 0.35, 6, shape=0.1), later(0.08, chime(0.3, 1600, 0.3, 9))), -6, 0.03),
+    "ui_move": (lambda: pluck(0.07, 820, 0.45), -10, 0.0),
+    "ui_confirm": (lambda: mix(pluck(0.08, 600, 0.45), later(0.05, pluck(0.14, 900, 0.45))), -8, 0.0),
+    "door": (lambda: mix(thump(0.45, 85, 45, 0.7, 5), creak(0.4, 0.3)), -4, 0.05),
+    "clock_tick": (lambda: mix(pluck(0.05, 2200, 0.4, damp=0.6), later(0.03, pluck(0.06, 1400, 0.3, damp=0.6))), -8, 0.04),
+    "knife_throw": (lambda: whoosh(0.12, 3000, 1500, 0.5, 14), -8, 0.1),
+    "crossbow_shot": (lambda: mix(pluck(0.25, 160, 0.6, damp=0.93), whoosh(0.15, 2500, 900, 0.35, 12)), -4, 0.05),
+    "crossbow_reload": (lambda: mix(click(0.4), later(0.07, click(0.35))), -10, 0.03),
+    "knife_regen": (lambda: chime(0.2, 2400, 0.25, 12), -14, 0.02),
+    "skill_turret_shot": (lambda: mix(pluck(0.14, 240, 0.5), whoosh(0.1, 2400, 1200, 0.3, 14)), -10, 0.05),
+    "skill_barrier": (lambda: mix(voice(0.4, 280, 520, 0.4, 3, shape=0.05), chime(0.45, 1320, 0.2, 5)), -6, 0.05),
+    "skill_barrier_break": (lambda: mix(dust(0.25, 4000, 0.5, 10), shatter(0.35, 0.4)), -6, 0.05),
+    "skill_shadow_step": (lambda: rev(whoosh(0.22, 800, 2500, 0.55, 8)), -6, 0.05),
+    "air_jump": (lambda: mix(whoosh(0.16, 1000, 3000, 0.45, 9), tone(0.12, 300, 420, 0.1, 14)), -7, 0.05),
+    "slam_start": (lambda: rev(whoosh(0.2, 900, 2400, 0.5, 6)), -7, 0.05),
+    "slam_land": (lambda: mix(thump(0.4, 95, 28, 1.0, 6), dust(0.3, 1200, 0.6, 9)), -3, 0.05),
+    "heavy_charge": (lambda: trem(mix(voice(0.32, 140, 380, 0.35, 1.2, shape=0.15), whoosh(0.32, 400, 1500, 0.2, 1)), 18), -9, 0.03),
+    "player_death": (lambda: mix(voice(0.8, 300, 110, 0.5, 2.5, shape=0.2), later(0.1, thump(0.5, 90, 30, 0.8, 5))), -2, 0.0),
+    "flask_drink": (lambda: mix(gulp(0), later(0.1, gulp(1)), later(0.2, gulp(2))), -7, 0.04),
+    "flask_heal": (lambda: mix(chime(0.35, 523, 0.35, 6), later(0.1, chime(0.35, 659, 0.35, 6)), later(0.2, chime(0.5, 784, 0.4, 5))), -6, 0.0),
+    "flask_cancel": (lambda: voice(0.15, 380, 240, 0.35, 10, shape=0.1), -8, 0.0),
+    "block": (lambda: mix(thump(0.12, 160, 90, 0.6, 18), chime(0.18, 820, 0.3, 18), dust(0.06, 3000, 0.35, 35)), -4, 0.08),
+    "parry": (lambda: mix(click(0.5), chime(0.5, 1760, 0.5, 5), later(0.02, chime(0.4, 2640, 0.25, 7))), -3, 0.04),
+    "enemy_attack": (lambda: whoosh(0.15, 900, 2200, 0.45, 9), -9, 0.12),
+    "enemy_shoot": (lambda: mix(pluck(0.18, 210, 0.5, damp=0.93), whoosh(0.1, 2200, 900, 0.3, 14)), -10, 0.1),
+    "boss_windup": (lambda: mix(rev(dust(0.3, 700, 0.5, 4)), voice(0.3, 90, 200, 0.4, 1.5, shape=0.3)), -6, 0.05),
+    "boss_roar": (lambda: trem(mix(voice(0.85, 140, 70, 0.7, 2, shape=0.45), dust(0.85, 700, 0.5, 2.5)), 28), -2, 0.03),
+    "boss_intro": (lambda: mix(thump(0.4, 110, 70, 0.9, 4), later(0.3, thump(0.7, 82, 45, 1.0, 3))), -4, 0.0),
+    "boss_death": (lambda: mix(trem(voice(0.5, 280, 90, 0.6, 3, shape=0.4), 24), later(0.3, thump(0.9, 80, 25, 1.0, 3)), later(0.3, dust(0.8, 900, 0.5, 3))), -2, 0.0),
+    "shard": (lambda: mix(chime(0.2, 1568, 0.35, 10), later(0.05, chime(0.35, 2093, 0.35, 8))), -8, 0.03),
+    "health_orb": (lambda: mix(voice(0.25, 520, 860, 0.3, 5, shape=0.05), later(0.06, chime(0.3, 1290, 0.25, 9))), -7, 0.04),
+    "sell": (lambda: mix(chime(0.15, 1319, 0.35, 10), later(0.06, chime(0.15, 988, 0.35, 10)), later(0.12, chime(0.3, 1319, 0.4, 8))), -7, 0.0),
+    "shop_buy": (lambda: mix(chime(0.15, 784, 0.35, 10), later(0.07, chime(0.15, 988, 0.35, 10)), later(0.14, chime(0.35, 1568, 0.4, 7))), -6, 0.0),
+    "shop_deny": (lambda: mix(thump(0.12, 200, 150, 0.45, 12), later(0.09, thump(0.18, 150, 110, 0.45, 10))), -8, 0.0),
+    "gate_unlock": (lambda: mix(click(0.5), later(0.05, thump(0.35, 120, 65, 0.7, 6)), later(0.05, creak(0.3, 0.25))), -4, 0.03),
+    "door_seal": (lambda: mix(thump(0.5, 70, 38, 0.9, 4), dust(0.4, 600, 0.45, 5)), -3, 0.03),
+    "door_open": (lambda: mix(creak(0.45, 0.4), thump(0.5, 55, 80, 0.5, 4)), -4, 0.03),
+    "relic_break": (lambda: mix(dust(0.3, 4500, 0.6, 8), shatter(0.6, 0.5), thump(0.3, 120, 50, 0.6, 8)), -3, 0.03),
+    "ui_back": (lambda: mix(pluck(0.07, 700, 0.45), later(0.05, pluck(0.12, 480, 0.45))), -8, 0.0),
+    "ui_pause": (lambda: voice(0.14, 420, 620, 0.3, 8, shape=0.05), -8, 0.0),
 }
+
 
 def main():
     os.makedirs(os.path.join(ROOT, "assets", "audio", "sfx"), exist_ok=True)
-    os.makedirs(os.path.join(ROOT, "assets", "audio", "music"), exist_ok=True)
     os.makedirs(os.path.join(ROOT, "data", "audio"), exist_ok=True)
     bank = {}
-    for name, (samples, vol, pr) in SOUNDS.items():
-        save(name, samples)
+    for name, (recipe, vol, pr) in SOUNDS.items():
+        save(name, finish(recipe()))
         bank[name] = {"file": "res://assets/audio/sfx/%s.wav" % name, "bus": "SFX" if not name.startswith("ui_") else "UI", "volume_db": vol, "pitch_rand": pr}
     path = os.path.join(ROOT, "data", "audio", "sound_bank.json")
     music = {}
@@ -109,5 +255,6 @@ def main():
     with open(path, "w") as f:
         json.dump({"sfx": bank, "music": music}, f, indent=1)
     print("wrote", len(bank), "sounds")
+
 
 main()

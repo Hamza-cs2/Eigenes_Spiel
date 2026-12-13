@@ -8,7 +8,7 @@ extends ArcherEnemy
 @export var arrow_tint := Color(0.6, 0.85, 1.0)
 @export var volley_every := 3
 @export var volley_count := 3
-@export var volley_spread_deg := 24.0
+@export var volley_spread_deg := 10.0
 
 var shots_fired := 0
 
@@ -19,7 +19,7 @@ func _release(dir: Vector2) -> void:
 		var spread := deg_to_rad(volley_spread_deg)
 		for i in volley_count:
 			var t := float(i) / float(volley_count - 1) - 0.5 # -0.5 .. 0.5
-			_spawn_arrow(dir.rotated(t * spread))
+			_spawn_arrow(clamp_shot(dir.rotated(t * spread)))
 	else:
 		_spawn_arrow(dir)
 
