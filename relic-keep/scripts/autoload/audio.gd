@@ -46,8 +46,19 @@ func _hook_ui(n: Node) -> void:
 	if n is BaseButton:
 		(n as BaseButton).pressed.connect(sfx.bind("ui_confirm"))
 		(n as Control).focus_entered.connect(sfx.bind("ui_move"))
+		(n as Control).focus_entered.connect(_pop.bind(n))
 	elif n is Slider:
 		(n as Control).focus_entered.connect(sfx.bind("ui_move"))
+
+
+## Juice: a focused button pops (scales up a little and settles). Visual only, layout unchanged.
+func _pop(c: Control) -> void:
+	if not is_instance_valid(c) or not c.is_inside_tree():
+		return
+	c.pivot_offset = c.size / 2.0
+	c.scale = Vector2(1.08, 1.08)
+	c.create_tween().set_ignore_time_scale(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT) \
+			.tween_property(c, "scale", Vector2.ONE, 0.15)
 
 
 func reload_bank() -> void:
@@ -66,7 +77,8 @@ func reload_bank() -> void:
 
 
 ## Plays a sound effect. world_pos (Vector2) = positional, otherwise non-positional.
-func sfx(id: String, world_pos: Variant = null) -> void:
+## pitch_mult scales the pitch on top of the bank's random variation (coin streaks).
+func sfx(id: String, world_pos: Variant = null, pitch_mult := 1.0) -> void:
 	var e: Variant = _sfx.get(id)
 	if not e is Dictionary:
 		_warn("sfx:" + id, "unknown sfx id '%s'" % id)
@@ -80,7 +92,7 @@ func sfx(id: String, world_pos: Variant = null) -> void:
 		bus = &"Master"
 	var vol: float = float(e.get("volume_db", 0.0))
 	var pr: float = float(e.get("pitch_rand", 0.0))
-	var pitch := 1.0 + randf_range(-pr, pr)
+	var pitch := (1.0 + randf_range(-pr, pr)) * pitch_mult
 	if world_pos is Vector2:
 		var p2 := _free_player2d()
 		p2.stream = stream

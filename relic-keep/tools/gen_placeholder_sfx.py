@@ -237,6 +237,8 @@ SOUNDS = {
     "relic_break": (lambda: mix(dust(0.3, 4500, 0.6, 8), shatter(0.6, 0.5), thump(0.3, 120, 50, 0.6, 8)), -3, 0.03),
     "ui_back": (lambda: mix(pluck(0.07, 700, 0.45), later(0.05, pluck(0.12, 480, 0.45))), -8, 0.0),
     "ui_pause": (lambda: voice(0.14, 420, 620, 0.3, 8, shape=0.05), -8, 0.0),
+    # Juice pass (append only: keeps the random sequence of the sounds above identical)
+    "kill_pop": (lambda: mix(dust(0.08, 3000, 0.4, 25), later(0.01, chime(0.3, 1050, 0.3, 9)), thump(0.12, 260, 120, 0.35, 18)), -8, 0.08),
 }
 
 

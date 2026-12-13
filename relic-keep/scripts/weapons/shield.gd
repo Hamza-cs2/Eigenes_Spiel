@@ -97,6 +97,8 @@ func _on_parry(player: Node2D, info: DamageInfo) -> void:
 	Effects.spawn(PARRY_FX, player.global_position + Vector2(facing * 12, -10), facing < 0)
 	Audio.sfx("parry", player.global_position)
 	GameState.hitstop(Balance.get_default().hitstop_parry) # G4
+	GameState.slowmo(Balance.get_default().parry_slowmo_scale, Balance.get_default().parry_slowmo_time) # juice
+	Effects.screen_flash(Color.WHITE, 0.6)
 	if player.has_method("shake"):
 		player.shake(Balance.get_default().shake_parry)
 

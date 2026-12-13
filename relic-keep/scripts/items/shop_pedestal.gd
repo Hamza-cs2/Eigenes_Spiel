@@ -70,6 +70,8 @@ func buy() -> bool:
 		return false
 	sold = true
 	Audio.sfx("shop_buy", global_position)
+	Effects.spawn(Effects.GOLD_BURST, icon.global_position) # juice
+	Effects.spawn(Effects.PICKUP_SPARKLE, icon.global_position)
 	_give()
 	icon.visible = false
 	price_label.text = "SOLD"

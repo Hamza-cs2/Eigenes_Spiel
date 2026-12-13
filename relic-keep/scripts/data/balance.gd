@@ -279,3 +279,28 @@ static func get_default() -> Balance:
 @export_group("FIX6")
 ## Seconds between flask sip droplet effects while drinking (first one at drink start).
 @export var flask_sip_interval := 0.3
+
+@export_group("Juice")
+## Enemy sprite squash on hit (0 = off): x grows, y shrinks by this much, springs back.
+@export var hit_squash := 0.25
+## Extra freeze frame + camera shake when the player kills an enemy.
+@export var kill_hitstop := 0.05
+@export var kill_shake := 2.0
+## Crits/heavy hits: shake multiplier and the golden streak burst.
+@export var crit_shake_mult := 1.6
+## Parry: short slow-motion after the freeze frame (time scale, real seconds). 0 s = off.
+@export var parry_slowmo_scale := 0.35
+@export var parry_slowmo_time := 0.25
+## Full-screen flash strength (alpha) and fade time. 0 = no flashes.
+@export var screen_flash_alpha := 0.35
+@export var screen_flash_time := 0.18
+## Dash afterimages: seconds between ghosts and their fade time. 0 interval = off.
+@export var afterimage_interval := 0.03
+@export var afterimage_fade := 0.2
+## Coin pickups in quick succession rise in pitch: +step per coin, up to max, streak ends after window s.
+@export var coin_streak_step := 0.05
+@export var coin_streak_max := 1.6
+@export var coin_streak_window := 0.6
+## Landing after a long fall: shake when the fall speed was above this (px/s).
+@export var hard_land_speed := 420.0
+@export var hard_land_shake := 2.5

@@ -156,11 +156,24 @@ func _on_body_entered(body: Node2D) -> void:
 		_collect()
 
 
+static var _streak := 0
+static var _streak_ms := 0
+
+
+## Juice: coins/shards picked up in quick succession ring higher and higher (Balance "Juice").
+static func _streak_pitch() -> float:
+	var b := Balance.get_default()
+	var now := Time.get_ticks_msec()
+	_streak = _streak + 1 if now - _streak_ms <= int(b.coin_streak_window * 1000.0) else 0
+	_streak_ms = now
+	return minf(1.0 + _streak * b.coin_streak_step, b.coin_streak_max)
+
+
 func _collect() -> void:
 	if _collected:
 		return
 	_collected = true
-	Audio.sfx(["coin", "key", "shard"][kind], global_position)
+	Audio.sfx(["coin", "key", "shard"][kind], global_position, _streak_pitch() if kind != Kind.KEY else 1.0)
 	if kind == Kind.COIN:
 		GameState.add_coins(value)
 		GameState.spawn_damage_number(global_position + Vector2(0, -8), value, Color(1, 0.85, 0.3))
