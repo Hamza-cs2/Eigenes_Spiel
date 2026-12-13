@@ -113,9 +113,9 @@ func visual_for(cell: Vector2i) -> Vector2i:
 			return LEDGE
 		Kind.AIR:
 			var roll := float(h % 1000) / 1000.0
-			if kind_at(cell + Vector2i.DOWN) == Kind.SOLID and roll < ground_deco_chance:
+			if roll < ground_deco_chance and _deco_support(cell, Vector2i.DOWN):
 				return DECO_GROUND[(h / 1000) % DECO_GROUND.size()]
-			if kind_at(cell + Vector2i.UP) == Kind.SOLID and roll < hang_deco_chance:
+			if roll < hang_deco_chance and _deco_support(cell, Vector2i.UP):
 				return DECO_HANG
 			return Vector2i(-1, -1)
 	var mask := 0
@@ -142,6 +142,20 @@ func visual_for(cell: Vector2i) -> Vector2i:
 	if fill_variant_every > 0 and h % fill_variant_every == 0:
 		return FILL_VARIANTS[(h / 7) % FILL_VARIANTS.size()]
 	return Vector2i(0, 0)
+
+
+## Decorations need a real, drawn solid tile to sit on / hang from (cells outside the room only
+## *count* as solid, so deco there floated in mid-air), and must not sit at a solid edge corner:
+## both side neighbours of the support tile have to be solid too (no grass hanging over ledges).
+func _deco_support(cell: Vector2i, dir: Vector2i) -> bool:
+	var s := cell + dir
+	if not bounds.has_point(s) or kind_at(s) != Kind.SOLID:
+		return false
+	for side in [Vector2i.LEFT, Vector2i.RIGHT]:
+		var n: Vector2i = s + side
+		if bounds.has_point(n) and kind_at(n) != Kind.SOLID:
+			return false
+	return true
 
 
 func _open(cell: Vector2i) -> bool:

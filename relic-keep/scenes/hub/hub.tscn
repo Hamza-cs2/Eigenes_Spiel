@@ -34,7 +34,7 @@ title_key = "HUB_PORTAL_HARD"
 tint = Color(0.9, 0.3, 0.3, 1)
 
 [node name="OldKeeper" parent="." instance=ExtResource("5_ok")]
-position = Vector2(100, 192)
+position = Vector2(110, 192)
 
 [node name="BlacksmithSpot" type="Marker2D" parent="."]
 position = Vector2(180, 192)
@@ -49,7 +49,7 @@ position = Vector2(180, 192)
 position = Vector2(260, 192)
 
 [node name="TutorialPortal" parent="." instance=ExtResource("4_po")]
-position = Vector2(48, 192)
+position = Vector2(60, 192)
 title_key = "HUB_PORTAL_TUTORIAL"
 tint = Color(0.6, 0.9, 0.5, 1)
 
