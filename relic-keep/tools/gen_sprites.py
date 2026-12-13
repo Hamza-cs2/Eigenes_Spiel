@@ -1121,8 +1121,9 @@ PLAYER_ANIMS = [
     ("death", 8, 0, 6, 10.0, False),
 ]
 PLAYER = dict(id="player", cat="player", F=32, pal="hero", hurt=(10, 18), style="player",
-              spec=humanoid(19, head="hood", eyes=2, eye_col=rgb("ffe6a0"), flame=rgb("ff8a2a"), flame_len=4.5,
-                            sw=8, hw=6, lw=2, aw=2, arm=7, head_r=3.0, body_col=rgb("343a5e"), head_col=rgb("2a2e4c"),
+              # Playtest: player drawn ~20% bigger (was H 19, sw 8, hw 6, arm 7, head_r 3.0, flame 4.5). Hitbox unchanged.
+              spec=humanoid(23, head="hood", eyes=2, eye_col=rgb("ffe6a0"), flame=rgb("ff8a2a"), flame_len=4.0,
+                            sw=10, hw=7, lw=3, aw=2, arm=8.5, head_r=3.6, body_col=rgb("343a5e"), head_col=rgb("2a2e4c"),
                             leg_col=rgb("262a3e"), cape=rgb("a8382a"), boot=rgb("4a3428"), belt_col=rgb("6a4a2a")))
 PAL["hero"] = {n: rgb(c) for n, c in dict(out="0c0a14", base="343a5e", shade="22263e", light="5a628e", rim="5ee0d0",
                                            glow="ffb43c", metal="9a9aa8", metal_d="55556a", skin="c8a088",

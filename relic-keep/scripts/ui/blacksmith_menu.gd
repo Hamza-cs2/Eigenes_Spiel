@@ -40,6 +40,9 @@ func refresh() -> void:
 			var tr_icon := TextureRect.new()
 			tr_icon.texture = u.icon
 			tr_icon.custom_minimum_size = Vector2(16, 16)
+			# Keep the icon's aspect ratio (the row is taller than 16 px -> was stretched vertically).
+			tr_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			row.add_child(tr_icon)
 		var info := Label.new()
 		info.text = "%s  %s\n%s - %s" % [tr(u.name_key), tr("BS_LEVEL") % [u.level(), u.max_level], tr(u.desc_key), tr(u.effect_per_level)]

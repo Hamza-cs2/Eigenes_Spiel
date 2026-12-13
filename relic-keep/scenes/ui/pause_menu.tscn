@@ -13,6 +13,10 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(1, 0.85, 0.4, 0.6)
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -25,7 +29,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0, 0, 0, 0.6)
 
-[node name="Frame" type="Panel" parent="."]
+[node name="Frame" type="PanelContainer" parent="."]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -34,22 +38,15 @@ anchor_bottom = 0.5
 offset_left = -316.0
 offset_top = -64.0
 offset_right = -124.0
-offset_bottom = 60.0
+offset_bottom = 64.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_styles/panel = SubResource("pause_frame")
 
-[node name="Box" type="VBoxContainer" parent="."]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -308.0
-offset_top = -66.0
-offset_right = -132.0
-offset_bottom = 62.0
+[node name="Box" type="VBoxContainer" parent="Frame"]
 theme_override_constants/separation = 6
 
-[node name="Title" type="Label" parent="Box"]
+[node name="Title" type="Label" parent="Frame/Box"]
 theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
@@ -57,23 +54,23 @@ theme_override_font_sizes/font_size = 16
 text = "PAUSE_TITLE"
 horizontal_alignment = 1
 
-[node name="TitleLine" type="ColorRect" parent="Box"]
+[node name="TitleLine" type="ColorRect" parent="Frame/Box"]
 custom_minimum_size = Vector2(0, 1)
 color = Color(1, 0.85, 0.4, 0.4)
 
-[node name="ResumeButton" type="Button" parent="Box"]
+[node name="ResumeButton" type="Button" parent="Frame/Box"]
 unique_name_in_owner = true
 text = "PAUSE_RESUME"
 
-[node name="SettingsButton" type="Button" parent="Box"]
+[node name="SettingsButton" type="Button" parent="Frame/Box"]
 unique_name_in_owner = true
 text = "S_BUTTON"
 
-[node name="CodexButton" type="Button" parent="Box"]
+[node name="CodexButton" type="Button" parent="Frame/Box"]
 unique_name_in_owner = true
 text = "CX_BUTTON"
 
-[node name="AbandonButton" type="Button" parent="Box"]
+[node name="AbandonButton" type="Button" parent="Frame/Box"]
 unique_name_in_owner = true
 theme_override_colors/font_color = Color(1, 0.6, 0.55, 1)
 text = "PAUSE_ABANDON"

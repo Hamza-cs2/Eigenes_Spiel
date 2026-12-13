@@ -52,7 +52,7 @@ func _check_sprite(p: Player) -> void:
 		var s := tex.atlas.get_size()
 		var pow2 := func(v: int) -> bool: return v > 0 and (v & (v - 1)) == 0
 		check(pow2.call(int(s.x)) and pow2.call(int(s.y)), "G1: player sheet is pow2 (%s)" % s)
-	check(is_equal_approx(spr.position.y, -16.0), "G1: sprite feet on the body bottom")
+	check(absf(spr.position.y - -16.0) <= 0.5, "G1: sprite feet on the body bottom (pixel snap <= 0.5 px)")
 	var body := (p.get_node("CollisionShape2D") as CollisionShape2D).shape as CapsuleShape2D
 	check(body != null and is_equal_approx(body.height, 20.0) and is_equal_approx(body.radius, 5.0), "G1: body shape unchanged")
 	var hurt := (p.get_node("Hurtbox/CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D

@@ -115,6 +115,8 @@ const AIM_TURN_RANGE := 28.0
 @onready var bow: BowHandler = $BowHandler
 @onready var run_dust: CPUParticles2D = $RunDust
 @onready var dash_trail: CPUParticles2D = $DashTrail
+@onready var _sprite_base: Vector2 = sprite.position
+@onready var _held: Node2D = get_node_or_null("AttackPivot/HeldWeapons")
 
 var facing := 1
 var is_dashing := false
@@ -499,7 +501,7 @@ func _apply_aim_assist(dir: float, swing_sprite: Sprite2D = null) -> void:
 	if signf(best_d.x) != facing and absf(best_d.x) >= 4.0:
 		facing = 1 if best_d.x > 0.0 else -1
 		attack_pivot.scale.x = facing
-	attack_pivot.position.y = clampf(best_d.y, -AIM_MAX_UP, AIM_MAX_DOWN)
+	attack_pivot.position.y = roundf(clampf(best_d.y, -AIM_MAX_UP, AIM_MAX_DOWN)) # whole px: crisp weapon art
 	swing_sprite.rotation = clampf(atan2(best_d.y, maxf(absf(best_d.x), 12.0)), -0.7, 0.4)
 
 
@@ -701,6 +703,16 @@ func shake(amount: float) -> void:
 	_shake = maxf(_shake, amount * SettingsMenu.shake_scale() * Balance.get_default().shake_scale)
 
 
+## Crisp pixel art: the body moves in sub-pixels, but its sprite (and the held weapons) are drawn on
+## whole game pixels. Otherwise texels shimmer/blur while moving (canvas_items stretch renders at
+## full resolution). Hitboxes are not touched.
+func _snap_visuals() -> void:
+	var frac := global_position.round() - global_position
+	sprite.position = _sprite_base + frac
+	if _held:
+		_held.position = Vector2(frac.x * attack_pivot.scale.x, frac.y)
+
+
 func _squash(s: Vector2) -> void:
 	sprite.scale = s
 	create_tween().tween_property(sprite, "scale", Vector2.ONE, 0.15)
@@ -709,6 +721,7 @@ func _squash(s: Vector2) -> void:
 func _update_visuals(delta: float) -> void:
 	sprite.flip_h = facing < 0
 	attack_pivot.scale.x = facing
+	_snap_visuals()
 	hurtbox.invincible = is_dashing or is_slamming or not invincible_timer.is_stopped()
 	if not invincible_timer.is_stopped():
 		sprite.visible = fmod(invincible_timer.time_left, 0.12) > 0.05

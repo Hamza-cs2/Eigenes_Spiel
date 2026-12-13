@@ -7,6 +7,9 @@ extends Enemy
 @export var preferred_distance := 120.0
 @export var shot_windup := 0.6
 @export var projectile_speed := 220.0
+## Archers only shoot (nearly) straight: the target must be within this many degrees of horizontal,
+## and the arrow is clamped to this angle. Jump or stand on another level to dodge.
+@export var max_shot_angle_deg := 5.0
 
 var shooting := false
 var _shot_id := 0
@@ -28,8 +31,27 @@ func _ai(delta: float) -> void:
 		velocity.x = facing * move_speed
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
-	if attack_timer <= 0.0:
+	if attack_timer <= 0.0 and in_shot_cone(target_center()):
 		_shoot()
+
+
+## Is `point` within ±max_shot_angle_deg of horizontal (seen from the muzzle) and visible?
+func in_shot_cone(point: Vector2) -> bool:
+	var to := point - _muzzle_world()
+	if absf(to.x) < 1.0:
+		return false
+	return absf(atan2(to.y, absf(to.x))) <= deg_to_rad(max_shot_angle_deg) and can_see(point + Vector2(0, 10))
+
+
+func _muzzle_world() -> Vector2:
+	return global_position + Vector2(absf(muzzle.position.x) * facing, muzzle.position.y)
+
+
+## Clamps a shot direction to the allowed near-horizontal cone (keeps left/right).
+func clamp_shot(dir: Vector2) -> Vector2:
+	var side := 1.0 if dir.x >= 0.0 else -1.0
+	var a := clampf(atan2(dir.y, absf(dir.x)), -deg_to_rad(max_shot_angle_deg), deg_to_rad(max_shot_angle_deg))
+	return Vector2(cos(a) * side, sin(a))
 
 
 func _floor_behind() -> bool:
@@ -52,7 +74,7 @@ func _shoot() -> void:
 	if dead or my_id != _shot_id or target == null or not is_instance_valid(target):
 		return
 	muzzle.position.x = absf(muzzle.position.x) * facing
-	_release((target_center() - muzzle.global_position).normalized())
+	_release(clamp_shot((target_center() - muzzle.global_position).normalized()))
 
 
 ## Fires the shot after the windup. Override for volleys (FrostArcher).

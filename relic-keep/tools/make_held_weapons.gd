@@ -8,6 +8,10 @@ extends Node
 
 const OUT_DIR := "res://assets/sprites/weapons_held/"
 const SIZE := 32
+## Playtest: weapons looked too big in the hand. The silhouette is drawn at full size, then shrunk
+## (nearest neighbour) around the grip (16,24) by this factor before the outline. 1.0 = original size.
+const ART_SCALE := 0.7
+const GRIP_PX := Vector2(16, 24)
 const KINDS: Array[String] = ["sword", "greatsword", "rapier", "dagger", "axe", "mace", "spear", "hammer", "bow", "crossbow", "knives", "shield"]
 
 ## id -> [kind, metal tint (hex)]
@@ -57,6 +61,7 @@ func _write(path: String, kind: String, metal: Color, force: bool) -> int:
 		return 0
 	_img = Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 	call("_draw_" + kind, metal)
+	_shrink(ART_SCALE)
 	_outline()
 	var abs_path := ProjectSettings.globalize_path(path)
 	DirAccess.make_dir_recursive_absolute(abs_path.get_base_dir())
@@ -89,6 +94,21 @@ func _line(a: Vector2, b: Vector2, c: Color, w := 1) -> void:
 	for i in steps + 1:
 		var p := a.lerp(b, float(i) / steps)
 		_rect(int(round(p.x)), int(round(p.y)), int(round(p.x)) + w - 1, int(round(p.y)), c)
+
+
+## Nearest-neighbour shrink around the grip, so the hand position stays the same.
+func _shrink(f: float) -> void:
+	if is_equal_approx(f, 1.0):
+		return
+	var src := _img.duplicate() as Image
+	_img.fill(Color(0, 0, 0, 0))
+	for y in SIZE:
+		for x in SIZE:
+			var s := GRIP_PX + (Vector2(x, y) - GRIP_PX) / f
+			var sx := int(floor(s.x + 0.5))
+			var sy := int(floor(s.y + 0.5))
+			if sx >= 0 and sy >= 0 and sx < SIZE and sy < SIZE:
+				_img.set_pixel(x, y, src.get_pixel(sx, sy))
 
 
 ## 1 px dark outline around everything drawn (readable on any background).

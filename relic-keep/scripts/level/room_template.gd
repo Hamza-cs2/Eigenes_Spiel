@@ -145,6 +145,12 @@ func _populate_extra() -> void:
 func enemy_count() -> int:
 	if max_enemies >= 0:
 		return max_enemies
+	# Global multiplier (Balance.enemy_count_mult) with random rounding, so the average is exact.
+	var n := float(_base_enemy_count()) * Balance.get_default().enemy_count_mult
+	return int(n) + (1 if rng.randf() < n - floorf(n) else 0)
+
+
+func _base_enemy_count() -> int:
 	match room_type:
 		RoomType.START, RoomType.DEFENSE, RoomType.SHOP, RoomType.MINIBOSS, RoomType.BOSS:
 			return 0
