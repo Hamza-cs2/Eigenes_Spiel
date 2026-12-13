@@ -20,10 +20,13 @@ Sizes, ids, paths and sheet layouts unchanged. Re-run the scripts to regenerate.
 7. HUD: tools/gen_ui.py (frame_ornate/slot_frame/bar_frame, same NinePatch margins, 3 px border; portrait; flasks).
 8. Icons: icon_art.gd `_shade` (upper-left light, right shadow, glint); regenerated via make_icons --force.
 9. Bosses/big sprites (F>=64): `Ctx.form_shade` (dithered volume per row), robe folds, armour plate seams.
+10. Weapon placeholder boxes → tools/gen_weapon_sprites.py (rusty_sword, shield, hand_crossbow, throwing_knives, crossbow_bolt, throwing_knife).
+11. Hazards → tools/gen_hazards.py (all except fire_pillar, ice_spike; refuses size changes; tiling/stretch-safe).
+12. Legacy arrow, pedestal, slash → tools/gen_misc_sprites.py.
 Main (#10/#11) merged into the branch; test_f1 (pow2) passes.
 
 ## Next
-- Weapon sprites/held weapons (make_held_weapons.gd), hazards (spikes, fire, ice), effects sprites.
-- Parallax backgrounds (gen_tilesets.py make_far/make_mid) detail pass.
-- Remaining legacy PNGs in assets/sprites/*.png (arrow, slash, pedestal, relic, scroll, item) → generator.
-- Team art ideas: adapt when they arrive. Run the full test suite once before this ever becomes a PR.
+- Backgrounds left as they are on purpose (dark, low contrast keeps fights readable); only touch them if the team asks.
+- Held weapons (weapons_held/, make_held_weapons.gd) could get the icon shading; relic/scroll/shockwave are OK.
+- Unused legacy PNGs in assets/sprites/ (archer, brute, flyer, item, keeper, merchant, player, walker, warden: 0 refs) could be deleted.
+- Team art ideas: adapt when they arrive. Run the full test suite once before this becomes a PR.

@@ -276,3 +276,4 @@ Same layout/sizes as R7, ids `hub` and `tutorial`:
 - HUD `ui/frame_ornate.png`, `slot_frame.png`, `bar_frame.png`, `portrait.png`, `flask_full/empty.png` are drawn by `tools/gen_ui.py` (same sizes + NinePatch margins; visible border 3 px).
 - Weapon sprites `weapons/{rusty_sword,shield,hand_crossbow,throwing_knives}.png` 16x16, `crossbow_bolt.png` 16x8, `throwing_knife.png` 8x8 (projectiles point right) are drawn by `tools/gen_weapon_sprites.py`.
 - Hazards (all of `assets/sprites/hazards/` except fire_pillar, ice_spike) are drawn by `tools/gen_hazards.py` (same sizes; it refuses size changes).
+- Legacy `arrow.png` 8x4, `pedestal.png` 32x8, `slash.png` 32x16 (white, tinted by modulate) are drawn by `tools/gen_misc_sprites.py`.
