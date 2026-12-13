@@ -273,3 +273,4 @@ Same layout/sizes as R7, ids `hub` and `tutorial`:
 
 ## Texture polish (wip/texture-polish)
 - Pickups `coin.png` 8x8, `health_orb.png` 8x8, `key.png` 16x8, `items/shard.png` 8x8 are drawn from editable pixel grids in `tools/gen_pickups.py` (same sizes/paths).
+- HUD `ui/frame_ornate.png`, `slot_frame.png`, `bar_frame.png`, `portrait.png`, `flask_full/empty.png` are drawn by `tools/gen_ui.py` (same sizes + NinePatch margins; visible border 3 px).
