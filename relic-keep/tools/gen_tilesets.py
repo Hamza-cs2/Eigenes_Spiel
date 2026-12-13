@@ -129,18 +129,43 @@ def fill_pattern(m, kind, rng, variant):
                     c = m.fill_d
                 elif y % bh == 0 and kind == "brick":
                     c = mix(c, m.fill_l, 0.4)
+                elif (x + off) % bw == 0:  # polish: bevel, lit left face of each brick
+                    c = mix(c, m.fill_l, 0.25)
+                elif y % bh == bh - 2 or (x + off) % bw == bw - 2:  # polish: shadow above/left of the mortar
+                    c = mix(c, m.fill_d, 0.3)
+                elif kind == "brick" and BAYER[y % 4][x % 4] == (row * 5 + bx * 3) % 16:  # polish: grit speckle
+                    c = mix(c, m.fill_d if (x + y) % 2 else m.fill_l, 0.45)
                 g[y][x] = c
+        if kind == "brick" and variant in (1, 3):  # polish: one chipped brick corner
+            cy = (rng.randrange(T // bh)) * bh
+            cx = rng.randrange(0, T - 2)
+            for dx, dy in ((0, 0), (1, 0), (0, 1)):
+                g[cy + dy][cx + dx] = m.fill_d
         if kind == "ice":
             for i in range(3):
                 sx = rng.randrange(T)
                 for k in range(5):
                     xx, yy = (sx + k) % T, (2 + i * 5 + k) % T
                     g[yy][xx] = mix(g[yy][xx], m.hi, 0.35)
-    else:  # rock / bone: blotchy clusters
+    else:  # rock / bone: polish: smooth tileable value noise in 3 dithered tones (was white noise)
+        L = 4  # lattice cells per tile (wraps, so tiles stay seamless)
+        lat = [[rng.random() for _ in range(L)] for _ in range(L)]
+        cs = T // L
         for y in range(T):
             for x in range(T):
-                v = rng.random()
-                g[y][x] = m.fill if v < 0.55 else (mix(m.fill, m.fill_l, 0.3) if v < 0.8 else mix(m.fill, m.fill_d, 0.45))
+                gx, gy = x / cs, y / cs
+                x0, y0 = int(gx) % L, int(gy) % L
+                x1, y1 = (x0 + 1) % L, (y0 + 1) % L
+                fx, fy = gx - int(gx), gy - int(gy)
+                fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+                v = (lat[y0][x0] * (1 - fx) + lat[y0][x1] * fx) * (1 - fy) + (lat[y1][x0] * (1 - fx) + lat[y1][x1] * fx) * fy
+                if v > 0.62:
+                    c = mix(m.fill, m.fill_l, 0.35 if dith(x, y, (v - 0.62) * 4) else 0.2)
+                elif v < 0.38:
+                    c = mix(m.fill, m.fill_d, 0.45 if dith(x, y, (0.38 - v) * 4) else 0.2)
+                else:
+                    c = m.fill
+                g[y][x] = c
         for _ in range(4):  # pebbles
             cx, cy = rng.randrange(1, T - 2), rng.randrange(1, T - 2)
             for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
