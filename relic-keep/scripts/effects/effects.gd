@@ -68,6 +68,7 @@ const SOUL_WISP := preload("res://scenes/effects/soul_wisp.tscn")
 const CRIT_BURST := preload("res://scenes/effects/crit_burst.tscn")
 const SCREEN_FLASH := preload("res://scenes/effects/sprites/screen_flash.tscn")
 const AFTERIMAGE := preload("res://scenes/effects/sprites/afterimage.tscn")
+const IMPACT_FRAME := preload("res://scenes/effects/sprites/impact_frame.tscn")
 
 static var _flash: ScreenFlash
 
@@ -101,3 +102,19 @@ static func afterimage(spr: AnimatedSprite2D, tint: Color) -> void:
 	ghost.position = root.to_local(spr.global_position) if root is Node2D else spr.global_position
 	root.add_child(ghost)
 	ghost.play(tint, Balance.get_default().afterimage_fade)
+
+
+static var _impact: ImpactFrame
+
+
+## 1-3 black/white frames on a really strong hit. Off with Balance.impact_frames = 0 or the hit-stop setting.
+static func impact_frame() -> void:
+	var b := Balance.get_default()
+	var root := GameState.effects_root
+	if b.impact_frames <= 0 or not b.hitstop_enabled or not SettingsMenu.hitstop_enabled():
+		return
+	if not is_instance_valid(root) or not root.is_inside_tree() or is_instance_valid(_impact):
+		return
+	_impact = IMPACT_FRAME.instantiate()
+	root.get_tree().root.add_child(_impact)
+	_impact.play(b.impact_frames)

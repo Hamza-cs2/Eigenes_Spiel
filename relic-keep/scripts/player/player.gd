@@ -375,6 +375,7 @@ func _land_slam() -> void:
 
 func _on_slam_hit_landed(_hurtbox: Hurtbox) -> void:
 	GameState.on_player_dealt_damage(slam_hitbox.damage)
+	Effects.impact_frame()
 	GameState.hitstop(0.06)
 
 
@@ -606,6 +607,7 @@ func _on_heavy_hit_landed(_hurtbox: Hurtbox) -> void:
 	GameState.on_player_dealt_damage(heavy_hitbox.damage)
 	GameState.set_mp(GameState.mp + Balance.get_default().mp_on_hit)
 	shake(4.0 * (1.0 if not heavy_hitbox.is_crit else Balance.get_default().crit_shake_mult))
+	Effects.impact_frame()
 	GameState.hitstop(0.07 if not heavy_hitbox.is_crit else 0.1)
 
 
@@ -613,6 +615,8 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 	GameState.on_player_dealt_damage(hitbox.damage)
 	GameState.set_mp(GameState.mp + Balance.get_default().mp_on_hit)
 	shake(1.5 * (1.0 if not hitbox.is_crit else 2.0 * Balance.get_default().crit_shake_mult))
+	if hitbox.is_crit:
+		Effects.impact_frame()
 	GameState.hitstop(0.03 if not hitbox.is_crit else 0.06)
 
 
@@ -659,6 +663,8 @@ func _on_hurt(info: DamageInfo) -> void:
 	invincible_timer.start(HURT_INVINCIBILITY)
 	shake(5.0)
 	Effects.screen_flash(Color(1, 0.15, 0.1), 0.7) # juice
+	if dmg >= Balance.get_default().impact_frame_hurt_min or (is_instance_valid(info.source) and info.source is BossEnemy):
+		Effects.impact_frame()
 	if GameState.hp <= 0:
 		_die()
 
