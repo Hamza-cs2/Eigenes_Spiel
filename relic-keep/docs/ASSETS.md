@@ -270,3 +270,6 @@ Same layout/sizes as R7, ids `hub` and `tutorial`:
 ## FIX6
 - `scenes/effects/flask_sip.tscn` one-shot CPUParticles2D (no texture), green droplets at the mouth while the flask is drunk.
 - `assets/sprites/backgrounds/toxic_sewers_mid.png` (512x256) regenerated: pipe outlet stubs + short dim trickle replace the bright floating slime lines.
+
+## Texture polish (wip/texture-polish)
+- Pickups `coin.png` 8x8, `health_orb.png` 8x8, `key.png` 16x8, `items/shard.png` 8x8 are drawn from editable pixel grids in `tools/gen_pickups.py` (same sizes/paths).
