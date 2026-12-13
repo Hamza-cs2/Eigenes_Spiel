@@ -94,6 +94,9 @@ def lighter(c, t=0.35):
 
 # ------------------------------------------------------------------ geometry helpers
 
+SHADE_EDGE = 0.28  # polish: how dark the lower/right edge band of every body gets (0 = off)
+
+
 def add(p, a, l):
     """Point p moved by length l in direction a (0 = down, +pi/2 = forward/+x, pi = up)."""
     return (p[0] + math.sin(a) * l, p[1] + math.cos(a) * l)
@@ -134,6 +137,29 @@ class Ctx:
     def poly(self, pts, col, draw=None):
         (draw or self.d).polygon([R(p) for p in pts], fill=col)
 
+    def layer_begin(self):
+        """Draw the next parts on their own layer (see layer_end)."""
+        self._saved = (self.body, self.d)
+        self.body = Image.new("RGBA", (self.size, self.size), (0, 0, 0, 0))
+        self.d = ImageDraw.Draw(self.body)
+
+    def layer_end(self, shadow=0.35):
+        """Polish: the layer casts a 1 px shadow (down-right, light from upper-left) onto what lies below it,
+        so overlapping parts (front arm over torso, head over shoulders) stay readable. Then merge."""
+        layer = self.body
+        self.body, self.d = self._saved
+        if shadow > 0:
+            lp, bp = layer.load(), self.body.load()
+            S = self.size
+            for x in range(S - 1):
+                for y in range(S - 1):
+                    if lp[x, y][3] == 0:
+                        continue
+                    for qx, qy in ((x + 1, y), (x, y + 1), (x + 1, y + 1)):
+                        if lp[qx, qy][3] == 0 and bp[qx, qy][3] > 0 and bp[qx, qy][:3] != self.pal["out"][:3]:
+                            bp[qx, qy] = darker(bp[qx, qy], shadow)
+        self.body.alpha_composite(layer)
+
     def glow(self, p, col=None, strength=1.0):
         self.glows.append((R(p), col or self.pal["glow"], strength))
 
@@ -158,6 +184,10 @@ class Ctx:
                     px[x, y] = mix(c, rim, 0.75)
                 elif not alpha[x][y - 1]:
                     px[x, y] = mix(c, light_rim, 0.35)
+                elif not alpha[x + 1][y] or not alpha[x][y + 1]:
+                    px[x, y] = darker(c, SHADE_EDGE)  # polish: shadow side (light comes from upper-left)
+                elif not alpha[x + 2][y] if x + 2 < S else False:
+                    px[x, y] = darker(c, SHADE_EDGE * 0.4)
         out = pal["out"]
         for x in range(S):
             for y in range(S):
@@ -479,13 +509,17 @@ def draw_humanoid(c, s, p):
             q = add(neck, lean, k * 2.5 * u)
             q = add(q, perp, -sw * 0.5)
             c.poly([q, add(q, lean + math.pi + 0.4, 3 * u), add(q, lean, 2 * u)], s.get("spike_col", pal["light"]))
-    # head
+    # head (own layer: casts a 1 px shadow onto the shoulders)
+    c.layer_begin()
     draw_head(c, s, head, lean, p)
-    # front arm + weapon
+    c.layer_end(0.3)
+    # front arm + weapon (own layer: shadow onto the torso keeps the arm readable)
     el_f, hd_f = arm_chain(sh_f, p.get("ua", 0.25), p.get("fa", 0.8), arm)
     ac = s.get("arm_col", base)
+    c.layer_begin()
     c.seg(sh_f, el_f, aw, ac)
     c.seg(el_f, hd_f, max(1, aw - 1 if aw > 2 else aw), s.get("hand_col", ac))
+    c.layer_end(0.4)
     if s.get("weapon"):
         draw_weapon(c, s, s["weapon"], hd_f, p.get("wa", 0.6), p)
     # smear (attack trail) – fx layer, no outline
