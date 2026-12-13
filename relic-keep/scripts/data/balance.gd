@@ -273,3 +273,7 @@ static func get_default() -> Balance:
 ## Catacombs (DarknessTwist): lights also shade the parallax background. Off = background layers get
 ## light_mask 0 (they stay dark under the CanvasModulate; ~40% cheaper frames with the player light on).
 @export var perf_light_background := false
+
+@export_group("FIX6")
+## Seconds between flask sip droplet effects while drinking (first one at drink start).
+@export var flask_sip_interval := 0.3

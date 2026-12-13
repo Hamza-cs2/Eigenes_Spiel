@@ -7,6 +7,7 @@ extends RefCounted
 ##                "variants": [{"if": {...}, "lines": ["KEY" | {"speaker","text"}], "random": ["KEY", ...],
 ##                              "choices": [...], "set_flag": "flag_id"}]}
 ##   "random": one of these keys is added as the last line (before choices).
+##   No "choices" in a variant -> the file's top-level "choices" are used.
 ## Bark file:    {"barks": [{"if": {...}, "lines": ["KEY", ...], "set_flag": "flag_id"}]}  -> one random key.
 ##
 ## Conditions ("if", all must hold, all optional):
@@ -63,7 +64,8 @@ static func pick(data: Dictionary, apply := true) -> Dictionary:
 	if not pool.is_empty():
 		lines.append({"speaker": speaker, "text": str(pool[randi() % pool.size()])})
 	_apply_flag(src, apply)
-	return {"lines": lines, "choices": src.get("choices", [])}
+	# FIX6: a variant without its own "choices" keeps the file's top-level choices (e.g. "Any advice?").
+	return {"lines": lines, "choices": src.get("choices", data.get("choices", []))}
 
 
 ## One bark key from data/text/dialog/<bark_id>.json ("" if none / missing).
