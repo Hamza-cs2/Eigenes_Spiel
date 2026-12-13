@@ -325,6 +325,14 @@ def draw_platform(m, part):
                 c = dk
             elif kind == "wood" and (x * 7) % 11 == 0:
                 c = dk
+            elif kind == "wood" and y == 2 and dith(x, y, 0.3):  # polish: grain streak
+                c = mix(base, dk, 0.5)
+            if kind == "wood" and x % 8 == 7 and 1 <= y <= 3 and x != xb:  # polish: plank seam
+                c = dk
+            if kind == "wood" and x % 8 == 1 and y == 2 and x != xa:  # polish: nail
+                c = mix(p["metal"], m.out, 0.2)
+            if kind == "stone" and 1 <= y <= 3 and x % 8 == 7 and x != xb:  # polish: slab joint
+                c = dk
             img.putpixel((x, y), c)
         if kind in ("iron", "brass") and x % 5 == 2:
             img.putpixel((x, 2), lighter(base, 0.4))
