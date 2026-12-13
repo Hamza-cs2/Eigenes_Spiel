@@ -837,3 +837,11 @@ Level
 - **Route map (U8):** door names one per line; door/region names fill the act column, end in "…" and show the full name as tooltip.
 - **Weapon power (W11):** melee adds weighted knockback, control statuses (stun/freeze/root) and AoE (attacks with `spawn_scene`); bows use `weapon_bow_power`; off-hands score themselves via `OffHand.power_score(bal, weapon)` (Shield/TestBuckler: block, ParryDagger/VenomDagger: stab + parry, OffHandLauncher: sustained/burst damage + knockback). `price` is only used if that returns < 0. Factors: Balance group "Weapon power (FIX4)".
 - **Settings:** `settings_menu.tscn` Box/Grid > `HitstopLabel` (key `S_HITSTOP`) + `Hitstop` (CheckButton) → `MetaState.settings["hitstop"]` (bool, default true, saved); read with `SettingsMenu.hitstop_enabled()` (G4 reads the key in GameState).
+## Q3 – Performance pass (Intel UHD 630, Compatibility)
+```
+Level
+└─ PerfCuller (Node, scripts/level/perf_culler.gd, added last by Level._instantiate)
+```
+- Every `perf_cull_interval` s it compares against the current Camera2D view: idle enemies (no target, not aggroed, no relic, on floor/flying, not a BossEnemy, not busy) more than `perf_enemy_margin` px off-screen stop `_process`/`_physics_process` + `Animator` + `Sprite` (process_mode DISABLED); collision, hurtbox, timers, tweens and statuses keep running, a hit aggroes → wakes. Looping CPUParticles2D (not one-shot / "vfx") pause while their reach is off-screen; PointLight2Ds in "light_sources" hide while off-screen. No camera = no culling. Stats in `PerfCuller.stats`.
+- Catacombs (`DarknessTwist`): the parallax `Background` gets `light_mask = 0` unless `perf_light_background` (lit full-screen layers were the main fill-rate cost).
+- Tunables: Balance group "Performance (Q3)". Perf report: `godot --headless --path . --fixed-fps 60 res://tools/perf/perf_report.tscn -- [--regions=a,b] [--frames=N] [--no-cull] [--no-lights]` (with GPU: `xvfb-run -a godot --path . --rendering-driver opengl3 ...`, `--shot=dir`). Prints `PERF <region> frame … ms, draws, nodes, enemies asleep, emitters off, lights`.
