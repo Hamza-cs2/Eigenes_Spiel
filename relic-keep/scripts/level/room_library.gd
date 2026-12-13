@@ -10,7 +10,7 @@ static var _cache: Array[Dictionary] = []
 
 
 ## Returns one Dictionary per template:
-## { scene, path, type, weight, min_level, size: Vector2i, exits: [{dir, width, pos: Vector2i}] }
+## { scene, path, type, weight, min_level, regions, size: Vector2i, exits: [{dir, width, pos: Vector2i}] }
 static func get_templates() -> Array[Dictionary]:
 	if _cache.is_empty():
 		_load_all()
@@ -39,7 +39,7 @@ static func _load_all() -> void:
 		var room := inst as RoomTemplate
 		var meta := {
 			"scene": scene, "path": path, "type": room.room_type, "weight": _size_weight(room),
-			"min_level": room.min_level, "size": room.size_tiles, "exits": [],
+			"min_level": room.min_level, "regions": room.regions, "size": room.size_tiles, "exits": [],
 		}
 		for ex in room.get_exits():
 			meta.exits.append({"dir": ex.dir, "width": ex.width_tiles, "pos": ex.tile_pos()})

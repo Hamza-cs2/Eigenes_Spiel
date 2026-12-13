@@ -284,7 +284,8 @@ func _connect_dead_ends(placed: Array) -> void:
 
 func _filter(templates: Array[Dictionary], type: RoomTemplate.RoomType) -> Array:
 	return templates.filter(func(t: Dictionary) -> bool:
-		return t.type == type and t.min_level <= level_index)
+		return t.type == type and t.min_level <= level_index \
+			and (t.get("regions", PackedStringArray()).is_empty() or (region.data as RegionData).id in t.regions))
 
 
 func _free_exits(entry: Dictionary) -> Array:
