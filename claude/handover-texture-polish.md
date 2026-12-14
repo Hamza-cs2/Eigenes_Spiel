@@ -23,10 +23,10 @@ Sizes, ids, paths and sheet layouts unchanged. Re-run the scripts to regenerate.
 10. Weapon placeholder boxes → tools/gen_weapon_sprites.py (rusty_sword, shield, hand_crossbow, throwing_knives, crossbow_bolt, throwing_knife).
 11. Hazards → tools/gen_hazards.py (all except fire_pillar, ice_spike; refuses size changes; tiling/stretch-safe).
 12. Legacy arrow, pedestal, slash → tools/gen_misc_sprites.py.
-Main (#10/#11) merged into the branch; test_f1 (pow2) passes.
+13. Held weapons edge shading. 14. Deleted 9 unused legacy PNGs (archer, brute, flyer, item, keeper, merchant, player, walker, warden in assets/sprites/; 0 refs, uid-checked).
+Main merged; FULL test suite passed 2026-12-14 (0 failures).
 
 ## Next
 - Backgrounds left as they are on purpose (dark, low contrast keeps fights readable); only touch them if the team asks.
 - Held weapons got the same edge shading (make_held_weapons.gd `_shade`, regenerated with --force). relic/scroll/shockwave are OK.
-- Unused legacy PNGs in assets/sprites/ (archer, brute, flyer, item, keeper, merchant, player, walker, warden: 0 refs) could be deleted.
 - Team art ideas: adapt when they arrive. Run the full test suite once before this becomes a PR.
