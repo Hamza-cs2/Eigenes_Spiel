@@ -718,15 +718,16 @@ def draw_flyer(c, s, p):
     tilt = p.get("tilt", 0.0)
     flap = p.get("flap", 0.0)  # -1 wings down .. 1 wings up
     body = (C, Y)
-    for side, col in ((-1, darker(pal["base"], 0.25)), (1, pal["base"])):
+    bc = s.get("body_col", pal["base"])
+    for side, col in ((-1, darker(s.get("wing_col", bc), 0.25)), (1, s.get("wing_col", bc))):
         root = body
         ang = (math.pi / 2 if side > 0 else -math.pi / 2) + (flap * 0.9) * (1 if side > 0 else -1)
         ang += tilt
         wing_tip = add(root, ang, s["wing"] * u)
-        mid = add(root, ang + (0.5 if side > 0 else -0.5), s["wing"] * u * 0.55)
-        c.poly([add(root, ang - (0.5 if side > 0 else -0.5), 2 * u), wing_tip, mid, add(root, math.pi + tilt, 2 * u)], s.get("wing_col", col))
-        c.seg(root, wing_tip, 1, darker(pal["base"], 0.4))
-    c.ell(body, s["r"] * u, s["r"] * u * 0.9, pal["base"])
+        mid = add(root, ang + (0.85 if side > 0 else -0.85), s["wing"] * u * 0.7)  # polish: fuller membrane
+        c.poly([add(root, ang - (0.5 if side > 0 else -0.5), 2 * u), wing_tip, mid, add(root, math.pi + tilt, 2 * u)], col)
+        c.seg(root, wing_tip, 1, s.get("bone_col", darker(pal["base"], 0.4)))
+    c.ell(body, s["r"] * u, s["r"] * u * 0.9, bc)
     c.ell(add(body, math.pi / 2 + tilt, 1 * u), s["r"] * u * 0.55, s["r"] * u * 0.55, pal["shade"])
     # tail / spikes
     c.poly([add(body, -math.pi / 2 + tilt, s["r"] * u * 0.8), add(body, -math.pi / 2 + tilt + 0.3, s["r"] * u * 1.7), add(body, -math.pi / 2 + tilt + 0.6, s["r"] * u * 0.7)], pal["shade"])
@@ -862,7 +863,9 @@ CHARS = {
                   spec=humanoid(25, u=1.3, head="helm", head_r=3.2, sw=15, hw=12, leg=8, lw=4, aw=4, arm=11, belly=True,
                                 weapon="club", wlen=14, idle_wa=0.15, pads=3, eyes=1, hunch=0.25, head_fwd=3)),
     "flyer": dict(cat="enemies", F=32, pal="prison", hurt=(14, 14), style="flyer", flyer=True,
-                  spec=dict(kind="flyer", u=1.0, r=4.5, wing=8)),
+                  spec=dict(kind="flyer", u=1.0, r=4.5, wing=10,
+                            # polish: lighter body + purple membrane so it reads on the dark prison walls
+                            body_col=rgb("6a6e8a"), wing_col=rgb("5a3e6a"), bone_col=rgb("a8a0c0"))),
     "ghoul": dict(cat="enemies", F=32, pal="catacombs", hurt=(16, 32), style="claws",
                   spec=humanoid(28, head="beast", hunch=0.2, weapon="claws", eyes=2, sw=10, hw=8, spikes=3,
                                 head_fwd=1, arm=11)),
