@@ -38,7 +38,7 @@ static func scene_of(id: StringName) -> PackedScene:
 ## Spawns `scene` at a world position. `flip_x` mirrors the particle direction (for sparks that
 ## should fly left), `tint` multiplies the particle colors. Returns the effect (or null if there's
 ## no level).
-static func spawn(scene: PackedScene, world_pos: Vector2, flip_x := false, tint := Color.WHITE) -> BurstEffect:
+static func spawn(scene: PackedScene, world_pos: Vector2, flip_x := false, tint := Color.WHITE, amount_mult := 1.0) -> BurstEffect:
 	var root := GameState.effects_root
 	if not is_instance_valid(root) or not root.is_inside_tree():
 		return null
@@ -48,6 +48,8 @@ static func spawn(scene: PackedScene, world_pos: Vector2, flip_x := false, tint 
 	if flip_x:
 		fx.direction.x = -fx.direction.x
 	fx.modulate = tint
+	if amount_mult != 1.0: # before add_child (changing amount later restarts the burst)
+		fx.amount = maxi(1, roundi(fx.amount * amount_mult))
 	# Position BEFORE add_child: the burst emits as soon as it enters the tree.
 	fx.position = root.to_local(world_pos) if root is Node2D else world_pos
 	root.add_child(fx)
@@ -63,9 +65,8 @@ static func hit(world_pos: Vector2, from: Vector2, big := false) -> void:
 static func enemy_death(world_pos: Vector2, size_mult := 1.0) -> void:
 	spawn(ENEMY_DEATH_RING, world_pos)
 	spawn(ENEMY_DEATH, world_pos)
-	var gore := spawn(ENEMY_DEATH_GORE, world_pos)
-	if gore: # amount_ratio can change while emitting (amount can't); scene amount = the biggest enemies
-		gore.amount_ratio = clampf(0.3 + 0.28 * size_mult, 0.3, 1.0)
+	# Scene amount = the biggest enemies; small ones get fewer bits.
+	spawn(ENEMY_DEATH_GORE, world_pos, false, Color.WHITE, clampf(0.3 + 0.28 * size_mult, 0.3, 1.0))
 
 
 static func dust(world_pos: Vector2, tint := Color.WHITE) -> void:
