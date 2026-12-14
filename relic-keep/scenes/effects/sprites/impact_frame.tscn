@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/effects/impact_frame.gd" id="1_if"]
+[ext_resource type="Shader" path="res://assets/shaders/impact_frame.gdshader" id="2_sh"]
+
+[sub_resource type="ShaderMaterial" id="Mat"]
+shader = ExtResource("2_sh")
+
+[node name="ImpactFrame" type="CanvasLayer"]
+process_mode = 3
+layer = 14
+script = ExtResource("1_if")
+
+[node name="Rect" type="ColorRect" parent="."]
+material = SubResource("Mat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
