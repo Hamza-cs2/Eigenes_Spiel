@@ -82,15 +82,31 @@ def shield():
 
 
 def hand_crossbow():
+    """Playtest 2 redraw: top-down crossbow pointing right. Stock along the middle, one solid curved
+    prod (bow) across the front, string pulled back to the latch, bolt loaded."""
     img = Image.new("RGBA", (16, 16))
-    d = ImageDraw.Draw(img)
-    d.line((2, 9, 12, 9), fill=WOOD, width=2)  # stock
-    d.line((3, 10, 3, 13), fill=WOOD_D, width=2)  # grip
-    d.arc((7, 2, 15, 16), 270 - 70, 270 + 70, fill=STEEL, width=2)  # bow limbs
-    d.line((9, 4, 6, 9), fill=STEEL_L)  # string
-    d.line((6, 9, 9, 14), fill=STEEL_L)
-    img.putpixel((13, 9), STEEL)  # bolt tip
-    img.putpixel((14, 9), STEEL_L)
+    px = img.load()
+    STRING = rgb("e8dcc0")
+    # prod: solid C-curve bulging forward, 2 px thick, tips swept back
+    prod = {1: (10, 10), 2: (10, 11), 3: (11, 12), 4: (11, 12), 5: (12, 13), 6: (12, 13), 7: (12, 13), 8: (12, 13),
+            9: (12, 13), 10: (12, 13), 11: (11, 12), 12: (11, 12), 13: (10, 11), 14: (10, 10)}
+    # string from the tips back to the latch (x 5)
+    for (x0, y0, x1, y1) in ((9, 1, 5, 7), (9, 14, 5, 8)):
+        n = max(abs(x1 - x0), abs(y1 - y0))
+        for i in range(n + 1):
+            px[round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)] = STRING
+    for y, (a, b) in prod.items():
+        for x in range(a, b + 1):
+            px[x, y] = STEEL if x == b else STEEL_D
+    # stock (wood) + latch (brass) + loaded bolt
+    for x in range(1, 12):
+        px[x, 7] = WOOD_L if x > 2 else WOOD
+        px[x, 8] = WOOD_D if x > 2 else WOOD
+    px[1, 6] = px[2, 6] = WOOD  # wider butt
+    px[1, 9] = px[2, 9] = WOOD_D
+    px[5, 7] = px[5, 8] = BRASS
+    px[14, 7] = STEEL_L  # bolt head sticking out in front
+    px[14, 8] = STEEL
     return finish(img)
 
 
@@ -129,8 +145,36 @@ def throwing_knife():
 ALL = dict(rusty_sword=rusty_sword, shield=shield, hand_crossbow=hand_crossbow, throwing_knives=throwing_knives,
            crossbow_bolt=crossbow_bolt, throwing_knife=throwing_knife)
 
+def worn(im):
+    """Duller, browner copy for the 'Worn' starter variant."""
+    out = im.copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            if a:
+                grey = (r + g + b) // 3
+                px[x, y] = (int(grey * 0.55 + r * 0.25 + 22), int(grey * 0.55 + g * 0.2 + 12), int(grey * 0.5 + b * 0.15), a)
+    return out
+
+
+def crossbow_extras(im):
+    """Playtest 2: the same crossbow is also the inventory icon and the in-hand sprite (32x32, pointing up,
+    grip/butt at (16,24)), so all crossbow images match. Worn variant = duller copy."""
+    icons = os.path.join(ROOT, "assets/sprites/icons/weapons")
+    held_dir = os.path.join(ROOT, "assets/sprites/weapons_held")
+    im.save(os.path.join(icons, "hand_crossbow.png"))
+    worn(im).save(os.path.join(icons, "worn_hand_crossbow.png"))
+    for name, src in (("hand_crossbow", im), ("worn_hand_crossbow", worn(im)), ("kinds/crossbow", im)):
+        held = Image.new("RGBA", (32, 32))
+        held.alpha_composite(src.transpose(Image.Transpose.ROTATE_90), (8, 10))
+        held.save(os.path.join(held_dir, name + ".png"))
+
+
 if __name__ == "__main__":
     for k in (sys.argv[1:] or ALL):
         im = ALL[k]()
         im.save(os.path.join(DIR, k + ".png"))
+        if k == "hand_crossbow":
+            crossbow_extras(im)
         print("weapon %-16s %dx%d" % (k, *im.size))
