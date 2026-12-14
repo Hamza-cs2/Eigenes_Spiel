@@ -18,17 +18,29 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 PICKUPS = {
-    # 8x8 gold coin: dark outline, lit upper-left, stamped centre, shine pixel
+    # Gold coin (playtest 2 redraw): 4-frame spin sheet 32x8 (full, turning, edge, turning). Coin scene:
+    # Sprite2D hframes = 4, frames stepped by loot_pickup.gd (spin_fps).
     "coin": ("assets/sprites/coin.png", [
-        "..oooo..",
-        ".ohhyyo.",
-        "ohwhyyso",
-        "ohyyyyso",
-        "oyyyydso",
-        "oyyyddso",
-        ".odssso.",
-        "..oooo..",
-    ], dict(o="2a1a0c", w="fff8d0", h="ffe27a", y="f2b83a", s="b87820", d="8a5a18")),
+        "..oooo....oooo.....oo.....oooo..",
+        ".orrrro...orro.....ro.....orro..",
+        "orwyyyso.orwyso...orso...orwyso.",
+        "oryhdyso.oryyso...orso...oryyso.",
+        "orydyyso.orydso...orso...orydso.",
+        "oryyyyso.oryyso...orso...oryyso.",
+        ".odssso...osso.....so.....osso..",
+        "..oooo....oooo.....oo.....oooo..",
+    ], dict(o="3a220a", r="ffe48a", w="fffbe0", y="f0b030", d="b8761a", h="ffd060", s="8a5010")),
+    # 8x8 gold key lying in the world (playtest 2: the 16x16 icon looked too big on the floor)
+    "key_world": ("assets/sprites/key_world.png", [
+        "........",
+        ".ooo....",
+        "ohwyoooo",
+        "oy.yhyyo",
+        "oyydoddo",
+        ".ooo.odo",
+        ".....oo.",
+        "........",
+    ], dict(o="2a1a08", w="fff6c0", h="ffe070", y="f0b830", d="b07818")),
     # 8x8 health orb (heart): outline, red body, highlight, shadow
     "health_orb": ("assets/sprites/health_orb.png", [
         ".oo..oo.",
