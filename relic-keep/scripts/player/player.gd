@@ -127,6 +127,9 @@ var attacking := false
 var heavy_attacking := false
 var combo_index := 0
 var combo_queued := false
+## Light-attack cooldown left after a combo (WeaponData.combo_cooldown). Presses meanwhile are buffered.
+var attack_cooldown := 0.0
+var _attack_buffered := false
 var knockback_time := 0.0
 var input_locked := false
 var dead := false
@@ -163,6 +166,12 @@ func _physics_process(delta: float) -> void:
 		return
 	_time += delta
 	_heavy_cooldown = maxf(_heavy_cooldown - delta, 0.0)
+	if attack_cooldown > 0.0:
+		attack_cooldown = maxf(attack_cooldown - delta, 0.0)
+		if attack_cooldown <= 0.0 and _attack_buffered and not attacking and not heavy_attacking:
+			_attack_buffered = false
+			if not input_locked and not is_dashing and not is_slamming:
+				_request_attack()
 	if _drop_timer > 0.0:
 		_drop_timer -= delta
 		if _drop_timer <= 0.0:
@@ -426,6 +435,8 @@ func _apply_attack_data(hb: Hitbox, a: AttackData, w: WeaponData) -> void:
 func _request_attack() -> void:
 	if attacking:
 		combo_queued = true
+	elif attack_cooldown > 0.0:
+		_attack_buffered = true
 	else:
 		combo_index = 0
 		_swing()
@@ -473,10 +484,15 @@ func _swing() -> void:
 	await get_tree().create_timer(atk.recovery / spd, false).timeout
 	if dead or my_id != _swing_id:
 		return
-	if combo_queued:
-		combo_index = (combo_index + 1) % w.light_combo.size()
+	if combo_queued and combo_index < w.light_combo.size() - 1:
+		combo_index += 1
 		_swing()
 	else:
+		# Combo finished (full cooldown) or dropped early (half): no endless chaining by mashing.
+		var full := combo_index >= w.light_combo.size() - 1
+		attack_cooldown = w.combo_cooldown * (1.0 if full else 0.5) / spd
+		_attack_buffered = combo_queued
+		combo_queued = false
 		combo_index = 0
 		attacking = false
 

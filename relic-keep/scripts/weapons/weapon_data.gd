@@ -16,6 +16,9 @@ enum Type { ONE_HANDED, TWO_HANDED, OFF_HAND, RANGED }
 @export var statuses: Array[String] = []
 @export var price := 60
 @export var attack_speed_mult := 1.0
+## Pause (s, at attack speed 1) after the last hit of the light combo before you can swing again.
+## Half of it applies when the combo ends early. Stops mashing from chaining swings forever.
+@export var combo_cooldown := 0.35
 @export_multiline var description := ""
 
 

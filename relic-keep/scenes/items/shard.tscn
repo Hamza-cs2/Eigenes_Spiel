@@ -25,6 +25,7 @@ kind = 2
 magnet_range = 56.0
 
 [node name="Sprite" parent="." instance=ExtResource("g3_pv")]
+position = Vector2(0, -4)
 texture = ExtResource("2_t")
 world_size = 12.0
 bob_amplitude = 1.0
