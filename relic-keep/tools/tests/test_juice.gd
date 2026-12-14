@@ -62,9 +62,39 @@ func run() -> void:
 	check(not root.get_children().any(func(n: Node) -> bool: return n is Afterimage), "afterimage frees itself")
 
 	check(Audio._sfx.has("kill_pop"), "kill_pop sound in the bank")
+
+	# Impact frames: a few rendered frames, then gone; off with impact_frames = 0.
+	var old_if := b.impact_frames
+	b.impact_frames = 0
+	Effects.impact_frame()
+	check(not _has_impact(), "impact_frames = 0 -> no impact frame")
+	b.impact_frames = 2
+	Effects.impact_frame()
+	check(_has_impact() or not SettingsMenu.hitstop_enabled(), "strong hit -> impact frame")
+	for i in 4:
+		await get_tree().process_frame
+	check(not _has_impact(), "impact frame gone after a few frames")
+	b.impact_frames = old_if
+
+	# Vignette in run + hub, strength from Balance, off at 0.
+	for path in ["res://scenes/run/run.tscn", "res://scenes/hub/hub.tscn"]:
+		var st := (load(path) as PackedScene).get_state()
+		var found := false
+		for i in st.get_node_count():
+			found = found or st.get_node_name(i) == &"Vignette"
+		check(found, "%s has a Vignette" % path.get_file())
+	var vg := (load("res://scenes/effects/sprites/vignette.tscn") as PackedScene).instantiate() as Vignette
+	add_child(vg)
+	check(vg.visible == (b.vignette_strength > 0.0), "vignette visible when strength > 0")
+	check(is_equal_approx(float((vg.rect.material as ShaderMaterial).get_shader_parameter("strength")), b.vignette_strength), "vignette strength from Balance")
+	vg.queue_free()
 	GameState.effects_root = old_root
 	root.queue_free()
 
 
 func _count(root: Node, name_prefix: String) -> int:
 	return root.get_children().filter(func(n: Node) -> bool: return String(n.name).begins_with(name_prefix)).size()
+
+
+func _has_impact() -> bool:
+	return get_tree().root.get_children().any(func(n: Node) -> bool: return n is ImpactFrame and not n.is_queued_for_deletion())

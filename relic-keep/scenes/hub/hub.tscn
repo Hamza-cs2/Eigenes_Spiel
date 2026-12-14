@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://scenes/effects/sprites/vignette.tscn" id="vg_fx"]
 [ext_resource type="Script" path="res://scripts/hub/hub.gd" id="1_s"]
 [ext_resource type="TileSet" path="res://assets/tiles/tileset.tres" id="2_ts"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_pl"]
@@ -59,3 +60,5 @@ tint = Color(0.6, 0.9, 0.5, 1)
 
 [node name="CodexLectern" parent="." instance=ExtResource("8_cx")]
 position = Vector2(372, 192)
+
+[node name="Vignette" parent="." instance=ExtResource("vg_fx")]

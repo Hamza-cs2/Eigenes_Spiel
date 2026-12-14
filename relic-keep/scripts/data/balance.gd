@@ -304,3 +304,12 @@ static func get_default() -> Balance:
 ## Landing after a long fall: shake when the fall speed was above this (px/s).
 @export var hard_land_speed := 420.0
 @export var hard_land_shake := 2.5
+## Impact frames: black/white silhouette frames on really strong hits (heavy, crits, slam, boss hits).
+## Count = rendered frames (0 = off). Also off when hit-stop is disabled in the settings.
+@export_range(0, 3) var impact_frames := 2
+## Player damage taken that counts as a "really strong" hit (boss hits always do).
+@export var impact_frame_hurt_min := 25
+## Rounded screen-edge vignette (0 = off), where it starts (0 center .. 1 edge) and corner shape.
+@export_range(0.0, 1.0) var vignette_strength := 0.6
+@export_range(0.0, 1.0) var vignette_inner := 0.45
+@export_range(1.0, 8.0) var vignette_roundness := 3.0

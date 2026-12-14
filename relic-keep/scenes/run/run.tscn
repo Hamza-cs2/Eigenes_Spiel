@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/effects/sprites/vignette.tscn" id="vg_fx"]
 [ext_resource type="Script" path="res://scripts/run/run.gd" id="1_s"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_pl"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
@@ -24,3 +25,5 @@ script = ExtResource("1_s")
 [node name="UpgradeChoice" parent="." instance=ExtResource("6_up")]
 
 [node name="InventoryScreen" parent="." instance=ExtResource("7_inv")]
+
+[node name="Vignette" parent="." instance=ExtResource("vg_fx")]
