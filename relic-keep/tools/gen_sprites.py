@@ -94,6 +94,10 @@ def lighter(c, t=0.35):
 
 # ------------------------------------------------------------------ geometry helpers
 
+BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+SHADE_EDGE = 0.28  # polish: how dark the lower/right edge band of every body gets (0 = off)
+
+
 def add(p, a, l):
     """Point p moved by length l in direction a (0 = down, +pi/2 = forward/+x, pi = up)."""
     return (p[0] + math.sin(a) * l, p[1] + math.cos(a) * l)
@@ -134,8 +138,59 @@ class Ctx:
     def poly(self, pts, col, draw=None):
         (draw or self.d).polygon([R(p) for p in pts], fill=col)
 
+    def layer_begin(self):
+        """Draw the next parts on their own layer (see layer_end)."""
+        self._saved = (self.body, self.d)
+        self.body = Image.new("RGBA", (self.size, self.size), (0, 0, 0, 0))
+        self.d = ImageDraw.Draw(self.body)
+
+    def layer_end(self, shadow=0.35):
+        """Polish: the layer casts a 1 px shadow (down-right, light from upper-left) onto what lies below it,
+        so overlapping parts (front arm over torso, head over shoulders) stay readable. Then merge."""
+        layer = self.body
+        self.body, self.d = self._saved
+        if shadow > 0:
+            lp, bp = layer.load(), self.body.load()
+            S = self.size
+            for x in range(S - 1):
+                for y in range(S - 1):
+                    if lp[x, y][3] == 0:
+                        continue
+                    for qx, qy in ((x + 1, y), (x, y + 1), (x + 1, y + 1)):
+                        if lp[qx, qy][3] == 0 and bp[qx, qy][3] > 0 and bp[qx, qy][:3] != self.pal["out"][:3]:
+                            bp[qx, qy] = darker(bp[qx, qy], shadow)
+        self.body.alpha_composite(layer)
+
     def glow(self, p, col=None, strength=1.0):
         self.glows.append((R(p), col or self.pal["glow"], strength))
+
+    def form_shade(self, px, alpha):
+        """Polish for big sprites (bosses): round the large flat areas. Per row, each opaque run is lit on
+        its left quarter and shaded (ordered dither) on its right third, so torsos/robes read as volumes."""
+        S = self.size
+        out = self.pal["out"][:3]
+        for y in range(S):
+            x = 0
+            while x < S:
+                if not alpha[x][y]:
+                    x += 1
+                    continue
+                x0 = x
+                while x < S and alpha[x][y]:
+                    x += 1
+                n = x - x0
+                if n < 8:
+                    continue
+                for i in range(n):
+                    c = px[x0 + i, y]
+                    if c[:3] == out:
+                        continue
+                    t = i / (n - 1)
+                    b = BAYER4[y % 4][(x0 + i) % 4]
+                    if t < 0.22:
+                        px[x0 + i, y] = lighter(c, 0.12)
+                    elif t > 0.62 and (t - 0.62) * 2.6 * 16 > b:
+                        px[x0 + i, y] = darker(c, 0.22)
 
     def finish(self):
         """Rim light + outline on the body layer, then fx + glows on top."""
@@ -144,6 +199,8 @@ class Ctx:
         S = self.size
         pal = self.pal
         alpha = [[px[x, y][3] > 0 for y in range(S)] for x in range(S)]
+        if self.F >= 64:
+            self.form_shade(px, alpha)
         rim = pal["rim"]
         light_rim = mix(rim, (255, 255, 255, 255), 0.25)
         # rim light: back (left) edge gets the accent colour, top edge a lighter tone
@@ -158,6 +215,10 @@ class Ctx:
                     px[x, y] = mix(c, rim, 0.75)
                 elif not alpha[x][y - 1]:
                     px[x, y] = mix(c, light_rim, 0.35)
+                elif not alpha[x + 1][y] or not alpha[x][y + 1]:
+                    px[x, y] = darker(c, SHADE_EDGE)  # polish: shadow side (light comes from upper-left)
+                elif not alpha[x + 2][y] if x + 2 < S else False:
+                    px[x, y] = darker(c, SHADE_EDGE * 0.4)
         out = pal["out"]
         for x in range(S):
             for y in range(S):
@@ -423,6 +484,10 @@ def draw_humanoid(c, s, p):
         hem2 = (hip[0] - sw * 0.1 - sway * u, G - 1 * u)
         c.poly([add(neck, perp, sw * 0.2), top_b, hem, hem2], s["cape"])
         c.seg(top_b, hem, 1, darker(s["cape"], 0.3))
+        # polish: one soft fold highlight down the middle of the cape
+        mid_top = add(neck, perp, -sw * 0.12)
+        mid_hem = ((hem[0] + hem2[0]) / 2, (hem[1] + hem2[1]) / 2 - 1)
+        c.seg(mid_top, mid_hem, 1, lighter(s["cape"], 0.18))
     # legs
     if not s.get("robe"):
         kb = leg_ik(hip, foot_b, l1, l2)
@@ -449,6 +514,12 @@ def draw_humanoid(c, s, p):
         c.poly([add(top, perp, -hw * 0.55), add(top, perp, hw * 0.55),
                 (C + s["robe"] * 0.5 + sway * u + p.get("lunge", 0) * u, G), (C - s["robe"] * 0.5 + sway * u, G)], rc)
         c.seg((C - s["robe"] * 0.5 + sway * u, G - u), (C + s["robe"] * 0.5 + sway * u, G - u), max(1, round(u)), darker(rc, 0.3))
+        if s["robe"] >= 20:  # polish: cloth folds on big robes (bosses)
+            for k in (-0.22, 0.08, 0.3):
+                a = add(top, perp, hw * k)
+                b = (C + s["robe"] * k * 0.9 + sway * u, G - 2 * u)
+                c.seg(a, b, 1, darker(rc, 0.28))
+                c.seg((a[0] - 1, a[1] + 2), (b[0] - 1, b[1]), 1, lighter(rc, 0.12))
     if s.get("apron"):
         c.poly([add(add(hip, lean + math.pi, torso * 0.8), perp, hw * 0.1), add(add(hip, lean + math.pi, torso * 0.8), perp, hw * 0.6),
                 add(add(hip, lean, leg * 0.6), perp, hw * 0.7), add(add(hip, lean, leg * 0.6), perp, 0)], s["apron"])
@@ -459,6 +530,12 @@ def draw_humanoid(c, s, p):
             q = add(add(pk, lean + math.pi, s["pack"][1] * u * 0.8), perp, (k - 1) * 2 * u)
             c.d.rectangle([round(q[0] - u), round(q[1] - 1.5 * u), round(q[0] + u), round(q[1] + 1.5 * u)], fill=pal["metal_d"])
             c.glow(q, s.get("jar_glow"), 0.8)
+    if s.get("head") == "helm" and u >= 1.3:  # polish: armour plate seams on big armoured bosses
+        for k in (0.33, 0.62):
+            q = add(hip, lean + math.pi, torso * k)
+            c.seg(add(q, perp, -hw * 0.45), add(q, perp, hw * 0.45), 1, darker(base, 0.45))
+            q2 = add(q, lean + math.pi, 1)
+            c.seg(add(q2, perp, -hw * 0.4), add(q2, perp, hw * 0.4), 1, lighter(base, 0.18))
     if s.get("ribs"):
         for k in range(3):
             q = add(neck, lean, (k + 1) * torso / 4.5)
@@ -479,13 +556,17 @@ def draw_humanoid(c, s, p):
             q = add(neck, lean, k * 2.5 * u)
             q = add(q, perp, -sw * 0.5)
             c.poly([q, add(q, lean + math.pi + 0.4, 3 * u), add(q, lean, 2 * u)], s.get("spike_col", pal["light"]))
-    # head
+    # head (own layer: casts a 1 px shadow onto the shoulders)
+    c.layer_begin()
     draw_head(c, s, head, lean, p)
-    # front arm + weapon
+    c.layer_end(0.3)
+    # front arm + weapon (own layer: shadow onto the torso keeps the arm readable)
     el_f, hd_f = arm_chain(sh_f, p.get("ua", 0.25), p.get("fa", 0.8), arm)
     ac = s.get("arm_col", base)
+    c.layer_begin()
     c.seg(sh_f, el_f, aw, ac)
     c.seg(el_f, hd_f, max(1, aw - 1 if aw > 2 else aw), s.get("hand_col", ac))
+    c.layer_end(0.4)
     if s.get("weapon"):
         draw_weapon(c, s, s["weapon"], hd_f, p.get("wa", 0.6), p)
     # smear (attack trail) – fx layer, no outline
@@ -641,15 +722,16 @@ def draw_flyer(c, s, p):
     tilt = p.get("tilt", 0.0)
     flap = p.get("flap", 0.0)  # -1 wings down .. 1 wings up
     body = (C, Y)
-    for side, col in ((-1, darker(pal["base"], 0.25)), (1, pal["base"])):
+    bc = s.get("body_col", pal["base"])
+    for side, col in ((-1, darker(s.get("wing_col", bc), 0.25)), (1, s.get("wing_col", bc))):
         root = body
         ang = (math.pi / 2 if side > 0 else -math.pi / 2) + (flap * 0.9) * (1 if side > 0 else -1)
         ang += tilt
         wing_tip = add(root, ang, s["wing"] * u)
-        mid = add(root, ang + (0.5 if side > 0 else -0.5), s["wing"] * u * 0.55)
-        c.poly([add(root, ang - (0.5 if side > 0 else -0.5), 2 * u), wing_tip, mid, add(root, math.pi + tilt, 2 * u)], s.get("wing_col", col))
-        c.seg(root, wing_tip, 1, darker(pal["base"], 0.4))
-    c.ell(body, s["r"] * u, s["r"] * u * 0.9, pal["base"])
+        mid = add(root, ang + (0.85 if side > 0 else -0.85), s["wing"] * u * 0.7)  # polish: fuller membrane
+        c.poly([add(root, ang - (0.5 if side > 0 else -0.5), 2 * u), wing_tip, mid, add(root, math.pi + tilt, 2 * u)], col)
+        c.seg(root, wing_tip, 1, s.get("bone_col", darker(pal["base"], 0.4)))
+    c.ell(body, s["r"] * u, s["r"] * u * 0.9, bc)
     c.ell(add(body, math.pi / 2 + tilt, 1 * u), s["r"] * u * 0.55, s["r"] * u * 0.55, pal["shade"])
     # tail / spikes
     c.poly([add(body, -math.pi / 2 + tilt, s["r"] * u * 0.8), add(body, -math.pi / 2 + tilt + 0.3, s["r"] * u * 1.7), add(body, -math.pi / 2 + tilt + 0.6, s["r"] * u * 0.7)], pal["shade"])
@@ -688,7 +770,11 @@ def draw_sludge(c, s, p):
     lift = p.get("lift", 0) * u
     cy = G - h / 2 - lift
     c.ell((C, cy), w / 2, h / 2, pal["base"])
-    c.d.rectangle([round(C - w / 2), round(cy), round(C + w / 2), round(G - lift)], fill=pal["base"])
+    # polish: organic shape (was a rectangle): bottom puddle + lumps on top instead of straight sides
+    c.ell((C, G - lift - h * 0.12), w * 0.5, h * 0.16, pal["base"])
+    c.ell((C, cy + h * 0.2), w * 0.5, h * 0.32, pal["base"])
+    c.ell((C - w * 0.22, cy - h * 0.42), w * 0.14, h * 0.12, pal["base"])
+    c.ell((C + w * 0.1, cy - h * 0.46), w * 0.1, h * 0.09, pal["base"])
     c.ell((C - w * 0.12, cy + h * 0.12), w * 0.3, h * 0.28, pal["shade"])
     # drips
     for k in (-0.3, 0.15):
@@ -785,7 +871,9 @@ CHARS = {
                   spec=humanoid(25, u=1.3, head="helm", head_r=3.2, sw=15, hw=12, leg=8, lw=4, aw=4, arm=11, belly=True,
                                 weapon="club", wlen=14, idle_wa=0.15, pads=3, eyes=1, hunch=0.25, head_fwd=3)),
     "flyer": dict(cat="enemies", F=32, pal="prison", hurt=(14, 14), style="flyer", flyer=True,
-                  spec=dict(kind="flyer", u=1.0, r=4.5, wing=8)),
+                  spec=dict(kind="flyer", u=1.0, r=4.5, wing=10,
+                            # polish: lighter body + purple membrane so it reads on the dark prison walls
+                            body_col=rgb("6a6e8a"), wing_col=rgb("5a3e6a"), bone_col=rgb("a8a0c0"))),
     "ghoul": dict(cat="enemies", F=32, pal="catacombs", hurt=(16, 32), style="claws",
                   spec=humanoid(28, head="beast", hunch=0.2, weapon="claws", eyes=2, sw=10, hw=8, spikes=3,
                                 head_fwd=1, arm=11)),

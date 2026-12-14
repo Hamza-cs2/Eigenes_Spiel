@@ -21,29 +21,20 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 
 | Path | Size | Note |
 |---|---|---|
-| `assets/sprites/archer.png` | 16x32 | padded from 12x18 |
 | `assets/sprites/arrow.png` | 8x4 | padded from 8x3 |
-| `assets/sprites/brute.png` | 32x32 | padded from 22x26 |
 | `assets/sprites/coin.png` | 8x8 | padded from 7x7 |
-| `assets/sprites/flyer.png` | 16x16 | padded from 16x10 |
 | `assets/sprites/health_orb.png` | 8x8 | ok |
-| `assets/sprites/item.png` | 16x16 | padded from 12x12 |
-| `assets/sprites/keeper.png` | 64x64 | padded from 40x48 |
 | `assets/sprites/key.png` | 16x8 | padded from 12x7 |
-| `assets/sprites/merchant.png` | 16x32 | padded from 16x24 |
 | `assets/sprites/pedestal.png` | 32x8 | padded from 24x8 |
-| `assets/sprites/player.png` | 16x32 | padded from 12x20 |
 | `assets/sprites/relic.png` | 16x32 | padded from 16x24 |
 | `assets/sprites/scroll.png` | 16x16 | ok |
 | `assets/sprites/shockwave.png` | 16x16 | padded from 12x10 |
 | `assets/sprites/slash.png` | 32x16 | padded from 24x16 |
-| `assets/sprites/walker.png` | 16x32 | padded from 14x18 |
-| `assets/sprites/warden.png` | 32x64 | padded from 28x34 |
 | `assets/tiles/tiles.png` | 64x16 | ok |
 - `assets/sprites/weapons/rusty_sword.png` 16x16, single frame, placeholder
 - `scenes/effects/flask_heal.tscn` placeholder green CPUParticles2D (no texture); HUD text widget `scenes/ui/hud_widgets/10_flask.tscn`
 
-- `assets/sprites/skills/test_pulse.png` 16x16 (skill icon placeholder), `assets/sprites/skills/pulse_ring.png` 64x64 (pulse ring effect)
+- `assets/sprites/skills/pulse_ring.png` 64x64 (pulse ring effect)
 
 | `assets/sprites/items/shard.png` | 8x8 | placeholder, cyan, single frame |
 
@@ -170,7 +161,7 @@ One 16x16 PNG per content id (single frame, pow2; repaint at 16x16 or 32x32 – 
 - Generate missing icons + wire new `.tres`: `godot --headless --path . res://tools/make_icons.tscn` then `godot --headless --import`. `-- --force` repaints ALL (overwrites hand-painted ones!).
 - Look per id: `SPEC` table in `tools/make_icons.gd` (shape + primary + accent colour; upgrades by `stat` in `STAT_SPEC`, unknown ids by id keyword). Shapes: `tools/icon_art.gd` (sword, bow, ring, amulet, gem, scroll, skull, rune, potion, crown, flame, ...).
 - World pickups (relic, weapon/skill, blueprint, shop offer, defense relic, shard, key) all use `scenes/items/pickup_visual.tscn`: icon scaled to `world_size` (32 px; shop/defense 24, key 16, shard 12), rarity outline shader `scenes/items/pickup_outline.gdshader`, radial glow (GradientTexture2D), bob. Swap pickup look there.
-- Old `assets/sprites/item.png`, `relic.png` (defense relic fallback), `key.png`, `items/shard.png`, `skills/<id>.png`, `weapons/<id>.png` stay as in-world/skill/held sprites.
+- Old `relic.png` (defense relic fallback), `key.png`, `items/shard.png`, `skills/<id>.png`, `weapons/<id>.png` stay as in-world/skill/held sprites.
 ## S1 held (in-hand) weapon sprites – NOT UI icons
 - `assets/sprites/weapons_held/<weapon id>.png` – 32x32, single frame, one per weapon id (incl. `worn_*`). Drawn by `scenes/player/held_weapons.tscn` on Player/AttackPivot.
   Convention: weapon points **up**, grip at pixel **(16,24)** (= rotation point), facing right (flipped by code). Repaint a file in place to replace it; nothing else changes.
@@ -270,3 +261,11 @@ Same layout/sizes as R7, ids `hub` and `tutorial`:
 ## FIX6
 - `scenes/effects/flask_sip.tscn` one-shot CPUParticles2D (no texture), green droplets at the mouth while the flask is drunk.
 - `assets/sprites/backgrounds/toxic_sewers_mid.png` (512x256) regenerated: pipe outlet stubs + short dim trickle replace the bright floating slime lines.
+
+## Texture polish (wip/texture-polish)
+- Pickups `coin.png` 8x8, `health_orb.png` 8x8, `key.png` 16x8, `items/shard.png` 8x8 are drawn from editable pixel grids in `tools/gen_pickups.py` (same sizes/paths).
+- HUD `ui/frame_ornate.png`, `slot_frame.png`, `bar_frame.png`, `portrait.png`, `flask_full/empty.png` are drawn by `tools/gen_ui.py` (same sizes + NinePatch margins; visible border 3 px).
+- Weapon sprites `weapons/{rusty_sword,shield,hand_crossbow,throwing_knives}.png` 16x16, `crossbow_bolt.png` 16x8, `throwing_knife.png` 8x8 (projectiles point right) are drawn by `tools/gen_weapon_sprites.py`.
+- Hazards (all of `assets/sprites/hazards/` except fire_pillar, ice_spike) are drawn by `tools/gen_hazards.py` (same sizes; it refuses size changes).
+- Legacy `arrow.png` 8x4, `pedestal.png` 32x8, `slash.png` 32x16 (white, tinted by modulate) are drawn by `tools/gen_misc_sprites.py`.
+- World props `skills/{bear_trap,crossbow_bolt,crossbow_turret,fire_bomb}`, `tutorial/{sign,training_dummy}`, `bosses/warden_shield`, `enemies/{bone_pile,sludge_glob}`, `items/lore_note`, `level/lantern`, `bosses/warden_chain` are drawn by `tools/gen_world_props.py`. Unused `skills/{frost_nova,relic_barrier,shadow_step,test_pulse}.png` and `items/blueprint.png` were deleted (icons live in `icons/`).

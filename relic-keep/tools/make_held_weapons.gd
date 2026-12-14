@@ -62,6 +62,7 @@ func _write(path: String, kind: String, metal: Color, force: bool) -> int:
 	_img = Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 	call("_draw_" + kind, metal)
 	_shrink(ART_SCALE)
+	_shade()
 	_outline()
 	var abs_path := ProjectSettings.globalize_path(path)
 	DirAccess.make_dir_recursive_absolute(abs_path.get_base_dir())
@@ -109,6 +110,22 @@ func _shrink(f: float) -> void:
 			var sy := int(floor(s.y + 0.5))
 			if sx >= 0 and sy >= 0 and sx < SIZE and sy < SIZE:
 				_img.set_pixel(x, y, src.get_pixel(sx, sy))
+
+
+## Polish: light from the upper-left (left/top edge lighter), right/bottom edge darker.
+func _shade() -> void:
+	var src := _img.duplicate() as Image
+	for y in SIZE:
+		for x in SIZE:
+			var c := src.get_pixel(x, y)
+			if c.a == 0.0:
+				continue
+			var lit := x == 0 or y == 0 or src.get_pixel(x - 1, y).a == 0.0 or src.get_pixel(x, y - 1).a == 0.0
+			var dark := x == SIZE - 1 or src.get_pixel(x + 1, y).a == 0.0
+			if lit and not dark:
+				_img.set_pixel(x, y, c.lightened(0.2))
+			elif dark and not lit:
+				_img.set_pixel(x, y, c.darkened(0.25))
 
 
 ## 1 px dark outline around everything drawn (readable on any background).

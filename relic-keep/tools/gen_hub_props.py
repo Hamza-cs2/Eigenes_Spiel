@@ -46,6 +46,13 @@ FLAME = rgb("ffd27a")
 FLAME_C = rgb("fff4d0")
 
 
+GRIT = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+
+
+def mix(a, b, t):
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(4))
+
+
 def save(img, rel):
     path = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -126,7 +133,18 @@ def arch(size, outer_w, outer_h, inner_w, inner_h, block=6, plinth=3):
                 c = ST_D
             if in_inner(x - 1, y):
                 c = ST_S
+            # polish: grit speckle on the block faces (ordered, so it stays crisp)
+            if c in (ST, ST_S) and GRIT[y % 4][x % 4] == (x // 5 + y // 7) % 16:
+                c = ST_D if (x + y) % 2 else ST_L
             px[x, y] = c
+    # polish: moss creeping down the upper-left of the arch
+    for x in range(size):
+        for y in range(size):
+            if px[x, y][3] and px[x, y] != MORTAR and x < cx - ri * 0.3 and y < ocy + 2 \
+                    and (x * 7 + y * 3) % 3 == 0 and px[x, max(0, y - 1)][3] == 0:
+                px[x, y] = MOSS
+                if y + 1 < size and px[x, y + 1][3]:
+                    px[x, y + 1] = mix(MOSS, ST_S, 0.5)
     # keystone
     k = max(2, int(outer_w / 10))
     for y in range(top - 1, int(top + k * 2.2)):

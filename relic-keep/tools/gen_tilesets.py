@@ -129,18 +129,43 @@ def fill_pattern(m, kind, rng, variant):
                     c = m.fill_d
                 elif y % bh == 0 and kind == "brick":
                     c = mix(c, m.fill_l, 0.4)
+                elif (x + off) % bw == 0:  # polish: bevel, lit left face of each brick
+                    c = mix(c, m.fill_l, 0.25)
+                elif y % bh == bh - 2 or (x + off) % bw == bw - 2:  # polish: shadow above/left of the mortar
+                    c = mix(c, m.fill_d, 0.3)
+                elif kind == "brick" and BAYER[y % 4][x % 4] == (row * 5 + bx * 3) % 16:  # polish: grit speckle
+                    c = mix(c, m.fill_d if (x + y) % 2 else m.fill_l, 0.45)
                 g[y][x] = c
+        if kind == "brick" and variant in (1, 3):  # polish: one chipped brick corner
+            cy = (rng.randrange(T // bh)) * bh
+            cx = rng.randrange(0, T - 2)
+            for dx, dy in ((0, 0), (1, 0), (0, 1)):
+                g[cy + dy][cx + dx] = m.fill_d
         if kind == "ice":
             for i in range(3):
                 sx = rng.randrange(T)
                 for k in range(5):
                     xx, yy = (sx + k) % T, (2 + i * 5 + k) % T
                     g[yy][xx] = mix(g[yy][xx], m.hi, 0.35)
-    else:  # rock / bone: blotchy clusters
+    else:  # rock / bone: polish: smooth tileable value noise in 3 dithered tones (was white noise)
+        L = 4  # lattice cells per tile (wraps, so tiles stay seamless)
+        lat = [[rng.random() for _ in range(L)] for _ in range(L)]
+        cs = T // L
         for y in range(T):
             for x in range(T):
-                v = rng.random()
-                g[y][x] = m.fill if v < 0.55 else (mix(m.fill, m.fill_l, 0.3) if v < 0.8 else mix(m.fill, m.fill_d, 0.45))
+                gx, gy = x / cs, y / cs
+                x0, y0 = int(gx) % L, int(gy) % L
+                x1, y1 = (x0 + 1) % L, (y0 + 1) % L
+                fx, fy = gx - int(gx), gy - int(gy)
+                fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+                v = (lat[y0][x0] * (1 - fx) + lat[y0][x1] * fx) * (1 - fy) + (lat[y1][x0] * (1 - fx) + lat[y1][x1] * fx) * fy
+                if v > 0.62:
+                    c = mix(m.fill, m.fill_l, 0.35 if dith(x, y, (v - 0.62) * 4) else 0.2)
+                elif v < 0.38:
+                    c = mix(m.fill, m.fill_d, 0.45 if dith(x, y, (0.38 - v) * 4) else 0.2)
+                else:
+                    c = m.fill
+                g[y][x] = c
         for _ in range(4):  # pebbles
             cx, cy = rng.randrange(1, T - 2), rng.randrange(1, T - 2)
             for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
@@ -300,6 +325,14 @@ def draw_platform(m, part):
                 c = dk
             elif kind == "wood" and (x * 7) % 11 == 0:
                 c = dk
+            elif kind == "wood" and y == 2 and dith(x, y, 0.3):  # polish: grain streak
+                c = mix(base, dk, 0.5)
+            if kind == "wood" and x % 8 == 7 and 1 <= y <= 3 and x != xb:  # polish: plank seam
+                c = dk
+            if kind == "wood" and x % 8 == 1 and y == 2 and x != xa:  # polish: nail
+                c = mix(p["metal"], m.out, 0.2)
+            if kind == "stone" and 1 <= y <= 3 and x % 8 == 7 and x != xb:  # polish: slab joint
+                c = dk
             img.putpixel((x, y), c)
         if kind in ("iron", "brass") and x % 5 == 2:
             img.putpixel((x, 2), lighter(base, 0.4))
@@ -430,6 +463,33 @@ def draw_deco(m, kind, rng):
     return img
 
 
+DECO_SOLID = {"skull", "bones", "mushroom", "candle", "cross", "rocks", "crystal", "cog", "bolts", "twig", "drift"}
+
+
+def polish_deco(img, m, kind):
+    """Polish: solid deco props get light from the upper-left, a shadow side and a closed dark outline,
+    so they read like the characters. Thin/soft decos (grass, chains, webs, drips, roots) stay as drawn."""
+    if kind not in DECO_SOLID:
+        return img
+    src = img.copy()
+    sp, px = src.load(), img.load()
+    op = lambda x, y: 0 <= x < T and 0 <= y < T and sp[x, y][3] > 0
+    for y in range(T):
+        for x in range(T):
+            c = sp[x, y]
+            if c[3] == 0:
+                if any(op(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) and y < T - 1:
+                    px[x, y] = m.out
+                continue
+            if c[:3] == m.out[:3] or c[:3] == m.p["glow"][:3]:
+                continue
+            if not op(x - 1, y) or not op(x, y - 1):
+                px[x, y] = mix(c, (255, 255, 255, 255), 0.18)
+            elif not op(x + 1, y) or not op(x, y + 1):
+                px[x, y] = darker(c, 0.25)
+    return img
+
+
 def make_sheet(rid):
     m = Mat(rid)
     rng = random.Random(rid)
@@ -445,7 +505,7 @@ def make_sheet(rid):
         sheet.paste(draw_platform(m, part), (part * T, 3 * T))
     sheet.paste(draw_ledge(m), (4 * T, 3 * T))
     for i, kind in enumerate(m.st["deco"]):
-        sheet.paste(draw_deco(m, kind, rng), ((5 + i) * T, 3 * T))
+        sheet.paste(polish_deco(draw_deco(m, kind, rng), m, kind), ((5 + i) * T, 3 * T))
     return sheet
 
 
