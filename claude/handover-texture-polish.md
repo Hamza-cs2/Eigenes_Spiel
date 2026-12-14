@@ -27,6 +27,7 @@ Sizes, ids, paths and sheet layouts unchanged. Re-run the scripts to regenerate.
 15. World props → tools/gen_world_props.py (bear trap, turret, bolt, fire bomb, sign, training dummy, warden shield, bone pile, sludge glob, lore note, lantern, warden chain); deleted 5 unused skill/blueprint PNGs.
 17. Flyer: lighter body, purple wing membrane, bigger wings (read better on dark walls; hurtbox unchanged).
 18. Sludge spitter: organic blob (puddle base + lumps) instead of a box shape; same visible size.
+19. Capes get a soft middle fold highlight (player, warden, ash king, ...).
 Main merged; FULL test suite passed 2026-12-14 (0 failures).
 
 ## Next

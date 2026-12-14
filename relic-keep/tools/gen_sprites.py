@@ -484,6 +484,10 @@ def draw_humanoid(c, s, p):
         hem2 = (hip[0] - sw * 0.1 - sway * u, G - 1 * u)
         c.poly([add(neck, perp, sw * 0.2), top_b, hem, hem2], s["cape"])
         c.seg(top_b, hem, 1, darker(s["cape"], 0.3))
+        # polish: one soft fold highlight down the middle of the cape
+        mid_top = add(neck, perp, -sw * 0.12)
+        mid_hem = ((hem[0] + hem2[0]) / 2, (hem[1] + hem2[1]) / 2 - 1)
+        c.seg(mid_top, mid_hem, 1, lighter(s["cape"], 0.18))
     # legs
     if not s.get("robe"):
         kb = leg_ik(hip, foot_b, l1, l2)
