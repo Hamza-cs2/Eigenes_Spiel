@@ -766,7 +766,11 @@ def draw_sludge(c, s, p):
     lift = p.get("lift", 0) * u
     cy = G - h / 2 - lift
     c.ell((C, cy), w / 2, h / 2, pal["base"])
-    c.d.rectangle([round(C - w / 2), round(cy), round(C + w / 2), round(G - lift)], fill=pal["base"])
+    # polish: organic shape (was a rectangle): bottom puddle + lumps on top instead of straight sides
+    c.ell((C, G - lift - h * 0.12), w * 0.5, h * 0.16, pal["base"])
+    c.ell((C, cy + h * 0.2), w * 0.5, h * 0.32, pal["base"])
+    c.ell((C - w * 0.22, cy - h * 0.42), w * 0.14, h * 0.12, pal["base"])
+    c.ell((C + w * 0.1, cy - h * 0.46), w * 0.1, h * 0.09, pal["base"])
     c.ell((C - w * 0.12, cy + h * 0.12), w * 0.3, h * 0.28, pal["shade"])
     # drips
     for k in (-0.3, 0.15):
