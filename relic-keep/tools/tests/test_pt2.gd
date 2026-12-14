@@ -29,6 +29,20 @@ func _test_static() -> void:
 	var key: Node = load("res://scenes/items/key_pickup.tscn").instantiate()
 	check((key.get_node("Sprite") as Node2D).position.y < 0.0, "key art lifted out of the floor")
 	key.free()
+	# music styles: every style has every track, classic stays the bank file, setting switches files
+	var old_style: Variant = MetaState.settings.get("music_style", "classic")
+	for st in ["orchestral", "ambient"]:
+		MetaState.settings["music_style"] = st
+		var missing: Array = []
+		for id in Audio._music:
+			if not Audio.music_file(id).contains("/%s/" % st):
+				missing.append(id)
+		check(missing.is_empty(), "%s style has every track %s" % [st, missing])
+		var s := Audio._load_stream("music:" + Audio.music_file("menu"), Audio.music_file("menu"))
+		check(s is AudioStreamOggVorbis and (s as AudioStreamOggVorbis).loop, "%s menu track loads and loops" % st)
+	MetaState.settings["music_style"] = "custom"
+	check(Audio.music_file("boss") == str(Audio._music["boss"]["file"]), "custom style falls back to classic")
+	MetaState.settings["music_style"] = old_style
 
 
 func _test_player() -> void:

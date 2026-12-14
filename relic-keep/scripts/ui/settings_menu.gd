@@ -1,7 +1,7 @@
 class_name SettingsMenu
 extends Control
 ## Settings screen (works while paused). Applies immediately, saves to MetaState.settings.
-## Keys: volumes{Master,Music,SFX,UI} (0..1), fullscreen, vsync, screen_shake (0..1), damage_numbers, hitstop (FIX4, bool: hit-stop + screen shake on/off, read by GameState), pixel_perfect
+## Keys: volumes{Master,Music,SFX,UI} (0..1), fullscreen, vsync, screen_shake (0..1), damage_numbers, hitstop (FIX4, bool: hit-stop + screen shake on/off, read by GameState), music_style (Audio.MUSIC_STYLES), pixel_perfect
 ## (bool, default on: whole-number upscaling so every game pixel is the same size = sharp; off = fill the window), locale.
 
 signal closed
@@ -18,6 +18,7 @@ const LOCALE_NAMES: Array[String] = ["English", "Deutsch"]
 @onready var dmg_check: CheckButton = %DmgNumbers
 @onready var hitstop_check: CheckButton = %Hitstop
 @onready var pixel_check: CheckButton = %PixelPerfect
+@onready var music_option: OptionButton = %MusicStyle
 @onready var language_option: OptionButton = %Language
 @onready var back_button: Button = %BackButton
 @onready var controls_button: Button = %ControlsButton
@@ -76,6 +77,12 @@ static func damage_numbers_enabled() -> bool:
 func _ready() -> void:
 	for l in LOCALE_NAMES:
 		language_option.add_item(l)
+	for st in Audio.MUSIC_STYLES:
+		music_option.add_item("S_MUSIC_" + st.to_upper())
+	music_option.item_selected.connect(func(i: int) -> void:
+		if not _loading:
+			MetaState.set_setting("music_style", Audio.MUSIC_STYLES[i])
+			Audio.refresh_music_style())
 	for b in BUSES:
 		sliders[b].value_changed.connect(_on_volume.bind(b))
 	fullscreen_check.toggled.connect(func(on: bool) -> void:
@@ -105,9 +112,9 @@ func _ready() -> void:
 	keybinds.closed.connect(controls_button.grab_focus)
 	# U9: W/S walks the list (wrapping), A/D changes sliders / toggles / language, Q / Esc / B = back.
 	var order: Array = [sliders[&"Master"], sliders[&"Music"], sliders[&"SFX"], sliders[&"UI"],
-			fullscreen_check, vsync_check, shake_slider, dmg_check, language_option, hitstop_check, pixel_check, controls_button, back_button]
+			fullscreen_check, vsync_check, shake_slider, dmg_check, language_option, hitstop_check, music_option, pixel_check, controls_button, back_button]
 	MenuNav.link(order)
-	for c: Control in [fullscreen_check, vsync_check, dmg_check, hitstop_check, pixel_check, language_option]:
+	for c: Control in [fullscreen_check, vsync_check, dmg_check, hitstop_check, pixel_check, music_option, language_option]:
 		MenuNav.make_lr_adjustable(c)
 	var nav := MenuInput.attach(self, self, close, func() -> bool: return not keybinds.visible)
 	keybinds.visibility_changed.connect(func() -> void: nav.prompts.visible = not keybinds.visible)
@@ -129,6 +136,7 @@ func open() -> void:
 	dmg_check.button_pressed = damage_numbers_enabled()
 	hitstop_check.button_pressed = hitstop_enabled()
 	pixel_check.button_pressed = pixel_perfect_enabled()
+	music_option.select(maxi(Audio.MUSIC_STYLES.find(Audio.music_style()), 0))
 	var loc := TranslationServer.get_locale().substr(0, 2)
 	language_option.select(maxi(LOCALES.find(loc), 0))
 	_loading = false
