@@ -9,6 +9,7 @@ Same style as tools/gen_hazards.py (shared shade_outline: light upper-left, dark
     skills/crossbow_turret 16x16 (faces right)         skills/fire_bomb 16x16
     tutorial/sign 16x16   tutorial/training_dummy 16x32 (feet on the bottom row)
     bosses/warden_shield 16x32   enemies/bone_pile 16x8   enemies/sludge_glob 8x8
+    items/lore_note 16x16   level/lantern 16x32 (hangs from the top)   bosses/warden_chain 128x16
 Replace art: drop a PNG at the same path (same size) and leave that id out when re-running.
 """
 import os
@@ -142,10 +143,50 @@ def sludge_glob():
     return img
 
 
+def lore_note():
+    img, d = new(16, 16)
+    paper, paper_d = rgb("eadcb4"), rgb("b8a47c")
+    d.polygon([(3, 2), (12, 1), (13, 13), (4, 14)], fill=paper)  # slightly crooked page
+    d.line((12, 1, 13, 13), fill=paper_d)
+    for y in (4, 6, 8, 10):  # ink lines
+        d.line((5, y, 10 if y != 10 else 8, y - 1 if y > 6 else y), fill=rgb("5a4a3a"))
+    d.polygon([(10, 11), (13, 12), (12, 14)], fill=RED)  # wax seal
+    return shade_outline(img)
+
+
+def lantern():
+    """Hangs from the top: rod, iron cage, warm glass."""
+    img, d = new(16, 32)
+    d.line((7, 0, 7, 9), fill=IRON_D)  # rod
+    d.rectangle((5, 9, 10, 11), fill=IRON)  # cap
+    d.rectangle((5, 12, 10, 22), fill=FIRE[1])  # glass
+    d.rectangle((6, 14, 9, 20), fill=FIRE[0])
+    for x in (5, 10):
+        d.line((x, 12, x, 22), fill=IRON)  # cage bars
+    d.line((5, 17, 10, 17), fill=IRON)
+    d.rectangle((5, 23, 10, 24), fill=IRON)  # base
+    img = shade_outline(img)
+    img.putpixel((7, 15), (255, 255, 240, 255))  # flame core
+    return img
+
+
+def warden_chain():
+    """128x16 (shown at 112x10): row of iron links, alternating face-on / edge-on."""
+    img, d = new(128, 16)
+    for i, x in enumerate(range(1, 124, 9)):
+        if i % 2 == 0:
+            d.rounded_rectangle((x, 4, x + 10, 11), radius=3, outline=IRON, width=2)
+        else:
+            d.rectangle((x, 7, x + 10, 8), fill=IRON)
+    d.polygon([(118, 2), (127, 8), (118, 14)], fill=STEEL)  # hook / weight on the end
+    return shade_outline(img)
+
+
 ALL = {
     "skills/bear_trap": bear_trap, "skills/crossbow_bolt": skill_bolt, "skills/crossbow_turret": crossbow_turret,
     "skills/fire_bomb": fire_bomb, "tutorial/sign": sign, "tutorial/training_dummy": training_dummy,
     "bosses/warden_shield": warden_shield, "enemies/bone_pile": bone_pile, "enemies/sludge_glob": sludge_glob,
+    "items/lore_note": lore_note, "level/lantern": lantern, "bosses/warden_chain": warden_chain,
 }
 
 if __name__ == "__main__":
