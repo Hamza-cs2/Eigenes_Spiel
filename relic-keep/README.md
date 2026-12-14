@@ -380,7 +380,7 @@ Holds enemy scaling (depth/loop/hard region), prices, sell share, vault cost/cha
 - `GameState.skills` (2 slots, null = empty), `equip_skill(slot, data)` (returns old), `skill_cd[slot]`, `skill_ready`, `start_skill_cooldown`; signal `skills_changed`. Reset on new run, kept on loop. Stat `skill_cooldown` (multiplier, default 1.0, min 0.2).
 - Player child `SkillCaster` (`scripts/player/skill_caster.gd`): inputs `skill_1` (Q / gamepad RT axis), `skill_2` (R / D-pad up); `cast(slot)`.
 - HUD widget `scenes/ui/hud_widgets/30_skills.tscn` (Control > Row[Slot1, Slot2: Icon, Initial, Cooldown overlay, Key]).
-- Assets: `assets/sprites/skills/test_pulse.png` 16x16, `pulse_ring.png` 64x64.
+- Assets: `assets/sprites/skills/pulse_ring.png` 64x64 (icon: `icons/skills/test_pulse.png`).
 
 ## W2 – Off-hand framework
 ```
@@ -503,7 +503,7 @@ Skill MP cost: `SkillData.get("mp_cost")`, hidden if null/0. Off-hand slot is gr
 
 ## M5 – Collector (blueprints)
 - `ItemData`/`WeaponData`/`SkillData` got `unlocked_by_default` (true) + `unlock_cost`. Locked: relics blade_of_ages, wings_of_dawn, vampire_fang; weapons iron_shield, parry_dagger, hunting_bow; skill frost_nova (60-140 shards). `ItemDB` pools (`random_relic`/`random_weapon`/`random_skill`) use `ItemDB.is_available(item)` = default OR `MetaState.is_unlocked(id)`. Ids: `ItemDB.item_id()` (relic = file name).
-- `scenes/items/blueprint_pickup.tscn` (`BlueprintPickup` Area2D, layer 32/mask 2: Icon, CollisionShape2D, Label; `assets/sprites/items/blueprint.png` 16x16). `BlueprintPickup.maybe_drop(parent,pos,chance)` for a random locked item without found blueprint: elites 5% (`elite_modifier.gd`), mini-bosses/bosses 35% (`boss_arena.gd`); Balance group "Blueprints". Pickup sets MetaState flag `blueprint_<id>` + HUD toast (HUD now in group "hud").
+- `scenes/items/blueprint_pickup.tscn` (`BlueprintPickup` Area2D, layer 32/mask 2: Icon (item icon, blueprint-tinted), CollisionShape2D, Label). `BlueprintPickup.maybe_drop(parent,pos,chance)` for a random locked item without found blueprint: elites 5% (`elite_modifier.gd`), mini-bosses/bosses 35% (`boss_arena.gd`); Balance group "Blueprints". Pickup sets MetaState flag `blueprint_<id>` + HUD toast (HUD now in group "hud").
 - `scenes/hub/collector.tscn` (inherits Npc, script `Collector`; hub at CollectorSpot) -> `scenes/ui/collector_menu.tscn` (same layout as blacksmith menu; `CollectorMenu.try_unlock(id)` = spend_shards + unlock). Texts: `data/text/collector.csv`. Test: tools/tests/test_m5.gd.
 
 ## W6 – Off-hand ranged (throwing knives, hand crossbow)

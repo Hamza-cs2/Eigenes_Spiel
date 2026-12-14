@@ -34,7 +34,7 @@ Existing small sprites were padded to the next pow2 with transparent pixels, **c
 - `assets/sprites/weapons/rusty_sword.png` 16x16, single frame, placeholder
 - `scenes/effects/flask_heal.tscn` placeholder green CPUParticles2D (no texture); HUD text widget `scenes/ui/hud_widgets/10_flask.tscn`
 
-- `assets/sprites/skills/test_pulse.png` 16x16 (skill icon placeholder), `assets/sprites/skills/pulse_ring.png` 64x64 (pulse ring effect)
+- `assets/sprites/skills/pulse_ring.png` 64x64 (pulse ring effect)
 
 | `assets/sprites/items/shard.png` | 8x8 | placeholder, cyan, single frame |
 
@@ -268,3 +268,4 @@ Same layout/sizes as R7, ids `hub` and `tutorial`:
 - Weapon sprites `weapons/{rusty_sword,shield,hand_crossbow,throwing_knives}.png` 16x16, `crossbow_bolt.png` 16x8, `throwing_knife.png` 8x8 (projectiles point right) are drawn by `tools/gen_weapon_sprites.py`.
 - Hazards (all of `assets/sprites/hazards/` except fire_pillar, ice_spike) are drawn by `tools/gen_hazards.py` (same sizes; it refuses size changes).
 - Legacy `arrow.png` 8x4, `pedestal.png` 32x8, `slash.png` 32x16 (white, tinted by modulate) are drawn by `tools/gen_misc_sprites.py`.
+- World props `skills/{bear_trap,crossbow_bolt,crossbow_turret,fire_bomb}`, `tutorial/{sign,training_dummy}`, `bosses/warden_shield`, `enemies/{bone_pile,sludge_glob}` are drawn by `tools/gen_world_props.py`. Unused `skills/{frost_nova,relic_barrier,shadow_step,test_pulse}.png` and `items/blueprint.png` were deleted (icons live in `icons/`).

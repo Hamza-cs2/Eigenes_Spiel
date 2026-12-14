@@ -24,6 +24,7 @@ Sizes, ids, paths and sheet layouts unchanged. Re-run the scripts to regenerate.
 11. Hazards → tools/gen_hazards.py (all except fire_pillar, ice_spike; refuses size changes; tiling/stretch-safe).
 12. Legacy arrow, pedestal, slash → tools/gen_misc_sprites.py.
 13. Held weapons edge shading. 14. Deleted 9 unused legacy PNGs (archer, brute, flyer, item, keeper, merchant, player, walker, warden in assets/sprites/; 0 refs, uid-checked).
+15. World props → tools/gen_world_props.py (bear trap, turret, bolt, fire bomb, sign, training dummy, warden shield, bone pile, sludge glob); deleted 5 unused skill/blueprint PNGs.
 Main merged; FULL test suite passed 2026-12-14 (0 failures).
 
 ## Next
