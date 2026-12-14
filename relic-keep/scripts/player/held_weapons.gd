@@ -19,6 +19,15 @@ extends Node2D
 @export var heavy_end_rotation := 2.2
 @export var swing_time := 0.08
 @export var follow_speed := 25.0
+@export_group("Thrust (spears, rapiers, daggers)")
+## Weapon points forward; it pulls back during the windup, then stabs out by thrust_reach px.
+@export var thrust_rotation := 1.5708
+@export var thrust_pullback := 4.0
+@export var thrust_reach := 9.0
+@export var thrust_idle_rotation := 1.2
+@export_group("Smash (axes, maces, hammers)")
+@export var smash_raise_rotation := -2.6
+@export var smash_end_rotation := 2.4
 
 var _cache := {}
 var _main_data: WeaponData
@@ -31,6 +40,8 @@ var _from := 0.0
 var _to := 0.0
 var _swung := false
 var _was_active := false
+var _motion: WeaponData.Motion = WeaponData.Motion.SWING
+var _base_pos := Vector2.ZERO
 
 @onready var main_sprite: Sprite2D = $MainHand
 @onready var off_sprite: Sprite2D = $OffHand
@@ -39,6 +50,7 @@ var _was_active := false
 
 func _ready() -> void:
 	main_sprite.rotation = idle_rotation
+	_base_pos = main_sprite.position
 
 
 func _process(delta: float) -> void:
@@ -61,7 +73,9 @@ func refresh() -> void:
 	_off_data = GameState.off_hand
 	main_sprite.texture = texture_for(_main_data)
 	off_sprite.texture = texture_for(_off_data)
-	main_sprite.rotation = idle_rotation if is_melee(_main_data) else 0.0
+	_motion = _main_data.get_motion() if _main_data else WeaponData.Motion.SWING
+	main_sprite.rotation = _idle_rot() if is_melee(_main_data) else 0.0
+	main_sprite.position = _base_pos
 	_swinging = false
 	_swung = false
 
@@ -88,7 +102,17 @@ func texture_for(w: WeaponData) -> Texture2D:
 	return tex
 
 
+func _idle_rot() -> float:
+	return thrust_idle_rotation if _motion == WeaponData.Motion.THRUST else idle_rotation
+
+
 func _animate_swing(delta: float) -> void:
+	if _player.get("slam_pose_active") == true:
+		_animate_slam(delta)
+		return
+	if _motion == WeaponData.Motion.THRUST:
+		_animate_thrust(delta)
+		return
 	var heavy_active: bool = _player.heavy_slash.visible
 	var active: bool = _player.slash.visible or heavy_active
 	if active and not _was_active:
@@ -96,6 +120,9 @@ func _animate_swing(delta: float) -> void:
 		if heavy_active:
 			_from = heavy_raise_rotation
 			_to = heavy_end_rotation
+		elif _motion == WeaponData.Motion.SMASH:
+			_from = smash_raise_rotation
+			_to = smash_end_rotation
 		elif upward:
 			_from = swing_end_rotation
 			_to = raise_rotation
@@ -113,14 +140,44 @@ func _animate_swing(delta: float) -> void:
 		if k >= 1.0:
 			_swinging = false
 		return
+	main_sprite.position = main_sprite.position.lerp(_base_pos, 1.0 - exp(-follow_speed * delta))
 	var target := idle_rotation
 	if _player.heavy_attacking:
 		target = _to if _swung else heavy_raise_rotation
 	elif _player.attacking:
-		target = _to if _swung else raise_rotation
+		target = _to if _swung else (smash_raise_rotation if _motion == WeaponData.Motion.SMASH else raise_rotation)
 	else:
 		_swung = false
 	main_sprite.rotation = lerpf(main_sprite.rotation, target, 1.0 - exp(-follow_speed * delta))
+
+
+## Spears & co: point forward, pull back in the windup, stab out while the hit is active.
+## The heavy thrust goes further. Dash strikes use the same pose (the player lunges anyway).
+func _animate_thrust(delta: float) -> void:
+	var active: bool = _player.slash.visible or _player.heavy_slash.visible
+	var target_rot := thrust_idle_rotation
+	var target_pos := _base_pos
+	if active:
+		target_rot = thrust_rotation
+		var reach := thrust_reach * (1.5 if _player.heavy_slash.visible else 1.0)
+		target_pos = _base_pos + Vector2(reach, 0)
+	elif _player.attacking or _player.heavy_attacking:
+		target_rot = thrust_rotation
+		target_pos = _base_pos - Vector2(thrust_pullback * (1.6 if _player.heavy_attacking else 1.0), 0)
+	var k := 1.0 - exp(-(follow_speed * 2.0 if active else follow_speed) * delta)
+	main_sprite.rotation = lerp_angle(main_sprite.rotation, target_rot, k)
+	main_sprite.position = main_sprite.position.lerp(target_pos, k)
+	_was_active = active
+
+
+## Ground slam: every weapon points straight down under the body (plunge / downward stab / smash).
+func _animate_slam(delta: float) -> void:
+	var k := 1.0 - exp(-follow_speed * 1.5 * delta)
+	var down_rot := PI if _motion != WeaponData.Motion.SMASH else 2.6
+	main_sprite.rotation = lerp_angle(main_sprite.rotation, down_rot, k)
+	main_sprite.position = main_sprite.position.lerp(_base_pos + Vector2(-2, 10), k)
+	_was_active = false
+	_swinging = false
 
 
 ## True while the equipped off-hand scene shows a sprite of its own (e.g. hand crossbow, shield while blocking).

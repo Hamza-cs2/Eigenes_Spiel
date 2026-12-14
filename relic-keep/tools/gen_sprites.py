@@ -1207,7 +1207,7 @@ PLAYER_ANIMS = [
     ("heavy", 5, 0, 4, 14.0, False), ("slam", 5, 8, 2, 12.0, True),
     ("block", 6, 0, 2, 4.0, True), ("parry", 6, 8, 3, 16.0, False),
     ("drink", 7, 0, 4, 8.0, True), ("hurt", 7, 8, 2, 10.0, False),
-    ("death", 8, 0, 6, 10.0, False),
+    ("death", 8, 0, 6, 10.0, False), ("thrust", 8, 8, 4, 18.0, False),
 ]
 PLAYER = dict(id="player", cat="player", F=32, pal="hero", hurt=(10, 18), style="player",
               # Playtest: player drawn ~20% bigger (was H 19, sw 8, hw 6, arm 7, head_r 3.0, flame 4.5). Hitbox unchanged.
@@ -1255,6 +1255,11 @@ def player_poses(s):
                       dict(ua=2.5, fa=2.8, ub=-0.6, fb_=-0.3, lean=-0.1, ff=lunge, smear=(0.9, 2.9, 0.85)),
                       dict(ua=2.7, fa=3.0, ub=-0.5, fb_=-0.2, lean=-0.12, ff=lunge, smear=(1.9, 3.0, 0.4)),
                       dict(base, lean=0.0)]
+    # Playtest 2: stab for spears/rapiers/daggers (no swing smear; the thrust streak is a separate sprite)
+    sp["thrust"] = [dict(ua=1.1, fa=0.7, ub=-0.3, fb_=0.0, lean=-0.08, crouch=1.5, fb=(-leg * 0.3, 0)),
+                    dict(ua=1.57, fa=1.57, ub=-0.6, fb_=-0.4, lean=0.3, crouch=1, ff=(leg * 0.8, 0), fb=(-leg * 0.4, 0)),
+                    dict(ua=1.5, fa=1.5, ub=-0.5, fb_=-0.3, lean=0.25, crouch=1, ff=(leg * 0.8, 0), fb=(-leg * 0.4, 0)),
+                    dict(base, lean=0.08)]
     sp["attack_3"] = [dict(ua=2.9, fa=3.1, ub=2.4, fb_=2.8, lean=-0.25, crouch=1.5, glow=0.6),
                       dict(ua=1.6, fa=1.5, ub=1.4, fb_=1.3, lean=0.35, crouch=1, ff=(leg * 0.7, 0), smear=(3.4, 1.0, 0.95), glow=0.8),
                       dict(ua=1.0, fa=0.7, ub=0.9, fb_=0.7, lean=0.3, crouch=2, ff=(leg * 0.7, 0), smear=(2.0, 0.7, 0.45)),

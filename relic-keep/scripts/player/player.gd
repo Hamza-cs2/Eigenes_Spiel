@@ -35,6 +35,15 @@ const AIR_JUMP_VELOCITY := -300.0
 const JUMP_CUT := 0.45
 const DASH_SPEED := 340.0
 const DASH_TIME := 0.15
+## Playtest 2: dash strike (attack during a dash). One AttackData per weapon motion; a weapon can
+## override it with WeaponData.dash_attack. Timing window: see Balance "Dash strike".
+const DASH_ATTACKS := {
+	WeaponData.Motion.SWING: preload("res://data/attacks/dash_swing.tres"),
+	WeaponData.Motion.THRUST: preload("res://data/attacks/dash_thrust.tres"),
+	WeaponData.Motion.SMASH: preload("res://data/attacks/dash_smash.tres"),
+}
+const SLASH_TEX := preload("res://assets/sprites/slash.png")
+const THRUST_TEX := preload("res://assets/sprites/thrust.png")
 const BASE_DASH_COOLDOWN := 0.6
 const HURT_INVINCIBILITY := 0.8
 const KNOCKBACK_TIME := 0.18
@@ -130,6 +139,15 @@ var combo_queued := false
 ## Light-attack cooldown left after a combo (WeaponData.combo_cooldown). Presses meanwhile are buffered.
 var attack_cooldown := 0.0
 var _attack_buffered := false
+## Dash strike: true while it runs; _dash_strike_used = this dash already tried (too early = wasted).
+var dash_striking := false
+var _dash_strike_used := false
+var _post_dash := 0.0
+## Weapon points down while slamming and shortly after landing (HeldWeapons reads it).
+var slam_pose_active: bool:
+	get:
+		return is_slamming or _slam_pose_t > 0.0
+var _slam_pose_t := 0.0
 var knockback_time := 0.0
 var input_locked := false
 var dead := false
@@ -166,6 +184,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_time += delta
 	_heavy_cooldown = maxf(_heavy_cooldown - delta, 0.0)
+	_slam_pose_t = maxf(_slam_pose_t - delta, 0.0)
+	_post_dash = maxf(_post_dash - delta, 0.0)
 	if attack_cooldown > 0.0:
 		attack_cooldown = maxf(attack_cooldown - delta, 0.0)
 		if attack_cooldown <= 0.0 and _attack_buffered and not attacking and not heavy_attacking:
@@ -230,7 +250,10 @@ func _physics_process(delta: float) -> void:
 		if not input_locked and Input.is_action_just_pressed("dash") and dash_cooldown_timer.is_stopped():
 			_start_dash(dir)
 
-	if not input_locked and not stunned and not is_dashing and not is_slamming and not bow.is_active():
+	if not input_locked and not stunned and not is_slamming and not bow.is_active() \
+			and (is_dashing or _post_dash > 0.0) and Input.is_action_just_pressed("attack"):
+		_try_dash_strike()
+	elif not input_locked and not stunned and not is_dashing and not is_slamming and not bow.is_active():
 		if Input.is_action_just_pressed("heavy_attack"):
 			_request_heavy()
 		elif Input.is_action_just_pressed("attack") and not heavy_attacking:
@@ -296,6 +319,7 @@ func _start_dash(dir: float) -> void:
 	if dir != 0.0:
 		facing = 1 if dir > 0.0 else -1
 	is_dashing = true
+	_dash_strike_used = false
 	dash_timer.start(DASH_TIME)
 	dash_cooldown_timer.start(BASE_DASH_COOLDOWN * GameState.get_stat("dash_cooldown"))
 	sprite.modulate = Color(0.6, 0.9, 1.5)
@@ -304,6 +328,8 @@ func _start_dash(dir: float) -> void:
 
 
 func _end_dash() -> void:
+	if is_dashing:
+		_post_dash = Balance.get_default().dash_strike_late
 	is_dashing = false
 	dash_trail.emitting = false
 	velocity.x = facing * RUN_SPEED
@@ -363,6 +389,7 @@ func _start_slam() -> void:
 
 func _land_slam() -> void:
 	is_slamming = false
+	_slam_pose_t = 0.2
 	slam_fall_hitbox.set_active(false)
 	set_collision_mask_value(7, true)
 	sprite.modulate = Color.WHITE
@@ -470,9 +497,8 @@ func _swing() -> void:
 	hitbox.knockback = atk.knockback
 	hitbox.set_active(true)
 	Audio.sfx("swing", global_position)
+	_set_slash_look(slash, w.get_motion(), combo_index == 1, 1.3 if combo_index == 2 else 1.0)
 	slash.visible = true
-	slash.flip_v = combo_index == 1
-	slash.scale = Vector2.ONE * (1.3 if combo_index == 2 else 1.0)
 
 	await get_tree().create_timer(atk.active / spd, false).timeout
 	hitbox.set_active(false)
@@ -495,6 +521,94 @@ func _swing() -> void:
 		combo_queued = false
 		combo_index = 0
 		attacking = false
+
+
+## Slash effect per weapon motion: arc for swings/smashes, a straight streak for thrusts.
+func _set_slash_look(spr: Sprite2D, motion: WeaponData.Motion, upward: bool, size: float) -> void:
+	var thrust := motion == WeaponData.Motion.THRUST
+	spr.texture = THRUST_TEX if thrust else SLASH_TEX
+	spr.flip_v = upward and not thrust
+	spr.scale = Vector2(size * (1.3 if thrust else 1.0), size)
+	if motion == WeaponData.Motion.SMASH:
+		spr.flip_v = false # overhead chop always comes down
+
+
+# ---------------------------------------------------------------- dash strike
+
+## Attack pressed during a dash. Only counts in the timing window (late in the dash or right after
+## it); pressing too early wastes this dash's strike, so mashing doesn't work.
+func _try_dash_strike() -> void:
+	if _dash_strike_used or dash_striking or heavy_attacking:
+		return
+	_dash_strike_used = true
+	var b := Balance.get_default()
+	if is_dashing:
+		var elapsed := DASH_TIME - dash_timer.time_left
+		if elapsed < DASH_TIME * b.dash_strike_window_start:
+			return # too early
+	_dash_strike()
+
+
+func dash_attack_for(w: WeaponData) -> AttackData:
+	if w.get("dash_attack") != null:
+		return w.dash_attack
+	return DASH_ATTACKS.get(w.get_motion(), DASH_ATTACKS[WeaponData.Motion.SWING])
+
+
+func _dash_strike() -> void:
+	if is_dashing:
+		dash_timer.stop()
+		_end_dash()
+	_post_dash = 0.0
+	_swing_id += 1
+	var my_id := _swing_id
+	combo_queued = false
+	combo_index = 0
+	attacking = true
+	dash_striking = true
+	var w := _weapon()
+	var motion := w.get_motion()
+	var atk := dash_attack_for(w)
+	var smash := motion == WeaponData.Motion.SMASH
+	var hb: Hitbox = heavy_hitbox if smash else hitbox
+	var fx: Sprite2D = heavy_slash if smash else slash
+	var spd := GameState.get_stat("attack_speed") * w.attack_speed_mult
+	attack_pivot.scale.x = facing
+	velocity.x = facing * maxf(absf(velocity.x), atk.lunge)
+	if smash and is_on_floor():
+		velocity.y = -160.0 # small hop into the overhead smash
+	sprite.modulate = Color(1.4, 1.2, 0.9)
+	await get_tree().create_timer(atk.windup / spd, false).timeout
+	if dead or my_id != _swing_id:
+		dash_striking = false
+		return
+	_apply_attack_data(hb, atk, w)
+	var dmg: float = GameState.get_stat("damage") * atk.damage_mult
+	hb.is_crit = _roll_crit(atk.crit_bonus)
+	if hb.is_crit:
+		dmg *= 2.0
+	hb.damage = roundi(dmg)
+	hb.knockback = atk.knockback
+	hb.set_active(true)
+	Audio.sfx("heavy_swing", global_position)
+	_set_slash_look(fx, motion, false, 1.6)
+	fx.visible = true
+	velocity.x = facing * atk.lunge
+	await get_tree().create_timer(atk.active / spd, false).timeout
+	hb.set_active(false)
+	fx.visible = false
+	sprite.modulate = Color.WHITE
+	if smash:
+		fx.texture = SLASH_TEX
+		fx.scale = Vector2(1.8, 1.6)
+	if dead or my_id != _swing_id:
+		dash_striking = false
+		return
+	await get_tree().create_timer(atk.recovery / spd, false).timeout
+	dash_striking = false
+	if my_id == _swing_id:
+		attacking = false
+		attack_cooldown = w.combo_cooldown * 0.5 / spd
 
 
 ## Shifts (and tilts) the swing up or down toward the closest enemy in front of you, so enemies
@@ -584,6 +698,9 @@ func _heavy_swing() -> void:
 	_apply_attack_data(heavy_hitbox, atk, w)
 	heavy_hitbox.set_active(true)
 	Audio.sfx("heavy_swing", global_position)
+	var thrust_heavy := w.get_motion() == WeaponData.Motion.THRUST
+	heavy_slash.texture = THRUST_TEX if thrust_heavy else SLASH_TEX
+	heavy_slash.scale = Vector2(2.2, 1.4) if thrust_heavy else Vector2(1.8, 1.6)
 	heavy_slash.visible = true
 	if atk.spawn_scene != null:
 		var fx := atk.spawn_scene.instantiate() as Node2D

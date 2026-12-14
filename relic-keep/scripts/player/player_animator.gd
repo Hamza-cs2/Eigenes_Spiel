@@ -55,7 +55,7 @@ func _process(_delta: float) -> void:
 	_was_on_floor = on_floor
 	var anim := pick_animation()
 	var restart := false
-	if anim.begins_with("attack_") or anim == &"heavy_windup":
+	if anim.begins_with("attack_") or anim == &"heavy_windup" or anim == &"thrust" or (anim == &"heavy" and _player.dash_striking):
 		var swing: int = _player.get("_swing_id")
 		restart = swing != _last_swing
 		_last_swing = swing
@@ -78,6 +78,11 @@ func pick_animation() -> StringName:
 	if p.heavy_attacking:
 		return &"heavy_windup" if p.heavy_charge.emitting else &"heavy"
 	if p.attacking:
+		var thrust: bool = p._weapon().get_motion() == WeaponData.Motion.THRUST
+		if p.dash_striking:
+			return &"thrust" if thrust else &"heavy"
+		if thrust:
+			return &"thrust"
 		return StringName("attack_%d" % (clampi(p.combo_index, 0, 2) + 1))
 	var off := _offhand_anim()
 	if off != &"":

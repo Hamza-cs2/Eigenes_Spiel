@@ -3,6 +3,10 @@ extends Resource
 ## A weapon = a .tres in data/weapons/ (auto-loaded by ItemDB).
 
 enum Type { ONE_HANDED, TWO_HANDED, OFF_HAND, RANGED }
+## Playtest 2: how the weapon moves when attacking. AUTO = picked from the id (see motion_of()).
+## SWING = side arc (swords), THRUST = straight stab forward (spears, rapiers, daggers),
+## SMASH = big overhead chop (axes, maces, hammers).
+enum Motion { AUTO, SWING, THRUST, SMASH }
 
 @export var id := ""
 @export var weapon_name := ""
@@ -16,6 +20,9 @@ enum Type { ONE_HANDED, TWO_HANDED, OFF_HAND, RANGED }
 @export var statuses: Array[String] = []
 @export var price := 60
 @export var attack_speed_mult := 1.0
+@export var motion: Motion = Motion.AUTO
+## Optional own dash strike (attack during a dash). Empty = the default for its motion (data/attacks/dash_*.tres).
+@export var dash_attack: AttackData
 ## Pause (s, at attack speed 1) after the last hit of the light combo before you can swing again.
 ## Half of it applies when the combo ends early. Stops mashing from chaining swings forever.
 @export var combo_cooldown := 0.35
@@ -131,3 +138,16 @@ static func _dps(attacks: Array[AttackData]) -> float:
 		dmg += a.damage_mult
 		time += a.windup + a.active + a.recovery
 	return dmg / time if time > 0.0 else 0.0
+
+
+## Attack motion of this weapon (resolves AUTO by id keywords; swords and unknown ids swing).
+func get_motion() -> Motion:
+	if motion != Motion.AUTO:
+		return motion
+	for k in ["spear", "rapier", "dagger", "pike", "lance"]:
+		if k in id:
+			return Motion.THRUST
+	for k in ["axe", "mace", "hammer", "club", "maul"]:
+		if k in id:
+			return Motion.SMASH
+	return Motion.SWING
