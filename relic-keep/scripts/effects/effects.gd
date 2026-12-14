@@ -8,6 +8,8 @@ extends RefCounted
 const HIT_SPARK := preload("res://scenes/effects/hit_spark.tscn")
 const HEAVY_HIT_SPARK := preload("res://scenes/effects/heavy_hit_spark.tscn")
 const ENEMY_DEATH := preload("res://scenes/effects/enemy_death_burst.tscn")
+const ENEMY_DEATH_GORE := preload("res://scenes/effects/enemy_death_gore.tscn")
+const ENEMY_DEATH_RING := preload("res://scenes/effects/enemy_death_ring.tscn")
 const PLAYER_HURT := preload("res://scenes/effects/player_hurt_burst.tscn")
 const DUST_PUFF := preload("res://scenes/effects/dust_puff.tscn")
 const GOLD_BURST := preload("res://scenes/effects/gold_burst.tscn")
@@ -55,6 +57,15 @@ static func spawn(scene: PackedScene, world_pos: Vector2, flip_x := false, tint 
 ## Sparks flying away from the attacker. Heavy hits and crits get the big version.
 static func hit(world_pos: Vector2, from: Vector2, big := false) -> void:
 	spawn(HEAVY_HIT_SPARK if big else HIT_SPARK, world_pos, world_pos.x < from.x)
+
+
+## Playtest 2: big enemy death = bright ring pop + dark bits + gore splatter (bigger enemies get more).
+static func enemy_death(world_pos: Vector2, size_mult := 1.0) -> void:
+	spawn(ENEMY_DEATH_RING, world_pos)
+	spawn(ENEMY_DEATH, world_pos)
+	var gore := spawn(ENEMY_DEATH_GORE, world_pos)
+	if gore: # amount_ratio can change while emitting (amount can't); scene amount = the biggest enemies
+		gore.amount_ratio = clampf(0.3 + 0.28 * size_mult, 0.3, 1.0)
 
 
 static func dust(world_pos: Vector2, tint := Color.WHITE) -> void:
