@@ -283,6 +283,9 @@ static func get_default() -> Balance:
 @export_group("Juice")
 ## Enemy sprite squash on hit (0 = off): x grows, y shrinks by this much, springs back.
 @export var hit_squash := 0.25
+## Player squash-and-stretch on jump/land/dash. Off by default: non-uniform scaling of pixel art
+## makes some pixels wider than others, which reads as a blurry character.
+@export var player_squash := false
 ## Extra freeze frame + camera shake when the player kills an enemy.
 @export var kill_hitstop := 0.05
 @export var kill_shake := 2.0

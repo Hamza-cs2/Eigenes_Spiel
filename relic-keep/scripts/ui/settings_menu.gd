@@ -1,7 +1,8 @@
 class_name SettingsMenu
 extends Control
 ## Settings screen (works while paused). Applies immediately, saves to MetaState.settings.
-## Keys: volumes{Master,Music,SFX,UI} (0..1), fullscreen, vsync, screen_shake (0..1), damage_numbers, hitstop (FIX4, bool: hit-stop + screen shake on/off, read by GameState), locale.
+## Keys: volumes{Master,Music,SFX,UI} (0..1), fullscreen, vsync, screen_shake (0..1), damage_numbers, hitstop (FIX4, bool: hit-stop + screen shake on/off, read by GameState), pixel_perfect
+## (bool, default on: whole-number upscaling so every game pixel is the same size = sharp; off = fill the window), locale.
 
 signal closed
 
@@ -16,6 +17,7 @@ const LOCALE_NAMES: Array[String] = ["English", "Deutsch"]
 @onready var shake_slider: HSlider = %Shake
 @onready var dmg_check: CheckButton = %DmgNumbers
 @onready var hitstop_check: CheckButton = %Hitstop
+@onready var pixel_check: CheckButton = %PixelPerfect
 @onready var language_option: OptionButton = %Language
 @onready var back_button: Button = %BackButton
 @onready var controls_button: Button = %ControlsButton
@@ -34,6 +36,7 @@ static func apply_saved() -> void:
 			else DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if s.get("vsync", true) \
 			else DisplayServer.VSYNC_DISABLED)
+	apply_scaling()
 	var loc: String = str(s.get("locale", ""))
 	if loc != "":
 		TranslationServer.set_locale(loc)
@@ -51,6 +54,19 @@ static func shake_scale() -> float:
 ## FIX4: hit-stop / screen-shake toggle (default on).
 static func hitstop_enabled() -> bool:
 	return bool(MetaState.settings.get("hitstop", true))
+
+
+static func pixel_perfect_enabled() -> bool:
+	return bool(MetaState.settings.get("pixel_perfect", true))
+
+
+## Integer upscaling keeps every game pixel the same size. Fractional scaling (e.g. 2.4x on a 1366x768
+## screen or in the editor's embedded game view) draws some pixels wider than others = looks blurry.
+static func apply_scaling() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree and tree.root:
+		tree.root.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER if pixel_perfect_enabled() \
+				else Window.CONTENT_SCALE_STRETCH_FRACTIONAL
 
 
 static func damage_numbers_enabled() -> bool:
@@ -79,15 +95,19 @@ func _ready() -> void:
 	hitstop_check.toggled.connect(func(on: bool) -> void:
 		if not _loading:
 			MetaState.set_setting("hitstop", on))
+	pixel_check.toggled.connect(func(on: bool) -> void:
+		if not _loading:
+			MetaState.set_setting("pixel_perfect", on)
+			apply_scaling())
 	language_option.item_selected.connect(_on_language)
 	back_button.pressed.connect(close)
 	controls_button.pressed.connect(func() -> void: keybinds.open())
 	keybinds.closed.connect(controls_button.grab_focus)
 	# U9: W/S walks the list (wrapping), A/D changes sliders / toggles / language, Q / Esc / B = back.
 	var order: Array = [sliders[&"Master"], sliders[&"Music"], sliders[&"SFX"], sliders[&"UI"],
-			fullscreen_check, vsync_check, shake_slider, dmg_check, language_option, hitstop_check, controls_button, back_button]
+			fullscreen_check, vsync_check, shake_slider, dmg_check, language_option, hitstop_check, pixel_check, controls_button, back_button]
 	MenuNav.link(order)
-	for c: Control in [fullscreen_check, vsync_check, dmg_check, hitstop_check, language_option]:
+	for c: Control in [fullscreen_check, vsync_check, dmg_check, hitstop_check, pixel_check, language_option]:
 		MenuNav.make_lr_adjustable(c)
 	var nav := MenuInput.attach(self, self, close, func() -> bool: return not keybinds.visible)
 	keybinds.visibility_changed.connect(func() -> void: nav.prompts.visible = not keybinds.visible)
@@ -108,6 +128,7 @@ func open() -> void:
 	shake_slider.value = shake_scale()
 	dmg_check.button_pressed = damage_numbers_enabled()
 	hitstop_check.button_pressed = hitstop_enabled()
+	pixel_check.button_pressed = pixel_perfect_enabled()
 	var loc := TranslationServer.get_locale().substr(0, 2)
 	language_option.select(maxi(LOCALES.find(loc), 0))
 	_loading = false

@@ -748,6 +748,8 @@ func _snap_visuals() -> void:
 
 
 func _squash(s: Vector2) -> void:
+	if not Balance.get_default().player_squash:
+		return
 	sprite.scale = s
 	create_tween().tween_property(sprite, "scale", Vector2.ONE, 0.15)
 
