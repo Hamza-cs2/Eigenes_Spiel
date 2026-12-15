@@ -170,6 +170,8 @@ func _ready() -> void:
 	slam_fall_hitbox.hit_landed.connect(_on_slam_fall_hit)
 	heavy_hitbox.source = self
 	heavy_hitbox.heavy = true
+	hitbox.needs_line_of_sight = true # playtest 3: no hits through walls/floors
+	heavy_hitbox.needs_line_of_sight = true
 	heavy_hitbox.hit_landed.connect(_on_heavy_hit_landed)
 	_own_attack_shape(hitbox)
 	_own_attack_shape(heavy_hitbox)
@@ -611,6 +613,12 @@ func _dash_strike() -> void:
 		attack_cooldown = w.combo_cooldown * 0.5 / spd
 
 
+## Playtest 3: aim assist ignores enemies behind walls, floors, platforms or ledges.
+func _sight_blocked(from: Vector2, to: Vector2) -> bool:
+	var q := PhysicsRayQueryParameters2D.create(from, to, hitbox.sight_mask)
+	return not get_world_2d().direct_space_state.intersect_ray(q).is_empty()
+
+
 ## Shifts (and tilts) the swing up or down toward the closest enemy in front of you, so enemies
 ## slightly above you (on a step, a platform, flying) still get hit. Only nudges: enemies far
 ## above/below are ignored.
@@ -634,7 +642,7 @@ func _apply_aim_assist(dir: float, swing_sprite: Sprite2D = null) -> void:
 			if dir != 0.0 or absf(d.x) > AIM_TURN_RANGE:
 				continue
 		var score := d.length() + (0.0 if in_front else 24.0)
-		if score < best_score:
+		if score < best_score and not _sight_blocked(chest, chest + d):
 			best_score = score
 			best = e
 			best_d = d

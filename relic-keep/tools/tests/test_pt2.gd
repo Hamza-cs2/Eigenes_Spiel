@@ -50,7 +50,38 @@ func _test_static() -> void:
 	MetaState.settings["music_style"] = old_style
 
 
+func _test_wall_hits() -> void:
+	var root := Node2D.new()
+	root.position = Vector2(-70000, -70000)
+	runner.add_child(root)
+	var src := Node2D.new()
+	root.add_child(src)
+	var hb: Hitbox = load("res://scenes/combat/hitbox.tscn").instantiate()
+	hb.source = src
+	hb.needs_line_of_sight = true
+	src.add_child(hb)
+	var hu: Hurtbox = load("res://scenes/combat/hurtbox.tscn").instantiate()
+	hu.position = Vector2(40, -10)
+	root.add_child(hu)
+	await wait(0.05)
+	hb.set_active(true)
+	check(hb.can_see(hu), "hit lands with nothing in between")
+	var wall := StaticBody2D.new()
+	wall.collision_layer = 1
+	var cs := CollisionShape2D.new()
+	var rs := RectangleShape2D.new()
+	rs.size = Vector2(4, 64)
+	cs.shape = rs
+	wall.add_child(cs)
+	wall.position = Vector2(20, -10)
+	root.add_child(wall)
+	await wait(0.05)
+	check(not hb.try_hit(hu), "playtest 3: no hit through a thin wall")
+	root.queue_free()
+
+
 func _test_player() -> void:
+	await _test_wall_hits()
 	GameState.start_new_run()
 	var p: Player = load("res://scenes/player/player.tscn").instantiate()
 	p.position = Vector2(-90000, -90000)
