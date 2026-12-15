@@ -78,5 +78,6 @@ heavy = SubResource("h1")
 statuses = Array[String]([])
 price = 60
 attack_speed_mult = 1
+combo_cooldown = 0.5
 lootable = true
 description = "Balanced blade. Slightly more reach and damage than the Rusty Sword."

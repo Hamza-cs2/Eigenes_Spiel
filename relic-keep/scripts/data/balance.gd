@@ -280,9 +280,18 @@ static func get_default() -> Balance:
 ## Seconds between flask sip droplet effects while drinking (first one at drink start).
 @export var flask_sip_interval := 0.3
 
+@export_group("Dash strike")
+## Attack during a dash = dash strike, only inside the timing window: from this fraction of the dash
+## (0 = right away, 1 = only at the end) until dash_strike_late s after it. Too early = no strike this dash.
+@export_range(0.0, 1.0) var dash_strike_window_start := 0.4
+@export var dash_strike_late := 0.12
+
 @export_group("Juice")
 ## Enemy sprite squash on hit (0 = off): x grows, y shrinks by this much, springs back.
 @export var hit_squash := 0.25
+## Player squash-and-stretch on jump/land/dash. Off by default: non-uniform scaling of pixel art
+## makes some pixels wider than others, which reads as a blurry character.
+@export var player_squash := false
 ## Extra freeze frame + camera shake when the player kills an enemy.
 @export var kill_hitstop := 0.05
 @export var kill_shake := 2.0

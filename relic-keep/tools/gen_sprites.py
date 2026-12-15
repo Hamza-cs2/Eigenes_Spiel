@@ -366,7 +366,8 @@ def draw_head(c, s, h, lean, p):
     ecol = s.get("eye_col")
     if kind == "hood":
         c.ell(h, r, r, hc)
-        c.poly([add(h, lean + math.pi * 1.15, r * 1.9), add(h, lean - math.pi / 2, r), add(h, lean + math.pi * 0.7, r)], hc)
+        tip_a = lean + math.pi * s.get("hood_tip", 1.15)  # hood peak direction (1.0 = straight up, >1 = swept back)
+        c.poly([add(h, tip_a, r * s.get("hood_len", 1.9)), add(h, lean - math.pi / 2, r), add(h, lean + math.pi * 0.7, r)], hc)
         c.ell(add(h, fwd, r * 0.35), r * 0.6, r * 0.6, pal["out"])
     elif kind == "helm":
         c.d.rectangle([round(h[0] - r), round(h[1] - r), round(h[0] + r), round(h[1] + r * 0.9)], fill=pal["metal_d"])
@@ -418,11 +419,11 @@ def draw_head(c, s, h, lean, p):
         fc = s["flame"]
         t = p.get("t", 0.0)
         ln = s.get("flame_len", 4.0) * (1.0 + glow * 0.35) * p.get("flame", 1.0)
-        tip = add(h, lean + math.pi * 1.2, r * 1.7)
+        tip = add(h, lean + math.pi * (s.get("hood_tip", 1.15) + 0.05), r * min(1.7, s.get("hood_len", 1.9) - 0.2))
         n = 4
         for i in range(n):
             k = i / float(n - 1)
-            q = add(tip, lean + math.pi - 0.7 - p.get("flame_bend", 0.0) + math.sin(t * 2.1 + i * 1.3) * 0.3, ln * k)
+            q = add(tip, lean + math.pi - s.get("flame_sweep", 0.7) - p.get("flame_bend", 0.0) + math.sin(t * 2.1 + i * 1.3) * 0.3, ln * k)
             col = mix(fc, rgb("fff0b4"), 0.5 * (1 - k))
             rad = max(0.5, (1.0 - k * 0.75) * r * 0.42)
             c.ell(q, rad, rad, col[:3] + (int(255 * (1 - k * 0.45)),), c.f)
@@ -1206,13 +1207,15 @@ PLAYER_ANIMS = [
     ("heavy", 5, 0, 4, 14.0, False), ("slam", 5, 8, 2, 12.0, True),
     ("block", 6, 0, 2, 4.0, True), ("parry", 6, 8, 3, 16.0, False),
     ("drink", 7, 0, 4, 8.0, True), ("hurt", 7, 8, 2, 10.0, False),
-    ("death", 8, 0, 6, 10.0, False),
+    ("death", 8, 0, 6, 10.0, False), ("thrust", 8, 8, 4, 18.0, False),
 ]
 PLAYER = dict(id="player", cat="player", F=32, pal="hero", hurt=(10, 18), style="player",
               # Playtest: player drawn ~20% bigger (was H 19, sw 8, hw 6, arm 7, head_r 3.0, flame 4.5). Hitbox unchanged.
               spec=humanoid(23, head="hood", eyes=2, eye_col=rgb("ffe6a0"), flame=rgb("ff8a2a"), flame_len=4.0,
                             sw=10, hw=7, lw=3, aw=2, arm=8.5, head_r=3.6, body_col=rgb("343a5e"), head_col=rgb("2a2e4c"),
-                            leg_col=rgb("262a3e"), cape=rgb("a8382a"), boot=rgb("4a3428"), belt_col=rgb("6a4a2a")))
+                            leg_col=rgb("262a3e"), boot=rgb("4a3428"), belt_col=rgb("6a4a2a"),
+                            # Playtest 2: no cape (back flaps), hood peak upright instead of swept back
+                            hood_tip=1.02, hood_len=1.6, flame_sweep=0.25))
 PAL["hero"] = {n: rgb(c) for n, c in dict(out="0c0a14", base="343a5e", shade="22263e", light="5a628e", rim="5ee0d0",
                                            glow="ffb43c", metal="9a9aa8", metal_d="55556a", skin="c8a088",
                                            cloth="a8382a", wood="6a4a2a").items()}
@@ -1252,6 +1255,11 @@ def player_poses(s):
                       dict(ua=2.5, fa=2.8, ub=-0.6, fb_=-0.3, lean=-0.1, ff=lunge, smear=(0.9, 2.9, 0.85)),
                       dict(ua=2.7, fa=3.0, ub=-0.5, fb_=-0.2, lean=-0.12, ff=lunge, smear=(1.9, 3.0, 0.4)),
                       dict(base, lean=0.0)]
+    # Playtest 2: stab for spears/rapiers/daggers (no swing smear; the thrust streak is a separate sprite)
+    sp["thrust"] = [dict(ua=1.1, fa=0.7, ub=-0.3, fb_=0.0, lean=-0.08, crouch=1.5, fb=(-leg * 0.3, 0)),
+                    dict(ua=1.57, fa=1.57, ub=-0.6, fb_=-0.4, lean=0.3, crouch=1, ff=(leg * 0.8, 0), fb=(-leg * 0.4, 0)),
+                    dict(ua=1.5, fa=1.5, ub=-0.5, fb_=-0.3, lean=0.25, crouch=1, ff=(leg * 0.8, 0), fb=(-leg * 0.4, 0)),
+                    dict(base, lean=0.08)]
     sp["attack_3"] = [dict(ua=2.9, fa=3.1, ub=2.4, fb_=2.8, lean=-0.25, crouch=1.5, glow=0.6),
                       dict(ua=1.6, fa=1.5, ub=1.4, fb_=1.3, lean=0.35, crouch=1, ff=(leg * 0.7, 0), smear=(3.4, 1.0, 0.95), glow=0.8),
                       dict(ua=1.0, fa=0.7, ub=0.9, fb_=0.7, lean=0.3, crouch=2, ff=(leg * 0.7, 0), smear=(2.0, 0.7, 0.45)),

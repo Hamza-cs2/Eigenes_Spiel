@@ -300,7 +300,7 @@ func _die() -> void:
 	died.emit(self)
 	Audio.sfx("enemy_death", global_position)
 	var center := global_position + Vector2(0, -10 if uses_gravity else 0)
-	Effects.spawn(Effects.ENEMY_DEATH, center)
+	Effects.enemy_death(center, clampf(max_hp / 30.0, 0.6, 2.5))
 	Effects.spawn(Effects.SOUL_WISP, center)
 	if _killed_by_player:
 		Audio.sfx("kill_pop", global_position)

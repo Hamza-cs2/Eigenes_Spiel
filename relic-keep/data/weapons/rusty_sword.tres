@@ -70,4 +70,5 @@ heavy = SubResource("h1")
 statuses = Array[String]([])
 price = 0
 attack_speed_mult = 1.0
+combo_cooldown = 0.5
 description = "Worn but reliable. 3-hit combo and a heavy swing."

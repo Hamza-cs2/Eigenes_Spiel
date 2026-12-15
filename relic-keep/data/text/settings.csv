@@ -37,3 +37,9 @@ S_ACT_INVENTORY,Inventory,Inventar
 S_ACT_MAP,Map,Karte
 S_ACT_PAUSE,Pause,Pause
 S_HITSTOP,Hit-stop / screen shake,Treffer-Stopp / Bildschirmwackeln
+S_MUSIC_STYLE,Music style,Musikstil
+S_MUSIC_CLASSIC,Classic (chiptune),Klassisch (Chiptune)
+S_MUSIC_ORCHESTRAL,Orchestral,Orchester
+S_MUSIC_AMBIENT,Dark ambient,Dunkles Ambient
+S_MUSIC_CUSTOM,Custom (own tracks),Eigene Tracks
+S_PIXEL_PERFECT,Pixel-perfect scaling (sharp),Pixelgenaue Skalierung (scharf)

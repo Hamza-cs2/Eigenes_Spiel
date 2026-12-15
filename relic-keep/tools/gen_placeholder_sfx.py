@@ -118,6 +118,49 @@ def creak(dur, vol):
     return norm(x * env(dur, 3.0, 0.03)) * vol
 
 
+# Playtest 2: sword hits used pitch-dropping sine thumps, which read as "bouncing" off enemies.
+# Blade sounds are noise only: a bright, very short slice + a dull, wet body impact. Own RNG so the
+# other recipes keep their random sequence.
+BLADE_RNG = np.random.default_rng(23)
+
+
+def _bnoise(dur):
+    return BLADE_RNG.uniform(-1, 1, int(RATE * dur))
+
+
+def slice_(dur, vol, c0=7500, c1=2200):
+    """Blade cutting through: bright noise sweeping down, sharp attack, very short."""
+    n = _bnoise(dur)
+    sweep = np.geomspace(c0, c1, len(n))
+    x = lowpass(lowpass(n, sweep), sweep) - lowpass(n, sweep * 0.3)
+    return norm(x * env(dur, 38, 0.0008)) * vol
+
+
+def flesh(dur, vol, cutoff=650, decay=20):
+    """Dull, wet body impact (no pitch = no "boing")."""
+    x = lowpass(lowpass(_bnoise(dur), cutoff), cutoff)
+    x = np.tanh(3.0 * norm(x))  # a little grit
+    return norm(x * env(dur, decay, 0.002)) * vol
+
+
+def splat(dur, vol):
+    """Gory burst for kills: crunchy mid noise with a few random grains."""
+    x = lowpass(_bnoise(dur), 1600) * env(dur, 11, 0.002)
+    grains = np.zeros_like(x)
+    for _ in range(7):
+        i = int(BLADE_RNG.uniform(0, 0.5) * len(x))
+        g = lowpass(_bnoise(0.03), BLADE_RNG.uniform(900, 2600)) * env(0.03, 60, 0.001)
+        grains[i:i + len(g)] += g[:len(grains) - i] * BLADE_RNG.uniform(0.4, 0.9)
+    return norm(norm(x) + grains) * vol
+
+
+def steel(dur, vol):
+    """Faint edge ring (inharmonic, quick): only on crits so normal hits don't clang."""
+    t = _t(dur)
+    x = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-d * t) for f, a, d in ((3150, 1.0, 30), (4870, 0.6, 40), (6230, 0.35, 55)))
+    return norm(x * env(dur, 1, 0.001)) * vol
+
+
 def gulp(i):
     return mix(voice(0.07, 220 + 30 * i, 360 + 30 * i, 0.4, 20, shape=0.05), dust(0.05, 900, 0.2, 40))
 
@@ -191,10 +234,10 @@ SOUNDS = {
     "dash": (lambda: whoosh(0.24, 2600, 500, 0.6, 7), -6, 0.05),
     "swing": (lambda: whoosh(0.16, 1200, 3200, 0.55, 10), -6, 0.1),
     "heavy_swing": (lambda: whoosh(0.32, 500, 1800, 0.7, 6), -4, 0.08),
-    "hit": (lambda: mix(thump(0.13, 170, 60, 0.8, 16), dust(0.07, 2500, 0.5, 30)), -3, 0.1),
-    "crit": (lambda: mix(thump(0.13, 190, 60, 0.8, 16), dust(0.06, 3000, 0.5, 30), later(0.03, chime(0.3, 1400, 0.25, 9))), -3, 0.03),
+    "hit": (lambda: mix(slice_(0.09, 0.75), later(0.006, flesh(0.16, 0.85))), -3, 0.1),
+    "crit": (lambda: mix(slice_(0.11, 0.85, 9000, 2600), later(0.006, flesh(0.2, 0.9, 800, 16)), later(0.01, steel(0.25, 0.2))), -3, 0.05),
     "hurt": (lambda: mix(thump(0.18, 220, 90, 0.6, 10), voice(0.22, 330, 170, 0.35, 8)), -3, 0.05),
-    "enemy_death": (lambda: mix(thump(0.4, 140, 35, 0.8, 7), whoosh(0.35, 1500, 300, 0.4, 6)), -4, 0.08),
+    "enemy_death": (lambda: mix(slice_(0.12, 0.6, 6000, 1800), flesh(0.35, 0.8, 450, 9), later(0.03, splat(0.4, 0.7))), -4, 0.08),
     "coin": (lambda: mix(chime(0.3, 1900, 0.45, 10), later(0.05, chime(0.3, 2530, 0.4, 10))), -8, 0.03),
     "key": (lambda: mix(chime(0.25, 880, 0.45, 8), later(0.07, chime(0.25, 1175, 0.45, 8)), later(0.14, chime(0.4, 1760, 0.45, 7))), -6, 0.0),
     "pickup": (lambda: mix(voice(0.25, 400, 800, 0.35, 6, shape=0.1), later(0.08, chime(0.3, 1600, 0.3, 9))), -6, 0.03),
@@ -238,16 +281,19 @@ SOUNDS = {
     "ui_back": (lambda: mix(pluck(0.07, 700, 0.45), later(0.05, pluck(0.12, 480, 0.45))), -8, 0.0),
     "ui_pause": (lambda: voice(0.14, 420, 620, 0.3, 8, shape=0.05), -8, 0.0),
     # Juice pass (append only: keeps the random sequence of the sounds above identical)
-    "kill_pop": (lambda: mix(dust(0.08, 3000, 0.4, 25), later(0.01, chime(0.3, 1050, 0.3, 9)), thump(0.12, 260, 120, 0.35, 18)), -8, 0.08),
+    "kill_pop": (lambda: mix(splat(0.25, 0.6), flesh(0.12, 0.4, 1200, 25)), -8, 0.08),
 }
 
 
-def main():
+def main(only=None):
+    """only = list of ids: write just those wavs (others untouched). Recipes still run in order."""
     os.makedirs(os.path.join(ROOT, "assets", "audio", "sfx"), exist_ok=True)
     os.makedirs(os.path.join(ROOT, "data", "audio"), exist_ok=True)
     bank = {}
     for name, (recipe, vol, pr) in SOUNDS.items():
-        save(name, finish(recipe()))
+        samples = finish(recipe())
+        if not only or name in only:
+            save(name, samples)
         bank[name] = {"file": "res://assets/audio/sfx/%s.wav" % name, "bus": "SFX" if not name.startswith("ui_") else "UI", "volume_db": vol, "pitch_rand": pr}
     path = os.path.join(ROOT, "data", "audio", "sound_bank.json")
     music = {}
@@ -259,4 +305,6 @@ def main():
     print("wrote", len(bank), "sounds")
 
 
-main()
+if __name__ == "__main__":
+    import sys
+    main([a for a in sys.argv[1:] if not a.startswith("-")])

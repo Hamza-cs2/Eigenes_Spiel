@@ -234,6 +234,22 @@ region = Rect2(128, 256, 32, 32)
 atlas = ExtResource("1_sheet")
 region = Rect2(160, 256, 32, 32)
 
+[sub_resource type="AtlasTexture" id="thrust_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(256, 256, 32, 32)
+
+[sub_resource type="AtlasTexture" id="thrust_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(288, 256, 32, 32)
+
+[sub_resource type="AtlasTexture" id="thrust_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(320, 256, 32, 32)
+
+[sub_resource type="AtlasTexture" id="thrust_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(352, 256, 32, 32)
+
 [resource]
 animations = [{
 "frames": [{
@@ -494,4 +510,21 @@ animations = [{
 "loop": false,
 "name": &"death",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("thrust_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("thrust_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("thrust_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("thrust_3")
+}],
+"loop": false,
+"name": &"thrust",
+"speed": 18.0
 }]

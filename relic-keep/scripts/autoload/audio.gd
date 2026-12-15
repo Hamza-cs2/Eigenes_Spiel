@@ -110,6 +110,39 @@ func sfx(id: String, world_pos: Variant = null, pitch_mult := 1.0) -> void:
 		p.play()
 
 
+## Playtest 2: music styles (Settings > Music style, MetaState.settings["music_style"]).
+## "classic" = the bank files; other styles load assets/audio/music/<style>/<id>.ogg (or .wav) and fall back
+## to classic when missing. "custom" = the team's own tracks dropped into that folder.
+const MUSIC_STYLES: Array[String] = ["classic", "orchestral", "ambient", "custom"]
+const MUSIC_DIR := "res://assets/audio/music/"
+
+
+func music_style() -> String:
+	var st := str(MetaState.settings.get("music_style", "classic"))
+	return st if st in MUSIC_STYLES else "classic"
+
+
+## File for a music id in the current style (classic bank file if the style has none).
+func music_file(id: String) -> String:
+	var st := music_style()
+	if st != "classic":
+		for ext in [".ogg", ".wav"]:
+			var p: String = MUSIC_DIR + st + "/" + id + ext
+			if ResourceLoader.exists(p):
+				return p
+	var e: Variant = _music.get(id)
+	return str(e.get("file", "")) if e is Dictionary else ""
+
+
+## Restarts the current track in the newly chosen style.
+func refresh_music_style() -> void:
+	var id := current_music
+	if id == "":
+		return
+	current_music = ""
+	music(id, 0.6)
+
+
 ## Crossfades to music id. Same id already playing = no-op.
 func music(id: String, fade: float = 1.0) -> void:
 	if id == current_music and _music_players[_active].playing:
@@ -118,7 +151,8 @@ func music(id: String, fade: float = 1.0) -> void:
 	if not e is Dictionary:
 		_warn("music:" + id, "unknown music id '%s'" % id)
 		return
-	var stream := _load_stream("music:" + id, str(e.get("file", "")))
+	var file := music_file(id)
+	var stream := _load_stream("music:" + file, file)
 	if stream == null:
 		return
 	var vol: float = float(e.get("volume_db", 0.0))
@@ -172,6 +206,8 @@ func _load_stream(key: String, path: String) -> AudioStream:
 		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		w.loop_begin = 0
 		w.loop_end = w.data.size() / 2
+	elif key.begins_with("music:") and s is AudioStreamOggVorbis:
+		(s as AudioStreamOggVorbis).loop = true
 	_streams[key] = s
 	return s
 

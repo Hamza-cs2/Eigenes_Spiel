@@ -118,7 +118,9 @@ func _check_pickups(room: Node2D) -> void:
 		room.add_child(lp)
 		await wait(0.02)
 		var spr := lp.get_node("Sprite") as PickupVisual
-		check(spr != null and spr.texture == Icons.get_icon("pickups", p[0]), "%s uses its pickup icon via PickupVisual" % p[0])
+		# Playtest 2: the key on the floor uses its own small 8x8 world sprite (the icon looked too big).
+		var want: Texture2D = load("res://assets/sprites/key_world.png") if p[0] == "key" else Icons.get_icon("pickups", p[0])
+		check(spr != null and spr.texture == want, "%s uses its pickup sprite via PickupVisual" % p[0])
 		lp.queue_free()
 	var sp: ShopPedestal = load("res://scenes/items/shop_pedestal.tscn").instantiate()
 	sp.offer = rare

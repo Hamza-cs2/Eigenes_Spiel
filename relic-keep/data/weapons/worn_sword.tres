@@ -70,5 +70,6 @@ heavy = SubResource("h1")
 statuses = Array[String]([])
 price = 15
 attack_speed_mult = 1.0
+combo_cooldown = 0.5
 description = "Starter blade, chipped and dull. Replace it soon."
 lootable = false

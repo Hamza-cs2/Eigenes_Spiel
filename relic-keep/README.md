@@ -21,6 +21,7 @@ Made for **Godot 4.7.2**. Open `project.godot` and press **F5** (Play Project).
 | Dash (invincible) | Shift / L | B |
 | Attack (3-hit combo, each hit goes where you hold) | J / left mouse | X |
 | Heavy attack (slow, 2.5x damage, staggers) | K / right mouse | RB |
+| Dash strike (attack late in a dash; too early = no strike) | Shift, then J | B, then X |
 | Interact (door, start a defense, buy) | E | Y |
 | Relic on the ground: take / sell for coins | tap E / hold E | tap Y / hold Y |
 | Pause (also shows the inventory) | Esc | Start |

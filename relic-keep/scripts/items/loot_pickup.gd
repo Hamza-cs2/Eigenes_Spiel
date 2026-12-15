@@ -15,6 +15,8 @@ const PICKUP_DELAY := 0.35
 @export var kind: Kind = Kind.COIN
 @export var value := 1
 @export var magnet_range := 56.0
+## Sprite sheets with hframes > 1 (coin) spin at this rate; random start frame.
+@export var spin_fps := 9.0
 @export var magnet_speed := 280.0
 ## FIX6: the magnet lets go when the target gets this many times magnet_range away (teleport, door).
 @export var magnet_release_mult := 3.0
@@ -24,6 +26,7 @@ const PICKUP_DELAY := 0.35
 @export var unstick_steps := 6
 
 var _age := 0.0
+var _spin_t := 0.0
 var _magnet := false
 var _collected := false
 ## FIX6: last position that was not inside a solid tile (unstick target).
@@ -75,12 +78,17 @@ func _ready() -> void:
 	lock_rotation = true
 	area.body_entered.connect(_on_body_entered)
 	if kind == Kind.COIN and value >= 10:
-		sprite.scale = Vector2(1.5, 1.5)
+		sprite.scale = Vector2(2, 2) # whole-number scale keeps the pixels even
 		sprite.modulate = Color(1.2, 0.9, 0.6)
+	_spin_t = randf() * 4.0
 
 
 func _physics_process(delta: float) -> void:
 	_age += delta
+	var spr := sprite as Sprite2D
+	if spr and spr.hframes > 1 and spin_fps > 0.0:
+		_spin_t += delta * spin_fps
+		spr.frame = int(_spin_t) % spr.hframes
 	if _collected:
 		return
 	if not _magnet:
