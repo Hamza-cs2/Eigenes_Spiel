@@ -78,6 +78,10 @@ const LEDGE_LAYER_BIT := 128
 const DROP_THROUGH_TIME := 0.25
 
 const SLAM_SPEED := 620.0
+## Playtest 3: own pixel-snapped camera follow (Camera2D smoothing at sub-pixel positions made the
+## world/player jitter and the catch-up step unevenly). Camera sits at the player + offset, rounded.
+const CAMERA_OFFSET := Vector2(0, -24)
+const CAMERA_SMOOTH := 9.0
 const SLAM_DAMAGE_MULT := 2.0
 const SLAM_KNOCKBACK := 220.0
 const SLAM_ACTIVE_TIME := 0.12
@@ -153,6 +157,7 @@ var input_locked := false
 var dead := false
 
 var _was_on_floor := true
+var _cam_pos := Vector2.INF
 var _shake := 0.0
 var _swing_id := 0
 var _time := 0.0
@@ -162,6 +167,7 @@ var _heavy_cooldown := 0.0
 
 func _ready() -> void:
 	add_to_group("player")
+	snap_camera.call_deferred()
 	hitbox.source = self
 	hitbox.hit_landed.connect(_on_hit_landed)
 	slam_hitbox.source = self
@@ -855,6 +861,7 @@ func teleport(pos: Vector2, bounds: Rect2) -> void:
 	camera.limit_top = int(bounds.position.y)
 	camera.limit_right = int(bounds.end.x)
 	camera.limit_bottom = int(bounds.end.y)
+	snap_camera()
 	camera.reset_smoothing()
 
 
@@ -872,6 +879,23 @@ func _snap_visuals() -> void:
 		_held.position = Vector2(frac.x * attack_pivot.scale.x, frac.y)
 
 
+func _follow_camera(delta: float) -> void:
+	var target := global_position + CAMERA_OFFSET
+	if _cam_pos == Vector2.INF or _cam_pos.distance_to(target) > 400.0:
+		_cam_pos = target # first frame / teleport: no long glide
+	else:
+		_cam_pos = _cam_pos.lerp(target, 1.0 - exp(-CAMERA_SMOOTH * delta))
+		if _cam_pos.distance_to(target) < 0.5:
+			_cam_pos = target
+	camera.global_position = _cam_pos.round()
+
+
+## Jumps the camera onto the player (room change, respawn).
+func snap_camera() -> void:
+	_cam_pos = Vector2.INF
+	_follow_camera(0.0)
+
+
 func _squash(s: Vector2) -> void:
 	if not Balance.get_default().player_squash:
 		return
@@ -883,6 +907,7 @@ func _update_visuals(delta: float) -> void:
 	sprite.flip_h = facing < 0
 	attack_pivot.scale.x = facing
 	_snap_visuals()
+	_follow_camera(delta)
 	hurtbox.invincible = is_dashing or is_slamming or not invincible_timer.is_stopped()
 	if not invincible_timer.is_stopped():
 		sprite.visible = fmod(invincible_timer.time_left, 0.12) > 0.05

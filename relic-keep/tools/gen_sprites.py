@@ -1289,6 +1289,8 @@ def player_poses(s):
         for q in sp[k]:
             for key, val in base.items():
                 q.setdefault(key, val)
+            # Playtest 3: never lean back (the head bent backwards looked unnatural)
+            q["lean"] = max(q.get("lean", 0.0), 0.0)
     return sp
 
 

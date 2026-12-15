@@ -180,9 +180,9 @@ position = Vector2(0, -10)
 shape = SubResource("HurtShape")
 
 [node name="Camera2D" type="Camera2D" parent="."]
+editor_description = "top_level: moved by Player._follow_camera (pixel-snapped smoothing, CAMERA_OFFSET / CAMERA_SMOOTH)."
+top_level = true
 position = Vector2(0, -24)
-position_smoothing_enabled = true
-position_smoothing_speed = 8.0
 
 [node name="CoyoteTimer" type="Timer" parent="."]
 wait_time = 0.1
