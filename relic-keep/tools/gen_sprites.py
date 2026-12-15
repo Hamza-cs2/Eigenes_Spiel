@@ -473,8 +473,9 @@ def draw_humanoid(c, s, p):
 
     # back arm + its item
     el_b, hd_b = arm_chain(sh_b, p.get("ub", -0.2), p.get("fb_", 0.15), arm)
-    c.seg(sh_b, el_b, aw, darker(s.get("arm_col", base), 0.25))
-    c.seg(el_b, hd_b, max(1, aw - 1 if aw > 2 else aw), darker(s.get("hand_col", s.get("arm_col", base)), 0.2))
+    if not s.get("no_back_arm"):  # playtest 3: the player has no empty waving back arm
+        c.seg(sh_b, el_b, aw, darker(s.get("arm_col", base), 0.25))
+        c.seg(el_b, hd_b, max(1, aw - 1 if aw > 2 else aw), darker(s.get("hand_col", s.get("arm_col", base)), 0.2))
     if s.get("weapon_b"):
         draw_weapon(c, dict(s, wlen=s.get("wlen_b", s.get("wlen", 10))), s["weapon_b"], hd_b, p.get("wb", 0.3), p, back=True)
     # cape behind body
@@ -1215,7 +1216,7 @@ PLAYER = dict(id="player", cat="player", F=32, pal="hero", hurt=(10, 18), style=
                             sw=10, hw=7, lw=3, aw=2, arm=8.5, head_r=3.6, body_col=rgb("343a5e"), head_col=rgb("2a2e4c"),
                             leg_col=rgb("262a3e"), boot=rgb("4a3428"), belt_col=rgb("6a4a2a"),
                             # Playtest 2: no cape (back flaps), hood peak upright instead of swept back
-                            hood_tip=1.02, hood_len=1.6, flame_sweep=0.25))
+                            hood_tip=1.02, hood_len=1.6, flame_sweep=0.25, no_back_arm=True))
 PAL["hero"] = {n: rgb(c) for n, c in dict(out="0c0a14", base="343a5e", shade="22263e", light="5a628e", rim="5ee0d0",
                                            glow="ffb43c", metal="9a9aa8", metal_d="55556a", skin="c8a088",
                                            cloth="a8382a", wood="6a4a2a").items()}
@@ -1346,6 +1347,15 @@ def build_player(check_only=False):
     os.makedirs(os.path.join(ROOT, "assets/sprites/player"), exist_ok=True)
     sheet.save(os.path.join(ROOT, png_rel))
     write_frames(os.path.join(ROOT, "assets/sprites/player/player.tres"), "res://" + png_rel, F, meta)
+    # Playtest 3: where the front hand is in every frame, in Player space (Sprite node at (0,-16), centred
+    # 32x32 frame). HeldWeapons puts the weapon grip there, so the sword is always in the hand.
+    import json
+    anchors = {}
+    for name, row, col0, n, fps, loop in PLAYER_ANIMS:
+        if name in hands:
+            anchors[name] = [[round(hx - ox - F / 2, 1), round(hy - oy - F / 2 - 16, 1)] for hx, hy in hands[name][:8]]
+    with open(os.path.join(ROOT, "assets/sprites/player/hand_anchors.json"), "w") as f:
+        json.dump(anchors, f, indent=0)
     return True
 
 

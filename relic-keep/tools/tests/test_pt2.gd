@@ -18,6 +18,11 @@ func _test_motions() -> void:
 		check(Player.DASH_ATTACKS.has(m), "dash strike for motion %d" % m)
 	var sf: SpriteFrames = load("res://assets/sprites/player/player.tres")
 	check(sf.has_animation(&"thrust") and sf.get_frame_count(&"thrust") == 4, "player thrust animation")
+	var anchors: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/sprites/player/hand_anchors.json"))
+	check(anchors is Dictionary and (anchors["idle"] as Array).size() == 4 and anchors.has("run"), "playtest 3: per-frame hand anchors for the held weapon")
+	var sm: Node = load("res://scenes/ui/settings_menu.tscn").instantiate()
+	check(sm.get_node_or_null("Box/Scroll/Grid") != null, "playtest 3: settings list scrolls")
+	sm.free()
 
 
 func _test_static() -> void:
