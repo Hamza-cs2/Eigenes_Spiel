@@ -27,7 +27,7 @@ patrol_radius = 70.0
 coin_drop = Vector2i(2, 4)
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
-position = Vector2(0, -16)
+position = Vector2(0, -10)
 sprite_frames = ExtResource("g2_frames")
 animation = &"idle"
 autoplay = "idle"

@@ -8,6 +8,8 @@ extends Enemy
 ## Forward burst when the attack comes out.
 @export var lunge := 60.0
 @export var jump_velocity := -300.0
+## Playtest 4: Dead-Cells style enemies don't jump (they walk, stop at walls and ledges). On = old hop.
+@export var can_jump := false
 
 var attacking := false
 var _attack_id := 0
@@ -42,7 +44,9 @@ func _ai(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, 700.0 * delta)
 	else:
 		velocity.x = facing * move_speed
-	if is_on_floor() and _jump_cooldown <= 0.0:
+	if is_on_wall() and not can_jump:
+		velocity.x = 0.0 # blocked: wait instead of hopping
+	if can_jump and is_on_floor() and _jump_cooldown <= 0.0:
 		# Hop up steps, or jump up to a target on a platform above.
 		if is_on_wall() or (to.y < -30.0 and dist_x < 70.0):
 			velocity.y = jump_velocity

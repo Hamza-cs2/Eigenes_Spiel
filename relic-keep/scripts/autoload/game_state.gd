@@ -562,6 +562,21 @@ func add_upgrade(upgrade: UpgradeData) -> void:
 	hp_changed.emit(hp, get_max_hp())
 
 
+## Max HP a Scroll of Power adds on top of its effect (Balance "Scrolls").
+func scroll_hp_bonus() -> int:
+	var b := Balance.get_default()
+	return maxi(0, roundi(get_max_hp() * b.scroll_hp_percent) + b.scroll_hp_flat)
+
+
+## Playtest 4: a scroll = its chosen upgrade + extra max HP (healed by the same amount).
+func apply_scroll(upgrade: UpgradeData) -> void:
+	var bonus := scroll_hp_bonus()
+	if bonus > 0:
+		upgrades["max_hp"] = float(upgrades.get("max_hp", 0.0)) + bonus
+		hp += bonus
+	add_upgrade(upgrade)
+
+
 func roll_item(rarity: ItemData.Rarity) -> ItemData:
 	return ItemDB.random_relic(rarity, rng)
 

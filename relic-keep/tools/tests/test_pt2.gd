@@ -4,7 +4,7 @@ extends TestCase
 
 func run() -> void:
 	_test_motions()
-	_test_static()
+	await _test_static()
 	await _test_player()
 
 
@@ -23,6 +23,36 @@ func _test_motions() -> void:
 	var sm: Node = load("res://scenes/ui/settings_menu.tscn").instantiate()
 	check(sm.get_node_or_null("Box/Scroll/Grid") != null, "playtest 3: settings list scrolls")
 	sm.free()
+	# playtest 4: HUD size setting
+	var hud: Node = load("res://scenes/ui/hud.tscn").instantiate()
+	runner.add_child(hud)
+	await wait(0.05)
+	MetaState.settings["hud_scale"] = 1.25
+	hud.apply_hud_scale()
+	check(is_equal_approx((hud.get_node("TopLeft") as Control).scale.x, 1.25), "HUD size setting scales the HUD")
+	MetaState.settings["hud_scale"] = 1.0
+	hud.queue_free()
+	# playtest 4: low HP pulse
+	var lh: LowHpPulse = load("res://scenes/effects/sprites/low_hp_pulse.tscn").instantiate()
+	runner.add_child(lh)
+	GameState.start_new_run()
+	GameState.hp = GameState.get_max_hp()
+	lh._process(0.1)
+	check(not lh.rect.visible, "no low-HP pulse at full HP")
+	GameState.hp = maxi(1, int(GameState.get_max_hp() * 0.1))
+	lh._process(0.1)
+	check(lh.rect.visible and lh.current_alpha() > 0.0, "low-HP pulse shows at 10% HP")
+	GameState.hp = GameState.get_max_hp()
+	lh.free()
+	# playtest 4: a scroll = 1 effect + max HP (like Dead Cells)
+	var before := GameState.get_max_hp()
+	var bonus := GameState.scroll_hp_bonus()
+	var up: UpgradeData = GameState.roll_upgrade_options(1)[0]
+	var count := GameState.upgrade_count
+	GameState.apply_scroll(up)
+	check(bonus > 0 and GameState.upgrade_count == count + 1, "scroll gives exactly 1 effect")
+	var extra := int(up.amount) if up.stat == "max_hp" else 0
+	check(GameState.get_max_hp() == before + bonus + extra, "scroll also adds max HP (%d)" % bonus)
 
 
 func _test_static() -> void:

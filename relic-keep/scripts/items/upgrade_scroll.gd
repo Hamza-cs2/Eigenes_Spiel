@@ -25,7 +25,7 @@ func _ready() -> void:
 			if menu:
 				menu.call_deferred("open")
 			else:
-				GameState.add_upgrade(GameState.roll_upgrade_options(1)[0])
+				GameState.apply_scroll(GameState.roll_upgrade_options(1)[0])
 			queue_free())
 
 

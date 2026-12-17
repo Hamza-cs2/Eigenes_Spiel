@@ -23,6 +23,7 @@ const WIDGETS_DIR := "res://scenes/ui/hud_widgets/"
 
 func _ready() -> void:
 	add_to_group("hud")
+	apply_hud_scale.call_deferred()
 	_load_widgets()
 	GameState.item_picked_up.connect(func(item: ItemData) -> void:
 		show_toast("%s (%s): %s" % [item.item_name, item.rarity_name(), item.description]))
@@ -109,3 +110,15 @@ func _load_widgets() -> void:
 		var scene := load(WIDGETS_DIR + f) as PackedScene
 		if scene:
 			box.add_child(scene.instantiate())
+
+
+## Playtest 4: Settings "HUD size" (MetaState.settings["hud_scale"], 0.75..1.5, default 1).
+## Each top-level HUD block scales around the screen corner/edge it is anchored to.
+func apply_hud_scale() -> void:
+	var k := clampf(float(MetaState.settings.get("hud_scale", 1.0)), 0.5, 2.0)
+	for c in get_children():
+		var ctl := c as Control
+		if ctl == null:
+			continue
+		ctl.pivot_offset = Vector2(ctl.size.x * ctl.anchor_left, ctl.size.y * ctl.anchor_top)
+		ctl.scale = Vector2(k, k)

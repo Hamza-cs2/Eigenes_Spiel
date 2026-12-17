@@ -74,7 +74,10 @@ func _shoot() -> void:
 	if dead or my_id != _shot_id or target == null or not is_instance_valid(target):
 		return
 	muzzle.position.x = absf(muzzle.position.x) * facing
-	_release(clamp_shot((target_center() - muzzle.global_position).normalized()))
+	var dir := clamp_shot((target_center() - muzzle.global_position).normalized())
+	if signf(dir.x) != float(facing):
+		dir = Vector2(facing, 0.0) # playtest 4: committed to its side; target went behind -> shoots straight ahead
+	_release(dir)
 
 
 ## Fires the shot after the windup. Override for volleys (FrostArcher).
