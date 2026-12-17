@@ -4,7 +4,7 @@ extends TestCase
 
 func run() -> void:
 	_test_motions()
-	_test_static()
+	await _test_static()
 	await _test_player()
 
 
@@ -23,6 +23,15 @@ func _test_motions() -> void:
 	var sm: Node = load("res://scenes/ui/settings_menu.tscn").instantiate()
 	check(sm.get_node_or_null("Box/Scroll/Grid") != null, "playtest 3: settings list scrolls")
 	sm.free()
+	# playtest 4: HUD size setting
+	var hud: Node = load("res://scenes/ui/hud.tscn").instantiate()
+	runner.add_child(hud)
+	await wait(0.05)
+	MetaState.settings["hud_scale"] = 1.25
+	hud.apply_hud_scale()
+	check(is_equal_approx((hud.get_node("TopLeft") as Control).scale.x, 1.25), "HUD size setting scales the HUD")
+	MetaState.settings["hud_scale"] = 1.0
+	hud.queue_free()
 	# playtest 4: low HP pulse
 	var lh: LowHpPulse = load("res://scenes/effects/sprites/low_hp_pulse.tscn").instantiate()
 	runner.add_child(lh)

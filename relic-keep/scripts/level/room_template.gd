@@ -336,9 +336,10 @@ func get_map_image() -> Image:
 		return _map_image
 	var tiles := get_tiles()
 	_map_image = Image.create(size_tiles.x, size_tiles.y, false, Image.FORMAT_RGBA8)
-	var air := Color(0.2, 0.25, 0.6)
-	var edge := Color(0.95, 0.85, 0.9)
-	var plat := Color(0.45, 0.5, 0.85)
+	# Playtest 4: same palette as the pause/inventory UI (dark purple + gold) instead of bright blue.
+	var air := Color(0.17, 0.13, 0.24)
+	var edge := Color(0.95, 0.82, 0.5)
+	var plat := Color(0.62, 0.5, 0.3)
 	for y in size_tiles.y:
 		for x in size_tiles.x:
 			var cell := Vector2i(x, y)

@@ -19,6 +19,7 @@ const LOCALE_NAMES: Array[String] = ["English", "Deutsch"]
 @onready var hitstop_check: CheckButton = %Hitstop
 @onready var pixel_check: CheckButton = %PixelPerfect
 @onready var low_hp_check: CheckButton = %LowHpPulse
+@onready var hud_slider: HSlider = %HudScale
 @onready var music_option: OptionButton = %MusicStyle
 @onready var language_option: OptionButton = %Language
 @onready var back_button: Button = %BackButton
@@ -103,6 +104,10 @@ func _ready() -> void:
 	hitstop_check.toggled.connect(func(on: bool) -> void:
 		if not _loading:
 			MetaState.set_setting("hitstop", on))
+	hud_slider.value_changed.connect(func(v: float) -> void:
+		if not _loading:
+			MetaState.set_setting("hud_scale", v)
+			get_tree().call_group("hud", "apply_hud_scale"))
 	low_hp_check.toggled.connect(func(on: bool) -> void:
 		if not _loading:
 			MetaState.set_setting("low_hp_pulse", on))
@@ -116,7 +121,7 @@ func _ready() -> void:
 	keybinds.closed.connect(controls_button.grab_focus)
 	# U9: W/S walks the list (wrapping), A/D changes sliders / toggles / language, Q / Esc / B = back.
 	var order: Array = [sliders[&"Master"], sliders[&"Music"], sliders[&"SFX"], sliders[&"UI"],
-			fullscreen_check, vsync_check, shake_slider, dmg_check, language_option, hitstop_check, music_option, low_hp_check, pixel_check, controls_button, back_button]
+			fullscreen_check, vsync_check, shake_slider, dmg_check, language_option, hitstop_check, music_option, hud_slider, low_hp_check, pixel_check, controls_button, back_button]
 	MenuNav.link(order)
 	for c: Control in [fullscreen_check, vsync_check, dmg_check, hitstop_check, pixel_check, low_hp_check, music_option, language_option]:
 		MenuNav.make_lr_adjustable(c)
@@ -140,6 +145,7 @@ func open() -> void:
 	dmg_check.button_pressed = damage_numbers_enabled()
 	hitstop_check.button_pressed = hitstop_enabled()
 	pixel_check.button_pressed = pixel_perfect_enabled()
+	hud_slider.value = float(MetaState.settings.get("hud_scale", 1.0))
 	low_hp_check.button_pressed = bool(MetaState.settings.get("low_hp_pulse", true))
 	music_option.select(maxi(Audio.MUSIC_STYLES.find(Audio.music_style()), 0))
 	var loc := TranslationServer.get_locale().substr(0, 2)

@@ -42,5 +42,6 @@ S_MUSIC_CLASSIC,Classic (chiptune),Klassisch (Chiptune)
 S_MUSIC_ORCHESTRAL,Orchestral,Orchester
 S_MUSIC_AMBIENT,Dark ambient,Dunkles Ambient
 S_MUSIC_CUSTOM,Custom (own tracks),Eigene Tracks
+S_HUD_SCALE,HUD size,HUD-Größe
 S_LOW_HP_PULSE,Low HP red pulse,Rotes Pulsieren bei wenig LP
 S_PIXEL_PERFECT,Pixel-perfect scaling (sharp),Pixelgenaue Skalierung (scharf)
