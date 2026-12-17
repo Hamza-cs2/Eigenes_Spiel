@@ -55,7 +55,8 @@ static func get_default() -> Balance:
 @export var elite_chance_per_depth := 0.02
 @export var elite_chance_per_loop := 0.05
 @export var elite_hp_mult := 2.5
-@export var elite_scale_mult := 1.25
+## Visual size of elites. Playtest 3: 1.0 (a non-whole scale like 1.25 distorts the pixel art); use 2.0 for big ones.
+@export var elite_scale_mult := 1.0
 @export var elite_fast_mult := 1.4
 @export var elite_shield_hits := 3
 @export var elite_coin_mult := 3

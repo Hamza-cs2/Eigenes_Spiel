@@ -25,6 +25,13 @@ extends Node2D
 @export var thrust_pullback := 4.0
 @export var thrust_reach := 9.0
 @export var thrust_idle_rotation := 1.2
+@export_group("Hand / back")
+## Per-frame front-hand positions of the player sheet (written by tools/gen_sprites.py player).
+## The grip follows the hand, so the weapon is always held. Missing file/frame = the node's own position.
+@export_file("*.json") var hand_anchor_file := "res://assets/sprites/player/hand_anchors.json"
+## While blocking with an off-hand, the main weapon is stashed on the back.
+@export var back_position := Vector2(-3, -13)
+@export var back_rotation := -2.5
 @export_group("Smash (axes, maces, hammers)")
 @export var smash_raise_rotation := -2.6
 @export var smash_end_rotation := 2.4
@@ -42,6 +49,8 @@ var _swung := false
 var _was_active := false
 var _motion: WeaponData.Motion = WeaponData.Motion.SWING
 var _base_pos := Vector2.ZERO
+var _default_pos := Vector2.ZERO
+var _anchors := {}
 
 @onready var main_sprite: Sprite2D = $MainHand
 @onready var off_sprite: Sprite2D = $OffHand
@@ -51,6 +60,11 @@ var _base_pos := Vector2.ZERO
 func _ready() -> void:
 	main_sprite.rotation = idle_rotation
 	_base_pos = main_sprite.position
+	_default_pos = _base_pos
+	if FileAccess.file_exists(hand_anchor_file):
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(hand_anchor_file))
+		if d is Dictionary:
+			_anchors = d
 
 
 func _process(delta: float) -> void:
@@ -61,10 +75,44 @@ func _process(delta: float) -> void:
 	off_sprite.visible = shown and off_sprite.texture != null and not _offhand_draws_self()
 	if _player == null or _main_data == null:
 		return
+	_base_pos = _hand_pos()
+	if is_melee(_main_data) and _is_blocking():
+		_stash(delta)
+		return
+	main_sprite.z_index = 0
 	if is_melee(_main_data):
 		_animate_swing(delta)
 	else:
 		main_sprite.rotation = 0.0
+		main_sprite.position = _base_pos
+
+
+## Front-hand position for the player's current animation frame (grip goes there).
+func _hand_pos() -> Vector2:
+	var spr := _player.sprite as AnimatedSprite2D
+	if spr == null:
+		return _default_pos
+	var frames: Variant = _anchors.get(String(spr.animation))
+	if frames is Array and spr.frame < (frames as Array).size():
+		var a: Array = frames[spr.frame]
+		return Vector2(a[0], a[1]).round()
+	return _default_pos
+
+
+func _is_blocking() -> bool:
+	var user := _player.get_node_or_null("OffHandUser")
+	var cur: Node = user.get("current") if user else null
+	return cur != null and cur.get("held") == true
+
+
+## Blocking: weapon goes onto the back (behind the body) until the block ends.
+func _stash(delta: float) -> void:
+	var k := 1.0 - exp(-follow_speed * delta)
+	main_sprite.position = main_sprite.position.lerp(back_position, k)
+	main_sprite.rotation = lerp_angle(main_sprite.rotation, back_rotation, k)
+	main_sprite.z_index = -2
+	_swinging = false
+	_swung = false
 
 
 ## Re-reads the equipped weapons (called automatically on change).
@@ -137,10 +185,11 @@ func _animate_swing(delta: float) -> void:
 		_swing_t += delta
 		var k := clampf(_swing_t / maxf(swing_time, 0.001), 0.0, 1.0)
 		main_sprite.rotation = lerpf(_from, _to, ease(k, 0.5))
+		main_sprite.position = _base_pos
 		if k >= 1.0:
 			_swinging = false
 		return
-	main_sprite.position = main_sprite.position.lerp(_base_pos, 1.0 - exp(-follow_speed * delta))
+	main_sprite.position = _base_pos
 	var target := idle_rotation
 	if _player.heavy_attacking:
 		target = _to if _swung else heavy_raise_rotation

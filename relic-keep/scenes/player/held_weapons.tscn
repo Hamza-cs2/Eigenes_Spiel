@@ -16,7 +16,7 @@ fallback_off_hand = ExtResource("5_o")
 [node name="OffHand" type="Sprite2D" parent="."]
 editor_description = "Off-hand item, drawn behind the body. Texture grip (16,24) sits on this node's origin."
 z_index = -1
-position = Vector2(-5, -9)
+position = Vector2(-2, -13)
 offset = Vector2(0, -8)
 
 [node name="MainHand" type="Sprite2D" parent="."]

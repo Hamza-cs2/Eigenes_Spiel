@@ -97,7 +97,28 @@ func _ready() -> void:
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.3)
 
 
+## Playtest 3: legless (robed) enemies hover: sprite lifted by hover_height px and bobbing by
+## hover_bob px (whole pixels). 0 = off. Purely visual (body and hurtbox stay put).
+@export_group("Hover")
+@export var hover_height := 0.0
+@export var hover_bob := 0.0
+@export var hover_speed := 2.6
+var _hover_base_y := INF
+var _hover_t := 0.0
+
+
+func _update_hover(delta: float) -> void:
+	if hover_bob <= 0.0 and hover_height <= 0.0:
+		return
+	if _hover_base_y == INF:
+		_hover_base_y = sprite.position.y
+		_hover_t = randf() * TAU
+	_hover_t += delta * hover_speed
+	sprite.position.y = _hover_base_y - hover_height + roundf(sin(_hover_t) * hover_bob)
+
+
 func _physics_process(delta: float) -> void:
+	_update_hover(delta)
 	if dead:
 		return
 	_pick_target()

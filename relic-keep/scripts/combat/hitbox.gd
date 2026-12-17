@@ -12,6 +12,12 @@ signal hit_landed(hurtbox: Hurtbox)
 ## false = can hit again after the Hurtbox's rehit_delay (contact damage).
 @export var once_per_activation := true
 
+## Playtest 3: only hit hurtboxes the source can see (no hits through thin walls, floors, platforms
+## or ledges). Ray from the source's chest to the hurtbox's shape. Set on the player's melee swings.
+@export var needs_line_of_sight := false
+@export_flags_2d_physics var sight_mask := 1 | 64 | 128
+@export var sight_from_offset := Vector2(0, -10)
+
 var active := false
 var is_crit := false
 ## Heavy attack: bigger hit effect, and staggers enemies that normally can't be interrupted.
@@ -47,8 +53,23 @@ func try_hit(hurtbox: Hurtbox) -> bool:
 	var id := hurtbox.get_instance_id()
 	if once_per_activation and _already_hit.has(id):
 		return false
+	if needs_line_of_sight and not can_see(hurtbox):
+		return false # not marked: it can still be hit this swing if it comes into view
 	_already_hit[id] = true
 	return true
+
+
+## True if nothing on sight_mask lies between the source's chest and the hurtbox.
+func can_see(hurtbox: Hurtbox) -> bool:
+	if not is_instance_valid(source) or not is_inside_tree():
+		return true
+	var target := hurtbox.global_position
+	for c in hurtbox.get_children():
+		if c is CollisionShape2D:
+			target = (c as CollisionShape2D).global_position
+			break
+	var q := PhysicsRayQueryParameters2D.create(source.global_position + sight_from_offset, target, sight_mask)
+	return get_world_2d().direct_space_state.intersect_ray(q).is_empty()
 
 
 ## Where the hit "comes from" (for knockback direction).
