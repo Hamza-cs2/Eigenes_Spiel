@@ -287,6 +287,13 @@ static func get_default() -> Balance:
 @export_range(0.0, 1.0) var dash_strike_window_start := 0.4
 @export var dash_strike_late := 0.12
 
+@export_group("Scrolls")
+## Playtest 4 (like Dead Cells): every Scroll of Power gives its 1 chosen effect PLUS extra max HP:
+## scroll_hp_percent of the current max HP + scroll_hp_flat, and heals that much. 0 + 0 = no HP.
+@export_range(0.0, 1.0) var scroll_hp_percent := 0.15
+@export var scroll_hp_flat := 0
+## Also shown on the scroll cards ("+X max HP").
+
 @export_group("Low HP pulse")
 ## Red pulsing screen edges at or below this HP fraction (0 = never). Strength 0 = off.
 @export_range(0.0, 1.0) var low_hp_threshold := 0.3

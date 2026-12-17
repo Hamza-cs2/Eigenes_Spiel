@@ -29,6 +29,9 @@ func open() -> void:
 		var rarity: int = up.rarity
 		b.text = "%s
 %s" % [tr(RARITY_NAMES[rarity]), up.description]
+		var hp_bonus := GameState.scroll_hp_bonus()
+		if hp_bonus > 0:
+			b.text += "\n+%d max HP" % hp_bonus
 		b.custom_minimum_size = Vector2(150, 70)
 		b.add_theme_font_size_override("font_size", 12)
 		b.add_theme_color_override("font_color", RARITY_COLORS[rarity])
@@ -45,7 +48,7 @@ func open() -> void:
 
 
 func _pick(up: UpgradeData) -> void:
-	GameState.add_upgrade(up)
+	GameState.apply_scroll(up)
 	visible = false
 	get_tree().paused = false
 	chosen.emit(up)

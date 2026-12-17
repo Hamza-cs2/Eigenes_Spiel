@@ -35,6 +35,15 @@ func _test_motions() -> void:
 	check(lh.rect.visible and lh.current_alpha() > 0.0, "low-HP pulse shows at 10% HP")
 	GameState.hp = GameState.get_max_hp()
 	lh.free()
+	# playtest 4: a scroll = 1 effect + max HP (like Dead Cells)
+	var before := GameState.get_max_hp()
+	var bonus := GameState.scroll_hp_bonus()
+	var up: UpgradeData = GameState.roll_upgrade_options(1)[0]
+	var count := GameState.upgrade_count
+	GameState.apply_scroll(up)
+	check(bonus > 0 and GameState.upgrade_count == count + 1, "scroll gives exactly 1 effect")
+	var extra := int(up.amount) if up.stat == "max_hp" else 0
+	check(GameState.get_max_hp() == before + bonus + extra, "scroll also adds max HP (%d)" % bonus)
 
 
 func _test_static() -> void:
