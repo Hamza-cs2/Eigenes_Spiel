@@ -29,6 +29,7 @@ var _done := false
 
 func activate(player: Node2D) -> void:
 	_player = player
+	snap_to_ground()
 	_cd = 0.3
 	if place_fx:
 		Effects.spawn(place_fx, global_position + Vector2(0, -6))

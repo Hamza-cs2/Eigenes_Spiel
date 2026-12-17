@@ -18,6 +18,7 @@ var _player: Node2D
 
 func activate(player: Node2D) -> void:
 	_player = player
+	snap_to_ground()
 	sprite.modulate.a = 0.5
 	hitbox.source = player
 	hitbox.damage = damage
