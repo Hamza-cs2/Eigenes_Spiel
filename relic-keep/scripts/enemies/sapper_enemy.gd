@@ -7,6 +7,8 @@ extends Enemy
 @export var plant_cooldown := 3.5
 @export var retreat_time := 1.0
 @export var jump_velocity := -300.0
+## Playtest 4: no jumping by default (Dead-Cells style).
+@export var can_jump := false
 
 var _retreat := 0.0
 var _jump_cooldown := 0.0
@@ -30,7 +32,7 @@ func _ai(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, 700.0 * delta)
 	else:
 		velocity.x = facing * move_speed
-	if is_on_floor() and _jump_cooldown <= 0.0 and (is_on_wall() or (to.y < -30.0 and absf(to.x) < 70.0)):
+	if can_jump and is_on_floor() and _jump_cooldown <= 0.0 and (is_on_wall() or (to.y < -30.0 and absf(to.x) < 70.0)):
 		velocity.y = jump_velocity
 		_jump_cooldown = 0.8
 
