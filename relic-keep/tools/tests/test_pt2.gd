@@ -107,6 +107,21 @@ func _test_wall_hits() -> void:
 	root.add_child(wall)
 	await wait(0.05)
 	check(not hb.try_hit(hu), "playtest 3: no hit through a thin wall")
+	# playtest 5: a turret cast mid-air drops onto the floor below
+	var floor_body := StaticBody2D.new()
+	var fcs := CollisionShape2D.new()
+	var frs := RectangleShape2D.new()
+	frs.size = Vector2(200, 16)
+	fcs.shape = frs
+	floor_body.add_child(fcs)
+	floor_body.position = Vector2(0, 108)
+	root.add_child(floor_body)
+	await wait(0.05)
+	var turret: Skill = load("res://scenes/skills/crossbow_turret.tscn").instantiate()
+	turret.position = Vector2(0, 0)
+	root.add_child(turret)
+	turret.activate(src)
+	check(absf(turret.position.y - 100.0) < 1.0, "playtest 5: turret cast in the air lands on the floor (y %.0f)" % turret.position.y)
 	root.queue_free()
 
 
