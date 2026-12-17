@@ -367,7 +367,10 @@ def draw_head(c, s, h, lean, p):
     if kind == "hood":
         c.ell(h, r, r, hc)
         tip_a = lean + math.pi * s.get("hood_tip", 1.15)  # hood peak direction (1.0 = straight up, >1 = swept back)
-        c.poly([add(h, tip_a, r * s.get("hood_len", 1.9)), add(h, lean - math.pi / 2, r), add(h, lean + math.pi * 0.7, r)], hc)
+        if s.get("hood_round"):  # playtest 4: symmetric pointed hood (the back drape read as a head tilted back)
+            c.poly([add(h, tip_a, r * s.get("hood_len", 1.9)), add(h, lean + math.pi * 0.75, r * 0.9), add(h, lean + math.pi * 1.25, r * 0.9)], hc)
+        else:
+            c.poly([add(h, tip_a, r * s.get("hood_len", 1.9)), add(h, lean - math.pi / 2, r), add(h, lean + math.pi * 0.7, r)], hc)
         c.ell(add(h, fwd, r * 0.35), r * 0.6, r * 0.6, pal["out"])
     elif kind == "helm":
         c.d.rectangle([round(h[0] - r), round(h[1] - r), round(h[0] + r), round(h[1] + r * 0.9)], fill=pal["metal_d"])
@@ -423,7 +426,7 @@ def draw_head(c, s, h, lean, p):
         n = 4
         for i in range(n):
             k = i / float(n - 1)
-            q = add(tip, lean + math.pi - s.get("flame_sweep", 0.7) - p.get("flame_bend", 0.0) + math.sin(t * 2.1 + i * 1.3) * 0.3, ln * k)
+            q = add(tip, (math.pi if s.get("flame_upright") else lean + math.pi) - s.get("flame_sweep", 0.7) - (0.0 if s.get("flame_upright") else p.get("flame_bend", 0.0)) + math.sin(t * 2.1 + i * 1.3) * 0.3, ln * k)
             col = mix(fc, rgb("fff0b4"), 0.5 * (1 - k))
             rad = max(0.5, (1.0 - k * 0.75) * r * 0.42)
             c.ell(q, rad, rad, col[:3] + (int(255 * (1 - k * 0.45)),), c.f)
@@ -1216,7 +1219,8 @@ PLAYER = dict(id="player", cat="player", F=32, pal="hero", hurt=(10, 18), style=
                             sw=10, hw=7, lw=3, aw=2, arm=8.5, head_r=3.6, body_col=rgb("343a5e"), head_col=rgb("2a2e4c"),
                             leg_col=rgb("262a3e"), boot=rgb("4a3428"), belt_col=rgb("6a4a2a"),
                             # Playtest 2: no cape (back flaps), hood peak upright instead of swept back
-                            hood_tip=1.02, hood_len=1.6, flame_sweep=0.25, no_back_arm=True))
+                            hood_tip=1.02, hood_len=1.6, flame_sweep=0.0, no_back_arm=True,
+                            hood_round=True, flame_upright=True))
 PAL["hero"] = {n: rgb(c) for n, c in dict(out="0c0a14", base="343a5e", shade="22263e", light="5a628e", rim="5ee0d0",
                                            glow="ffb43c", metal="9a9aa8", metal_d="55556a", skin="c8a088",
                                            cloth="a8382a", wood="6a4a2a").items()}
