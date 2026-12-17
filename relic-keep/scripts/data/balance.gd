@@ -287,6 +287,13 @@ static func get_default() -> Balance:
 @export_range(0.0, 1.0) var dash_strike_window_start := 0.4
 @export var dash_strike_late := 0.12
 
+@export_group("Low HP pulse")
+## Red pulsing screen edges at or below this HP fraction (0 = never). Strength 0 = off.
+@export_range(0.0, 1.0) var low_hp_threshold := 0.3
+@export_range(0.0, 1.0) var low_hp_max_alpha := 0.5
+## Pulses per second at the threshold (doubles near 0 HP).
+@export var low_hp_pulse_speed := 1.2
+
 @export_group("Juice")
 ## Enemy sprite squash on hit (0 = off): x grows, y shrinks by this much, springs back.
 @export var hit_squash := 0.25

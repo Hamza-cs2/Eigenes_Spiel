@@ -23,6 +23,18 @@ func _test_motions() -> void:
 	var sm: Node = load("res://scenes/ui/settings_menu.tscn").instantiate()
 	check(sm.get_node_or_null("Box/Scroll/Grid") != null, "playtest 3: settings list scrolls")
 	sm.free()
+	# playtest 4: low HP pulse
+	var lh: LowHpPulse = load("res://scenes/effects/sprites/low_hp_pulse.tscn").instantiate()
+	runner.add_child(lh)
+	GameState.start_new_run()
+	GameState.hp = GameState.get_max_hp()
+	lh._process(0.1)
+	check(not lh.rect.visible, "no low-HP pulse at full HP")
+	GameState.hp = maxi(1, int(GameState.get_max_hp() * 0.1))
+	lh._process(0.1)
+	check(lh.rect.visible and lh.current_alpha() > 0.0, "low-HP pulse shows at 10% HP")
+	GameState.hp = GameState.get_max_hp()
+	lh.free()
 
 
 func _test_static() -> void:
